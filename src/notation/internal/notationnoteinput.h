@@ -99,6 +99,10 @@ public:
     void moveInputNotes(bool up, PitchMode mode) override;
 
     void setRestMode(bool rest) override;
+
+    // PROTOTYPE, not verified
+    bool isSpeedyEntry() const override;
+    void setSpeedyEntry(bool on) override;
     void setAccidental(AccidentalType accidentalType) override;
     void setArticulation(SymbolId articulationSymbolId) override;
     void setDrumNote(int note) override;
@@ -150,6 +154,7 @@ private:
 
     // a tuplet was pending at the last state change
     bool m_tupletWasPending = false;
+    bool m_speedyEntry = false; // PROTOTYPE, not verified
 };
 }
 

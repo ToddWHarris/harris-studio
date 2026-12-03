@@ -85,6 +85,10 @@ public:
     virtual void moveInputNotes(bool up, engraving::UpDownMode mode) = 0;
 
     virtual void setRestMode(bool rest) = 0;
+
+    // PROTOTYPE, not verified: Speedy Entry mode (Input by duration with held-pitch semantics)
+    virtual bool isSpeedyEntry() const = 0;
+    virtual void setSpeedyEntry(bool on) = 0;
     virtual void setAccidental(engraving::AccidentalType accidentalType) = 0;
     virtual void setArticulation(engraving::SymId articulationSymbolId) = 0;
     virtual void setDrumNote(int note) = 0;

@@ -347,6 +347,12 @@ bool NotationNoteInput::shouldSetupInputNote() const
     if (!score()->inputState().isValid()) {
         return false;
     }
+
+    // PROTOTYPE, not verified: Speedy Entry starts with nothing held, so do not seed a middle-line pitch
+    if (m_speedyEntry) {
+        return false;
+    }
+
     return usingNoteInputMethod(NoteInputMethod::BY_DURATION)
            || usingNoteInputMethod(NoteInputMethod::RHYTHM);
 }
@@ -436,6 +442,8 @@ void NotationNoteInput::endNoteInput(bool resetState)
         is.setSlur(0);
     }
 
+    m_speedyEntry = false; // PROTOTYPE, not verified
+
     if (resetState) {
         is.setTrack(muse::nidx);
         is.setString(-1);
@@ -474,6 +482,10 @@ void NotationNoteInput::setNoteInputMethod(NoteInputMethod method)
 
     if (!noteInputMethodAvailable(method, is.staff(), is.tick())) {
         return;
+    }
+
+    if (method != NoteInputMethod::BY_DURATION) {
+        m_speedyEntry = false; // PROTOTYPE, not verified: Speedy Entry only exists on top of Input by duration
     }
 
     is.setNoteEntryMethod(method);
@@ -554,8 +566,26 @@ void NotationNoteInput::applyNoteValueChange(const muse::TranslatableString& act
 
 void NotationNoteInput::setDuration(DurationType duration)
 {
-    applyNoteValueChange(muse::TranslatableString("undoableAction", "Set duration"), [this, duration](mu::engraving::Transaction& tx) {
+    // PROTOTYPE, not verified:
+    // In Speedy Entry mode a duration key commits whatever is held in the input state buffer.
+    // An empty buffer means "nothing held", so a rest is entered. After the commit the buffer is
+    // cleared, so the next duration key enters a rest unless new pitches were chosen first.
+    // The buffer change happens inside the same transaction as the commit, so undo/redo restore it.
+    const bool speedy = m_speedyEntry && isNoteInputMode() && usingNoteInputMethod(NoteInputMethod::BY_DURATION);
+
+    applyNoteValueChange(muse::TranslatableString("undoableAction", "Set duration"),
+                         [this, duration, speedy](mu::engraving::Transaction& tx) {
+        NoteInputState& is = score()->inputState();
+        if (speedy) {
+            is.setRest(is.notes().empty());
+        }
+
         NoteInput::setDuration(tx, score(), duration);
+
+        if (speedy) {
+            is.setNotes({});
+            is.setRest(false);
+        }
     });
 }
 
@@ -688,7 +718,14 @@ void NotationNoteInput::moveInputNotes(bool up, PitchMode mode)
 
     NoteValList notes;
 
-    for (const NoteVal& val : is.notes()) {
+    // PROTOTYPE, not verified: in Speedy Entry the buffer is empty after each commit, so the first
+    // arrow press starts from the staff middle line (like the crossbar in Finale's frame)
+    NoteValList current = is.notes();
+    if (current.empty() && m_speedyEntry && !staff->isDrumStaff(tick) && !staff->isTabStaff(tick)) {
+        current.push_back(noteValForLine(staff->middleLine(tick)));
+    }
+
+    for (const NoteVal& val : current) {
         NoteVal newVal;
 
         if (staff->isDrumStaff(tick)) {
@@ -733,6 +770,31 @@ void NotationNoteInput::setRestMode(bool rest)
     }
 
     is.setRest(rest);
+    notifyAboutStateChanged();
+}
+
+bool NotationNoteInput::isSpeedyEntry() const
+{
+    // PROTOTYPE, not verified
+    return m_speedyEntry;
+}
+
+void NotationNoteInput::setSpeedyEntry(bool on)
+{
+    // PROTOTYPE, not verified
+    if (m_speedyEntry == on) {
+        return;
+    }
+
+    m_speedyEntry = on;
+
+    if (on && isNoteInputMode()) {
+        // start empty: nothing held means a rest on the first duration key
+        InputState& is = score()->inputState();
+        is.setNotes({});
+        is.setRest(false);
+    }
+
     notifyAboutStateChanged();
 }
 
