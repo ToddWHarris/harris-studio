@@ -139,6 +139,7 @@ void NotationActionController::init()
     registerCommand<SetBeamCommand>(&Controller::setBeamMode);
     registerCommand<SetBeamSelectedRangeCommand>(&Controller::setBeamSelectedRange);
     registerCommand<ToggleBeamJoinCommand>(&Controller::toggleBeamJoin); // PROTOTYPE, not verified
+    registerCommand<ConvertToGraceNoteCommand>(&Controller::convertToGraceNote); // PROTOTYPE, not verified
     registerCommand<AddOrnamentCommand>(&Controller::addOrnament);
     registerCommand<AddFretCommand>(&Controller::addFret);
     registerCommand<ToggleTieCommand>(&Controller::addTie);
@@ -2476,6 +2477,22 @@ muse::Ret NotationActionController::setBeamMode(const SetBeamCommand& command)
     }
 
     interaction->addBeamToSelectedChordRests(command.mode);
+    return muse::make_ok();
+}
+
+// PROTOTYPE, not verified
+muse::Ret NotationActionController::convertToGraceNote(const ConvertToGraceNoteCommand& command)
+{
+    auto interaction = currentNotationInteraction();
+    if (!interaction) {
+        return muse::make_ret(muse::Ret::Code::InternalError);
+    }
+
+    if (!interaction->convertSelectedNoteToGraceNote(command.type)) {
+        return muse::make_ret(muse::Ret::Code::NotAllowed);
+    }
+
+    seekSelectedElement();
     return muse::make_ok();
 }
 

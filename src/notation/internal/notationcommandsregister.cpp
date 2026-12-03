@@ -271,6 +271,9 @@ static const std::vector<CommandInfo> s_commandInfos = {
     makeCommandInfo<SetBeamBegin32Command>(),
     makeCommandInfo<SetBeamMidCommand>(),
     makeCommandInfo<ToggleBeamJoinCommand>(), // PROTOTYPE, not verified
+    makeCommandInfo<ConvertToGraceNoteCommand>(), // PROTOTYPE, not verified
+    makeCommandInfo<ConvertToAppoggiaturaCommand>(),
+    makeCommandInfo<ConvertToAcciaccaturaCommand>(),
 
     makeCommandInfo<AddOrnamentCommand>(),
     makeCommandInfo<AddOrnamentTurnCommand>(),

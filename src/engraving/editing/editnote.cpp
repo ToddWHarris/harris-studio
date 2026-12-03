@@ -23,6 +23,7 @@
 #include "editnote.h"
 #include "editchord.h"
 #include "noteinput.h"
+#include "navigation.h"
 
 #include <algorithm>
 #include <set>
@@ -425,6 +426,69 @@ void EditNote::changeAccidental(Score* score, Note* note, AccidentalType acciden
 //---------------------------------------------------------
 //   upDownChromatic
 //---------------------------------------------------------
+
+//---------------------------------------------------------
+//   convertSelectedNoteToGrace
+//    PROTOTYPE, not verified.
+//    Turns the selected chord into a grace chord of the given type in front of the NEXT chord in the same
+//    measure and voice (all notes of the chord are kept), then deletes the time the chord used (the
+//    measure gets shorter, as grace notes take no time). Reuses Score::setGraceNote and Score::cmdTimeDelete.
+//    Returns false and changes nothing when the next entry is missing, is a rest, is in another measure,
+//    or when a tuplet is involved. Converting a grace note back to a normal note is not implemented.
+//    Must be called inside an open transaction.
+//---------------------------------------------------------
+
+bool EditNote::convertSelectedNoteToGrace(Score* score, NoteType type, int len)
+{
+    EngravingItem* e = score->selection().element();
+    if (!e || !e->isNote()) {
+        return false;
+    }
+
+    Chord* source = toNote(e)->chord();
+    if (source->isGrace() || source->tuplet() || source->notes().empty()) {
+        return false;
+    }
+
+    ChordRest* next = Navigation::nextChordRest(source);
+    if (!next || !next->isChord() || next->track() != source->track() || next->measure() != source->measure() || next->tuplet()) {
+        return false;
+    }
+
+    Chord* target = toChord(next);
+
+    // keep what we need from the source before it goes away
+    const std::vector<Note*> sourceNotes = source->notes();
+    std::vector<NoteVal> noteVals;
+    noteVals.reserve(sourceNotes.size());
+    for (const Note* n : sourceNotes) {
+        noteVals.push_back(n->noteVal());
+    }
+
+    // grace chord with the first note, via the existing helper
+    Note* firstGrace = score->setGraceNote(target, sourceNotes.front()->pitch(), type, len);
+    Chord* graceChord = firstGrace->chord();
+
+    // setGraceNote creates one single-note chord, so add the other notes of the source to the same grace chord
+    for (size_t i = 1; i < noteVals.size(); ++i) {
+        Note* note = Factory::createNote(graceChord);
+        note->setTrack(graceChord->track());
+        note->setNval(noteVals[i]);
+        score->undoAddElement(note);
+    }
+
+    // the input position bookkeeping must not keep pointing at the segment that is about to disappear
+    InputState& is = score->inputState();
+    if (is.lastSegment() == source->segment()) {
+        is.setLastSegment(nullptr);
+    }
+
+    // delete the time of the source chord (selects the next entry in note input mode, see Score::cmdTimeDelete)
+    score->select(sourceNotes.front(), SelectType::SINGLE, 0);
+    score->cmdTimeDelete();
+
+    return true;
+}
 
 void EditNote::upDownChromatic(bool up, int pitch, Note* n, Key key, int tpc1, int tpc2,
                                int& newPitch, int& newTpc1, int& newTpc2)

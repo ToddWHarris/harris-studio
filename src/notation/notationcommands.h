@@ -1993,6 +1993,36 @@ struct SetBeamSelectedRangeCommand {
     cprop_decl availabilities = Availability::All;
 };
 
+// PROTOTYPE, not verified: Speedy Entry G key, convert the selected note into a grace note of the following note
+struct ConvertToGraceNoteCommand {
+    cprop_decl id = Command("command://notation/convert-to-grace-note");
+    cprop_decl title = MnemonicString("action", "Convert note to grace note");
+    cprop_decl description = TranslatableString("action", "Convert the selected note into a grace note of the following note");
+    cprop_decl availabilities = Availability::API;
+
+    GraceNoteType type = GraceNoteType::APPOGGIATURA;
+
+    cprop_decl input = FieldsScheme {
+        Field{ "type", &ConvertToGraceNoteCommand::type, "Grace note type" },
+    };
+};
+
+struct ConvertToAppoggiaturaCommand {
+    cprop_decl id = Command("command://notation/convert-to-grace-note/appoggiatura");
+    cprop_decl title = MnemonicString("action", "Convert note to appoggiatura");
+    cprop_decl description = TranslatableString("action", "Convert the selected note into an appoggiatura of the following note");
+    cprop_decl availabilities = Availability::UI;
+    cprop_decl redirect = ConvertToGraceNoteCommand(GraceNoteType::APPOGGIATURA);
+};
+
+struct ConvertToAcciaccaturaCommand {
+    cprop_decl id = Command("command://notation/convert-to-grace-note/acciaccatura");
+    cprop_decl title = MnemonicString("action", "Convert note to acciaccatura");
+    cprop_decl description = TranslatableString("action", "Convert the selected note into an acciaccatura of the following note");
+    cprop_decl availabilities = Availability::UI;
+    cprop_decl redirect = ConvertToGraceNoteCommand(GraceNoteType::ACCIACCATURA);
+};
+
 // PROTOTYPE, not verified: Speedy Entry slash key, join to the previous note or break the beam on its left
 struct ToggleBeamJoinCommand {
     cprop_decl id = Command("command://notation/toggle-beam-join");

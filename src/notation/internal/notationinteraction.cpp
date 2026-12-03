@@ -5634,6 +5634,24 @@ void NotationInteraction::addGraceNotesToSelectedNotes(GraceNoteType type)
     apply();
 }
 
+// PROTOTYPE, not verified
+// Speedy Entry G key: convert the selected note (the one just entered, in note input) into a grace note
+// of the following note. Everything runs in one transaction, so undo/redo is a single step.
+bool NotationInteraction::convertSelectedNoteToGraceNote(GraceNoteType type)
+{
+    if (selection()->isNone() || !selection()->element() || !selection()->element()->isNote()) {
+        return false;
+    }
+
+    bool converted = false;
+    transaction(TranslatableString("undoableAction", "Convert note to grace note"), [&](Transaction&) {
+        // eighth, the same visual duration the Add grace note command uses for acciaccatura and appoggiatura
+        converted = EditNote::convertSelectedNoteToGrace(score(), type, mu::engraving::Constants::DIVISION / 2);
+    });
+    notifyAboutNotationChanged();
+    return converted;
+}
+
 bool NotationInteraction::canAddTupletToSelectedChordRests() const
 {
     for (ChordRest* chordRest : score()->getSelectedChordRests()) {
