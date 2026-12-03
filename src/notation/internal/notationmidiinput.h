@@ -68,6 +68,7 @@ private:
     void startNoteInputIfNeed();
 
     void addNoteEventsToInputState();
+    void addNoteEventsToInputStateSpeedy(); // PROTOTYPE, not verified
     Note* addNoteToScore(const muse::midi::Event& e);
     Note* makePreviewNote(const muse::midi::Event& e);
 
@@ -105,6 +106,7 @@ private:
     std::vector<muse::midi::Event> m_eventsQueue;
 
     std::vector<int> m_activeMidiPitches; // pitches of MIDI keys currently being held down
+    std::vector<std::pair<int, int> > m_heldInputKeys; // PROTOTYPE, not verified: held raw MIDI keys (note, velocity) in Speedy Entry, press order
 
     std::unique_ptr<muse::Timer> m_realtimeTimer;
     std::unique_ptr<muse::Timer> m_extendNoteTimer; // single shot

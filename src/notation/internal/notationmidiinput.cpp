@@ -263,9 +263,88 @@ void NotationMidiInput::startNoteInputIfNeed()
     }
 }
 
+// PROTOTYPE, not verified:
+// Speedy Entry variant of the Input by duration MIDI handling. The held-pitch buffer follows the keys that
+// are physically down: a NoteOn adds the key, a NoteOff removes only that key. When no key is held the buffer
+// is empty, which makes a duration key enter a rest (see NotationNoteInput::setDuration).
+// Keys are tracked by raw MIDI note number, because NoteInput::noteVal may transpose the pitch.
+void NotationMidiInput::addNoteEventsToInputStateSpeedy()
+{
+    INotationNoteInputPtr noteInput = m_notationInteraction->noteInput();
+    const NoteInputState& state = noteInput->state();
+    const staff_idx_t staffIdx = state.staffIdx();
+    const bool useWrittenPitch = configuration()->midiUseWrittenPitch().val;
+    const bool playPreviewNotes = configuration()->isPlayPreviewNotesInInputByDuration();
+    const bool useVelocityAndDuration = playPreviewNotes && configuration()->useMidiVelocityAndDurationDuringNoteInput();
+
+    NoteValList pressed;
+    NoteValList released;
+    ControllerEventMap controllers;
+
+    for (const muse::midi::Event& event : m_eventsQueue) {
+        const muse::midi::Event::Opcode opcode = event.opcode();
+        const bool isNoteOn = opcode == muse::midi::Event::Opcode::NoteOn && event.velocity7() > 0;
+        // a NoteOn with velocity 0 is a NoteOff by MIDI convention
+        const bool isNoteOff = opcode == muse::midi::Event::Opcode::NoteOff
+                               || (opcode == muse::midi::Event::Opcode::NoteOn && event.velocity7() == 0);
+
+        if (isNoteOn) {
+            std::erase_if(m_heldInputKeys, [&event](const std::pair<int, int>& k) { return k.first == event.note(); });
+            m_heldInputKeys.emplace_back(event.note(), event.velocity7());
+
+            NoteVal nval = NoteInput::noteVal(score(), event.note(), staffIdx, useWrittenPitch);
+            nval.velocityOverride = event.velocity7();
+            pressed.push_back(nval);
+        } else if (isNoteOff) {
+            std::erase_if(m_heldInputKeys, [&event](const std::pair<int, int>& k) { return k.first == event.note(); });
+
+            if (useVelocityAndDuration) {
+                released.push_back(NoteInput::noteVal(score(), event.note(), staffIdx, useWrittenPitch));
+            }
+        } else if (opcode == muse::midi::Event::Opcode::ControlChange || opcode == muse::midi::Event::Opcode::PitchBend) {
+            if (playPreviewNotes) {
+                controllers[opcode] = event; // keep only last received to prevent spam
+            }
+        }
+    }
+
+    if (!controllers.empty()) {
+        triggerControllers(controllers);
+    }
+
+    if (!released.empty()) {
+        playbackController()->playNotes(released, staffIdx, state.segment(), makeNoteOffParams());
+    }
+
+    NoteValList held;
+    held.reserve(m_heldInputKeys.size());
+    for (const auto& [key, velocity] : m_heldInputKeys) {
+        NoteVal nval = NoteInput::noteVal(score(), key, staffIdx, useWrittenPitch);
+        nval.velocityOverride = velocity;
+        held.push_back(nval);
+    }
+
+    if (held != state.notes()) {
+        noteInput->setRestMode(false);
+        noteInput->setInputNotes(held);
+    }
+
+    if (!pressed.empty() && playPreviewNotes) {
+        playbackController()->playNotes(pressed, staffIdx, state.segment(), makeNoteOnParams(useVelocityAndDuration));
+    }
+}
+
 void NotationMidiInput::addNoteEventsToInputState()
 {
     INotationNoteInputPtr noteInput = m_notationInteraction->noteInput();
+
+    // PROTOTYPE, not verified
+    if (noteInput->isSpeedyEntry()) {
+        addNoteEventsToInputStateSpeedy();
+        return;
+    }
+    m_heldInputKeys.clear();
+
     const NoteInputState& state = noteInput->state();
     const staff_idx_t staffIdx = state.staffIdx();
     const bool useWrittenPitch = configuration()->midiUseWrittenPitch().val;
