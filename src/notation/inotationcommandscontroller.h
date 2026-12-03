@@ -66,6 +66,7 @@ public:
 
     virtual muse::async::Notification noteInputStateChanged() const = 0;
     virtual bool isNoteInputMode() const = 0;
+    virtual bool isSpeedyEntryMode() const = 0; // PROTOTYPE, not verified
     virtual NoteInputMethod noteInputMethod() const = 0;
     virtual engraving::DurationType currentDurationType() const = 0;
     virtual int currentDotCount() const = 0;

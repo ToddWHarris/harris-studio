@@ -1993,6 +1993,14 @@ struct SetBeamSelectedRangeCommand {
     cprop_decl availabilities = Availability::All;
 };
 
+// PROTOTYPE, not verified: Speedy Entry slash key, join to the previous note or break the beam on its left
+struct ToggleBeamJoinCommand {
+    cprop_decl id = Command("command://notation/toggle-beam-join");
+    cprop_decl title = MnemonicString("action", "Toggle beam join");
+    cprop_decl description = TranslatableString("action", "Join the selected note to the previous one, or break the beam on its left");
+    cprop_decl availabilities = Availability::UI;
+};
+
 struct AddOrnamentCommand {
     cprop_decl id = Command("command://notation/add-ornament");
     cprop_decl title = MnemonicString("action", "Add ornament");

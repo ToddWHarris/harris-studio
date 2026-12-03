@@ -174,6 +174,7 @@ public:
     MOCK_METHOD(void, addTupletToSelectedChordRests, (const TupletOptions&), (override));
     MOCK_METHOD(void, addBeamToSelectedChordRests, (BeamMode), (override));
     MOCK_METHOD(void, beamSelectedRange, (), (override));
+    MOCK_METHOD(void, toggleBeamJoinForSelection, (), (override));
 
     MOCK_METHOD(void, increaseDecreaseDuration, (int, bool), (override));
     MOCK_METHOD(void, increaseDecreaseSelectedDynamicsValues, (int), (override));

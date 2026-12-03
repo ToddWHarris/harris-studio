@@ -302,6 +302,13 @@
       ]
     },
     {
+        "scope": "NOTATION_SPEEDY_ENTRY",
+        "_comment": "PROTOTYPE, not verified: Speedy Entry key preset. Number keys 1-9 and 0 (rest) fall through to the NOTATION scope.",
+        "shortcuts": [
+            {"command": "command://notation/toggle-beam-join", "sequences": ["/","Num+/"]}
+        ]
+    },
+    {
         "scope": "NOTATION_NOTE_INPUT",
         "shortcuts": [
             {"command": "command://notation/realtime-advance", "sequences": ["Enter"] },

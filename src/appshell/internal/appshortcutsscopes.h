@@ -51,6 +51,7 @@ private:
 
     bool isNotationFocused() const;
     bool isNoteInputMode() const;
+    bool isSpeedyEntryMode() const; // PROTOTYPE, not verified
     bool isTablatureStaff() const;
     bool hasSelection() const;
     bool isSingleSelection() const;

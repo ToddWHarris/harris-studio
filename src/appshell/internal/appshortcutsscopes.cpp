@@ -59,6 +59,9 @@ void AppShortcutsScopes::init()
                          whenNotationFocused(&AppShortcutsScopes::isRangeSelection) });
     resolver->setScope({ "NOTATION_NOTE_INPUT", TranslatableString("shortcuts", "NOTATION: NOTE INPUT"), 8,
                          whenNotationFocused(&AppShortcutsScopes::isNoteInputMode) });
+    // PROTOTYPE, not verified: Speedy Entry key preset, beats NOTATION_NOTE_INPUT (8) and NOTATION_SELECTION (6)
+    resolver->setScope({ "NOTATION_SPEEDY_ENTRY", TranslatableString("shortcuts", "NOTATION: SPEEDY ENTRY"), 10,
+                         whenNotationFocused(&AppShortcutsScopes::isSpeedyEntryMode) });
     resolver->setScope({ "NOTATION_TEXT_EDITING", TranslatableString("shortcuts", "NOTATION: TEXT EDITING"), 9,
                          whenNotationFocused(&AppShortcutsScopes::isTextEditing) });
 
@@ -93,6 +96,12 @@ bool AppShortcutsScopes::isNotationFocused() const
 bool AppShortcutsScopes::isNoteInputMode() const
 {
     return notationCommandsController()->isNoteInputMode();
+}
+
+// PROTOTYPE, not verified
+bool AppShortcutsScopes::isSpeedyEntryMode() const
+{
+    return notationCommandsController()->isSpeedyEntryMode();
 }
 
 bool AppShortcutsScopes::isTablatureStaff() const

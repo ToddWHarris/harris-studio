@@ -227,6 +227,7 @@ public:
     virtual void addTupletToSelectedChordRests(const TupletOptions& options) = 0;
     virtual void addBeamToSelectedChordRests(BeamMode mode) = 0;
     virtual void beamSelectedRange() = 0;
+    virtual void toggleBeamJoinForSelection() = 0; // PROTOTYPE, not verified
 
     virtual void increaseDecreaseDuration(int steps, bool stepByDots) = 0;
     virtual void increaseDecreaseSelectedDynamicsValues(int delta) = 0;

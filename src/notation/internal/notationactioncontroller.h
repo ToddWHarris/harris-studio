@@ -88,6 +88,7 @@ public:
 
     muse::async::Notification noteInputStateChanged() const override;
     bool isNoteInputMode() const override;
+    bool isSpeedyEntryMode() const override; // PROTOTYPE, not verified
     NoteInputMethod noteInputMethod() const override;
     engraving::DurationType currentDurationType() const override;
     int currentDotCount() const override;
@@ -193,6 +194,7 @@ private:
     muse::Ret addInterval(const AddIntervalCommand& command);
     muse::Ret addText(const AddTextCommand& command);
     muse::Ret setBeamMode(const SetBeamCommand& command);
+    muse::Ret toggleBeamJoin(); // PROTOTYPE, not verified
     muse::Ret addOrnament(const AddOrnamentCommand& command);
     muse::Ret addOttava(const AddOttavaCommand& command);
     muse::Ret addHairpin(const AddHairpinCommand& command);

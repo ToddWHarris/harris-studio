@@ -138,6 +138,7 @@ void NotationActionController::init()
     registerCommand<AddTextCommand>(&Controller::addText);
     registerCommand<SetBeamCommand>(&Controller::setBeamMode);
     registerCommand<SetBeamSelectedRangeCommand>(&Controller::setBeamSelectedRange);
+    registerCommand<ToggleBeamJoinCommand>(&Controller::toggleBeamJoin); // PROTOTYPE, not verified
     registerCommand<AddOrnamentCommand>(&Controller::addOrnament);
     registerCommand<AddFretCommand>(&Controller::addFret);
     registerCommand<ToggleTieCommand>(&Controller::addTie);
@@ -688,6 +689,17 @@ bool NotationActionController::isNoteInputMode() const
     }
 
     return noteInput->isNoteInputMode();
+}
+
+// PROTOTYPE, not verified
+bool NotationActionController::isSpeedyEntryMode() const
+{
+    auto noteInput = currentNotationNoteInput();
+    if (!noteInput) {
+        return false;
+    }
+
+    return noteInput->isNoteInputMode() && noteInput->isSpeedyEntry();
 }
 
 NoteInputMethod NotationActionController::noteInputMethod() const
@@ -2464,6 +2476,18 @@ muse::Ret NotationActionController::setBeamMode(const SetBeamCommand& command)
     }
 
     interaction->addBeamToSelectedChordRests(command.mode);
+    return muse::make_ok();
+}
+
+// PROTOTYPE, not verified
+muse::Ret NotationActionController::toggleBeamJoin()
+{
+    auto interaction = currentNotationInteraction();
+    if (!interaction) {
+        return muse::make_ret(muse::Ret::Code::InternalError);
+    }
+
+    interaction->toggleBeamJoinForSelection();
     return muse::make_ok();
 }
 

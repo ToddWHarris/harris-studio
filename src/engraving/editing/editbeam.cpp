@@ -49,6 +49,37 @@ void EditBeam::setBeamMode(Transaction&, Score* score, BeamMode mode)
 }
 
 //---------------------------------------------------------
+//   toggleBeamJoin
+//    PROTOTYPE, not verified.
+//    For each selected chord or rest: if it is not beamed to the previous one, join it to the previous
+//    (BeamMode::MID), otherwise break the beam on its left (BeamMode::BEGIN).
+//    Uses the same "actual beam mode" test as beamSelectedRange below.
+//---------------------------------------------------------
+
+void EditBeam::toggleBeamJoin(Transaction&, Score* score)
+{
+    for (ChordRest* cr : score->getSelectedChordRests()) {
+        if (!cr || cr->isGrace()) {
+            continue;
+        }
+
+        // a chord with no flags or beams cannot be beamed
+        if (cr->isChord() && cr->durationType().hooks() == 0) {
+            continue;
+        }
+
+        ChordRest* prev = Navigation::prevChordRest(cr);
+        if (!prev) {
+            continue;
+        }
+
+        const BeamMode actual = Groups::actualBeamMode(cr, prev);
+        const BeamMode newMode = (actual == BeamMode::BEGIN || actual == BeamMode::NONE) ? BeamMode::MID : BeamMode::BEGIN;
+        cr->undoChangeProperty(Pid::BEAM_MODE, newMode);
+    }
+}
+
+//---------------------------------------------------------
 //   beamSelectedRange
 //---------------------------------------------------------
 

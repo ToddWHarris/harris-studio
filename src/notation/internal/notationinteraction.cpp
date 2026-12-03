@@ -5688,6 +5688,19 @@ void NotationInteraction::addBeamToSelectedChordRests(BeamMode mode)
     notifyAboutNotationChanged();
 }
 
+// PROTOTYPE, not verified
+void NotationInteraction::toggleBeamJoinForSelection()
+{
+    if (selection()->isNone()) {
+        return;
+    }
+
+    transaction(TranslatableString("undoableAction", "Toggle beam join"), [&](Transaction& tx) {
+        EditBeam::toggleBeamJoin(tx, score());
+    });
+    notifyAboutNotationChanged();
+}
+
 void NotationInteraction::beamSelectedRange()
 {
     if (selection()->isNone()) {

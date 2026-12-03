@@ -244,6 +244,7 @@ public:
     void addTupletToSelectedChordRests(const TupletOptions& options) override;
     void addBeamToSelectedChordRests(BeamMode mode) override;
     void beamSelectedRange() override;
+    void toggleBeamJoinForSelection() override; // PROTOTYPE, not verified
 
     void increaseDecreaseDuration(int steps, bool stepByDots) override;
     void increaseDecreaseSelectedDynamicsValues(int delta) override;
