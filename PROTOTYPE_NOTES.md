@@ -66,6 +66,38 @@ A new toolbar button "Speedy Entry" (first item of the default note input toolba
 
 ## Build and tests (box only)
 
-See the final report. Build dir /workspace/musescore-build/b (Qt 6.11.2 via aqtinstall, gcc 14, Ninja, Release -O1).
-Compiled: libengraving.a, libnotation.a, libnotationscene.a, libappshell.a, engraving_tests, notation_tests,
-muse_shortcuts_tests. The full `mscore` executable was not built (about 4200 more compile steps) and the GUI was not run.
+Build dir /workspace/musescore-build/b (Qt 6.11.2 via aqtinstall, gcc 14, Ninja, Release -O1, non-unity, unit tests on).
+Binary: /workspace/musescore-build/b/src/app/mscore (195 MB, "MuseScoreStudio5Development 5.0.0"). The full
+`ninja src/app/mscore` finished (814 steps after the earlier library build).
+Build fix needed: four notationscene qml headers (notationruler.h, noteinputcursor.h, pendingtupletmarker.h,
+playbackcursor.h) were not self-contained and only compile in unity builds; includes added (separate commit).
+
+Unit tests that passed: notation_tests 25/25, muse_shortcuts_tests 24/24, existing beam/note/tuplet/duration/note-input
+engraving suites 145/145, new Engraving_SpeedyEntryTests 8/8.
+
+Headless smoke test (QT_QPA_PLATFORM=offscreen, private HOME): `mscore --version` works, `mscore -o out.musicxml in.mscx`
+converts a test score (exit 0). GUI under Xvfb (software rendering, private HOME), logs in
+gui_shortcut_log_excerpt.txt, screenshots saved next to the patches:
+- shortcuts.json with the new NOTATION_SPEEDY_ENTRY scope loaded with no parse, scope or command warnings.
+- The toolbar shows the "Speedy Entry" button first (tooltip "Speedy Entry"); clicking it turns it, and Input by
+  duration, on (both highlighted) with the input cursor shown.
+- `5` with nothing held entered a quarter REST (status bar "Rest(s); Duration: Quarter").
+- `/` in Speedy mode dispatched toggle-beam-join, although acciaccatura on `/` was also a candidate (scope priority
+  works). It was pressed while a rest was selected, so the beam effect itself was not checked in the GUI.
+- `G` on a selected note dispatched convert-to-grace-note and the note became a small grace note on the next note;
+  Ctrl+Z reverted it visually.
+- Unrelated log noise: missing braille tables, soundfont, workspace and audio synth asserts (app is not installed).
+
+Not verifiable without a person with a MIDI keyboard: holding keys while pressing a duration key, releasing one key of
+a chord, velocity/preview playback, chord entry, repeated durations with keys held, real timing of the 20 ms batch,
+feel of the Finale-style flow. Also untested: the toolbar Customise dialog, a saved custom toolbar, transposing
+instruments, tuplets, multiple voices.
+
+## Windows build plan (not started, nothing installed)
+
+Toolchain: Visual Studio 2022 (MSVC 14.4x, Desktop C++ workload), CMake 3.24+, Ninja, Git, Python 3, 7-Zip; Qt 6.11.2
+msvc2022_64 with modules qt5compat, qtnetworkauth, qtshadertools, qtwebsockets (aqtinstall works); fetch ./muse and
+./muse_deps at the pinned commits (they provide the prebuilt Windows libraries); run `ninja_build.bat -t install` style
+build via the repo's buildscripts/ci/windows scripts; installer via the WiX-based package step in
+buildscripts/ci/windows (needs WiX and Windeployqt), or just zip the install folder for a test. Note: use unity build ON
+like upstream, or keep the header fixes in this branch. Allow 10 to 20 GB disk and about 1 to 2 hours.
