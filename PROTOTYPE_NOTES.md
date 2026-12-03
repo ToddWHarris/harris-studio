@@ -1,9 +1,71 @@
 # Speedy Entry PROTOTYPE notes
 
-Base: MuseScore c117dd6 (dev branch). muse_framework pinned f226c372fe33eff16fdd1f232344557f9e15ec3a (fetched and
-unpacked into ./muse, not a git submodule in this copy; ./muse is excluded from commits).
-Branch: speedy-entry-proto. Every change is tagged in code with "PROTOTYPE, not verified".
-Research and plan: /workspace/quire/research/musescore-speedy-entry-research.md (sections "Line-level change map" and "Speedy Entry button").
-No Finale code or assets were used. Behavior was taken from the Finale manual description only.
+Status: PROTOTYPE, not verified in the running app. Compiles and passes the unit tests listed at the end; nobody has
+used it in a GUI session.
 
-## Commits
+Base: MuseScore c117dd6 (dev branch, 5.0 line), branch `speedy-entry-proto`.
+muse_framework: pinned f226c372fe33eff16fdd1f232344557f9e15ec3a was fetched and unpacked into ./muse (not a git
+submodule in this copy, excluded from commits). muse_deps pinned 2af14597d74bdccb5cf0ca81297c6a324aa2412e unpacked
+into ./muse_deps. No mismatch with the pinned versions.
+Plan and research: /workspace/quire/research/musescore-speedy-entry-research.md (sections "Line-level change map"
+and "Speedy Entry button"). Every code change carries the tag "PROTOTYPE, not verified".
+No Finale code or assets were used; behavior comes from the Finale manual description only.
+
+## What it does
+
+A new toolbar button "Speedy Entry" (first item of the default note input toolbar, icon MIDI_INPUT, command
+`command://notation/toggle-speedy-entry`) starts or switches to Input by duration and turns on a Speedy Entry flag
+(`INotationNoteInput::isSpeedyEntry`). While the flag is on:
+
+1. Held-pitch buffer follows the keys physically down (patch 2). NoteOff removes only its own key; NoteOn with
+   velocity 0 counts as NoteOff.
+2. A duration key (1 to 9, MuseScore's own mapping, 4 eighth, 5 quarter, 6 half, 7 whole) commits the buffer; with an
+   empty buffer (no key held) it enters a rest. After the commit the buffer is cleared, inside the same undo
+   transaction (patch 1). The first Up/Down press after a clear starts from the staff middle line.
+3. Shortcut scope NOTATION_SPEEDY_ENTRY (priority 10, active only in Speedy Entry) holds the Speedy preset:
+   - `/` and `Num+/`: `toggle-beam-join` (join to previous if not beamed to it, else break left). Outranks the
+     acciaccatura binding on `/` in NOTATION_SELECTION (priority 6), so normal input is unchanged.
+   - `G` and `;`: `convert-to-grace-note/appoggiatura`. In Speedy Entry the letter G no longer sets the pitch G;
+     use the MIDI keyboard, Up/Down, or Shift+G (add G to the chord) for that. A..F letters are unchanged.
+   - backtick: `convert-to-grace-note/acciaccatura` (slashed). Overrides next-section navigation in Speedy only.
+   - Number keys, 0 (rest), `.` (dot) are not rebound; they fall through to the NOTATION scope.
+4. Convert to grace (`EditNote::convertSelectedNoteToGrace`): the selected note (in note input, the one just
+   entered) becomes a grace chord (all notes of the chord kept) of the FOLLOWING chord in the same measure and voice,
+   and the time of the converted note is deleted (the measure gets shorter, via `Score::cmdTimeDelete`). Refused (no
+   change, command returns NotAllowed) if there is no following chord, the next entry is a rest, it is in another
+   measure, a tuplet is involved, or the note is already a grace note.
+
+## Commits (in order)
+
+1. Speedy Entry flag, rest when nothing held, clear held pitches after duration commit
+   (notationnoteinput.cpp/.h, inotationnoteinput.h)
+2. Keep the remaining held MIDI keys when one key releases (notationmidiinput.cpp/.h)
+3. Slash toggles beam join + NOTATION_SPEEDY_ENTRY scope (editbeam, notationcommands.h, register, controller,
+   interaction, mock, appshortcutsscopes, shortcuts.json)
+4. G converts the selected note into a grace note (editnote, commands, interaction, shortcuts.json)
+5. Speedy Entry toolbar toggle button (command, controller, commands state, noteinputbarmodel)
+6. Engraving unit tests (speedyentry_tests.cpp)
+7. This file
+
+## Known limits and open decisions
+
+- Not Finale-verified: what Finale does when the next entry is a rest, whether it shortens the measure or leaves
+  space, whether `/` acts on the note under the insertion bar versus the just entered note. Here `/` and G act on the
+  selected note, which in note input is the last note entered.
+- After a commit the buffer is cleared even if the MIDI keys are still held, so a second duration key with the keys
+  still down enters a rest. Release and press again to repeat.
+- Converting a grace note back to a normal note is not implemented.
+- The Speedy Entry button stays pressed together with the Input by duration button. The M key (by duration) turns
+  Speedy off, because endNoteInput clears the flag. There is no keyboard shortcut for the Speedy button itself.
+- A user who saved a custom note input toolbar may not see the new button (merge behavior not checked).
+- The web/appshell copy of appshortcutsscopes (web build) and the legacy shortcuts.xml, shortcuts_mac.json and
+  shortcuts_azerty.json were not touched.
+- Not tested: staves with transposition (written pitch), drum and tab staves, linked staves, tuplets, ties, multiple
+  voices, realtime/rhythm input methods, undo/redo through the UI for the note-input changes (patches 1 and 2).
+- Preferences UI entry was skipped: Speedy behavior is tied to the mode, not to a setting.
+
+## Build and tests (box only)
+
+See the final report. Build dir /workspace/musescore-build/b (Qt 6.11.2 via aqtinstall, gcc 14, Ninja, Release -O1).
+Compiled: libengraving.a, libnotation.a, libnotationscene.a, libappshell.a, engraving_tests, notation_tests,
+muse_shortcuts_tests. The full `mscore` executable was not built (about 4200 more compile steps) and the GUI was not run.
