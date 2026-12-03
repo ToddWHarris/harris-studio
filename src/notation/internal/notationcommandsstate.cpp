@@ -124,6 +124,7 @@ static const std::vector<Command> NOTE_INPUT_COMMANDS = {
     ToggleNoteInputDefaultCommand::id,
     ToggleNoteInputByNameCommand::id,
     ToggleNoteInputByDurationCommand::id,
+    ToggleSpeedyEntryCommand::id, // PROTOTYPE, not verified
     ToggleNoteInputRhythmCommand::id,
     ToggleNoteInputRepitchCommand::id,
     ToggleNoteInputRealtimeAutoCommand::id,
@@ -499,6 +500,12 @@ CommandState NotationCommandsState::doCommandState(const Command& command) const
     }
 
     if (muse::contains(NOTE_INPUT_COMMANDS, command)) {
+        // PROTOTYPE, not verified: Speedy Entry button is checked while Speedy Entry is on
+        if (command == ToggleSpeedyEntryCommand::id) {
+            return CommandState(controller()->isNoteInputAllowed(),
+                                controller()->isNoteInputMode() && controller()->isSpeedyEntryMode());
+        }
+
         if (muse::contains(NOTE_INPUT_METHODS, command)) {
             return CommandState(controller()->isNoteInputAllowed(),
                                 controller()->isNoteInputMode()

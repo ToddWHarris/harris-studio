@@ -104,6 +104,7 @@ static const std::vector<CommandInfo> s_commandInfos = {
     makeCommandInfo<ToggleNoteInputDefaultCommand>(),
     makeCommandInfo<ToggleNoteInputByNameCommand>(),
     makeCommandInfo<ToggleNoteInputByDurationCommand>(),
+    makeCommandInfo<ToggleSpeedyEntryCommand>(), // PROTOTYPE, not verified
     makeCommandInfo<ToggleNoteInputRhythmCommand>(),
     makeCommandInfo<ToggleNoteInputRepitchCommand>(),
     makeCommandInfo<ToggleNoteInputRealtimeAutoCommand>(),

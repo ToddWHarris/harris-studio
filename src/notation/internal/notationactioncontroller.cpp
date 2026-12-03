@@ -111,6 +111,7 @@ void NotationActionController::init()
 
     // note input commands
     registerCommand<ToggleNoteInputCommand>(&Controller::toggleNoteInput);
+    registerCommand<ToggleSpeedyEntryCommand>(&Controller::toggleSpeedyEntry); // PROTOTYPE, not verified
     registerCommand<ToggleInsertModeCommand>(&Controller::toggleNoteInputInsert);
     registerCommand<RealtimeAdvanceCommand>(&Controller::realtimeAdvance);
 
@@ -739,6 +740,35 @@ muse::Ret NotationActionController::toggleNoteInput(NoteInputMethod method)
         noteInput->setNoteInputMethod(method);
     }
 
+    return muse::make_ok();
+}
+
+// PROTOTYPE, not verified
+muse::Ret NotationActionController::toggleSpeedyEntry()
+{
+    TRACEFUNC;
+
+    INotationNoteInputPtr noteInput = currentNotationNoteInput();
+    if (!noteInput) {
+        return muse::make_ret(Ret::Code::InternalError);
+    }
+
+    if (noteInput->isNoteInputMode() && noteInput->isSpeedyEntry()) {
+        noteInput->endNoteInput();
+        return muse::make_ok();
+    }
+
+    if (!noteInput->isNoteInputMode()) {
+        noteInput->startNoteInput(NoteInputMethod::BY_DURATION);
+    } else {
+        noteInput->setNoteInputMethod(NoteInputMethod::BY_DURATION);
+    }
+
+    if (!noteInput->isNoteInputMode() || !noteInput->usingNoteInputMethod(NoteInputMethod::BY_DURATION)) {
+        return muse::make_ret(Ret::Code::NotAllowed);
+    }
+
+    noteInput->setSpeedyEntry(true);
     return muse::make_ok();
 }
 

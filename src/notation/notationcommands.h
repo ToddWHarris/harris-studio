@@ -509,6 +509,15 @@ struct ToggleNoteInputByDurationCommand {
     cprop_decl redirect = ToggleNoteInputCommand(NoteInputMethod::BY_DURATION);
 };
 
+// PROTOTYPE, not verified: toolbar toggle that turns on Input by duration with the Speedy Entry behavior and key preset
+struct ToggleSpeedyEntryCommand {
+    cprop_decl id = Command("command://notation/toggle-speedy-entry");
+    cprop_decl title = MnemonicString("action", "Speedy Entry");
+    cprop_decl description = TranslatableString("action", "Toggle Speedy Entry note input mode");
+    cprop_decl decoration = Decoration(muse::ui::IconCode::Code::MIDI_INPUT, Checkable::Yes);
+    cprop_decl availabilities = Availability::UI;
+};
+
 struct ToggleNoteInputRhythmCommand {
     cprop_decl id = Command("command://notation/toggle-note-input/rhythm");
     cprop_decl title = MnemonicString("action", "Rhythm only (not pitch)");
