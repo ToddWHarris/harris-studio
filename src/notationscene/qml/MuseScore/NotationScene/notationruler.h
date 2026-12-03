@@ -24,6 +24,8 @@
 
 #include "modularity/ioc.h"
 
+#include "draw/painter.h" // PROTOTYPE build fix: header was not self-contained (needs a non-unity build)
+#include "notation/types/noteinputtypes.h"
 #include "notation/view/inotationviewconfiguration.h"
 #include "ui/iuiconfiguration.h"
 

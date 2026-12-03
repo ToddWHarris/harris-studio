@@ -23,6 +23,8 @@
 #pragma once
 
 #include "modularity/ioc.h"
+#include "draw/painter.h" // PROTOTYPE build fix: header not self-contained in a non-unity build
+#include "notation/types/noteinputtypes.h"
 
 #include "notation/view/inotationviewconfiguration.h"
 

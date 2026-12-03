@@ -25,6 +25,7 @@
 #include <QColor>
 
 #include "modularity/ioc.h"
+#include "draw/painter.h" // PROTOTYPE build fix: header not self-contained in a non-unity build
 #include "project/iprojectsession.h"
 #include "notation/view/inotationviewconfiguration.h"
 
