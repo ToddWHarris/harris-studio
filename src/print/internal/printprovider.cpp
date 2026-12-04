@@ -251,6 +251,10 @@ Ret PrintProvider::printNotations(std::vector<PrintItem> items, const PrepareFun
     PrintPlanOptions planOpt;
     planOpt.twoUp = choice.twoUp;
     planOpt.duplex = choice.newSheetPerCopy && printerDev.duplex() != QPrinter::DuplexNone;
+    if (!pdfPath.isEmpty()) {
+        // Qt's PDF output always reports DuplexNone, so the test hook treats the checkbox as "duplex on"
+        planOpt.duplex = choice.newSheetPerCopy;
+    }
     const std::vector<PrintSide> plan = makePrintPlan(planInput, planOpt);
     LOGI() << "print score and parts: " << plan.size() << " sides, twoUp=" << planOpt.twoUp << " duplexPadding=" << planOpt.duplex;
 
