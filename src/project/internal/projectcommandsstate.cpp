@@ -54,6 +54,7 @@ static std::map<Command, PCondition> PROJECT_COMMAND_CONDITIONS = {
     { PROJECT_EXPORT_COMMAND, PCondition::HasProject },
     { PROJECT_CONVERT_TO_SCORE_COMMAND, PCondition::Any },
     { PROJECT_PRINT_COMMAND, PCondition::HasProject },
+    { PROJECT_PRINT_PARTS_COMMAND, PCondition::HasProject }, // PROTOTYPE, not verified
     { PROJECT_CLEAR_RECENT_COMMAND, PCondition::Any },
     { PROJECT_CONTINUE_LAST_SESSION_COMMAND, PCondition::Any },
     { PROJECT_PROPERTIES_COMMAND, PCondition::HasProject },

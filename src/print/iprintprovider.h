@@ -22,6 +22,11 @@
 #ifndef MU_PRINT_IPRINTPROVIDER_H
 #define MU_PRINT_IPRINTPROVIDER_H
 
+#include <functional>
+#include <vector>
+
+#include <QString>
+
 #include "modularity/imoduleinterface.h"
 #include "types/ret.h"
 #include "notation/inotation.h"
@@ -35,6 +40,18 @@ public:
     virtual ~IPrintProvider() = default;
 
     virtual muse::Ret printNotation(notation::INotationPtr notation) = 0;
+
+    // PROTOTYPE, not verified: Finale-style "print score and parts" in one job (finale-top5 branch).
+    // Shows a dialog to pick scores/parts, copies per row, 2-up; then the system print dialog.
+    // prepare() is called with the chosen notations before they are painted (init parts, layout, page view).
+    struct PrintItem {
+        QString name;
+        notation::INotationPtr notation;
+        int copies = 1;
+        bool selected = true;
+    };
+    using PrepareFunc = std::function<void (const std::vector<notation::INotationPtr>&)>;
+    virtual muse::Ret printNotations(std::vector<PrintItem> items, const PrepareFunc& prepare) = 0;
 };
 }
 

@@ -22,6 +22,9 @@
 
 #include "projectactionscontroller.h"
 
+#include "engraving/dom/score.h" // PROTOTYPE, not verified
+#include "translation.h"
+
 #include <QBuffer>
 #include <QFileInfo>
 #include <QTemporaryFile>
@@ -76,6 +79,7 @@ void ProjectActionsController::init()
     d->onRequest(this, PROJECT_CONVERT_TO_SCORE_COMMAND, [this]() { return convertFileToScore(); });
 
     d->onRequest(this, PROJECT_PRINT_COMMAND, [this]() { return printScore(); });
+    d->onRequest(this, PROJECT_PRINT_PARTS_COMMAND, [this]() { return printScoreAndParts(); }); // PROTOTYPE, not verified
     d->onRequest(this, PROJECT_CLEAR_RECENT_COMMAND, [this]() { return clearRecentScores(); });
     d->onRequest(this, PROJECT_CONTINUE_LAST_SESSION_COMMAND, [this]() { return continueLastSession(); });
     d->onRequest(this, PROJECT_PROPERTIES_COMMAND, [this]() { return openProjectProperties(); });
@@ -372,6 +376,53 @@ muse::Ret ProjectActionsController::printScore()
 
     printProvider()->printNotation(notation);
     return make_ok();
+}
+
+// PROTOTYPE, not verified: Finale-style "print score and parts" (finale-top5 branch)
+muse::Ret ProjectActionsController::printScoreAndParts()
+{
+    IMasterNotationPtr master = masterNotation();
+    if (!master) {
+        return make_ret(Ret::Code::InternalError);
+    }
+
+    std::vector<print::IPrintProvider::PrintItem> items;
+    items.push_back({ muse::qtrc("project", "Full score"), master->notation(), 1, true });
+
+    const ExcerptNotationList potential = master->potentialExcerpts();
+    for (const IExcerptNotationPtr& excerpt : potential) {
+        items.push_back({ excerpt->name().toQString(), excerpt->notation(), 1, true });
+    }
+
+    std::vector<std::pair<INotationPtr, ViewMode> > restoreModes;
+
+    auto prepare = [master, potential, &restoreModes](const std::vector<INotationPtr>& chosen) {
+        ExcerptNotationList toInit;
+        for (const INotationPtr& n : chosen) {
+            for (const IExcerptNotationPtr& e : potential) {
+                if (e->notation() == n) {
+                    toInit.push_back(e);
+                }
+            }
+        }
+        master->initExcerpts(toInit);
+
+        for (const INotationPtr& n : chosen) {
+            restoreModes.emplace_back(n, n->painting()->viewMode());
+            n->painting()->setViewMode(ViewMode::PAGE);
+            mu::engraving::Score* score = n->elements()->msScore();
+            if (!score->autoLayoutEnabled()) {
+                score->doLayout();
+            }
+        }
+    };
+
+    muse::Ret ret = printProvider()->printNotations(items, prepare);
+
+    for (auto& [n, mode] : restoreModes) {
+        n->painting()->setViewMode(mode);
+    }
+    return ret;
 }
 
 muse::Ret ProjectActionsController::openProjectProperties()

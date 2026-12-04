@@ -27,6 +27,13 @@ target_sources(print PRIVATE
 
     internal/printprovider.cpp
     internal/printprovider.h
+    internal/printplan.cpp
+    internal/printplan.h
 )
 
 target_link_libraries(print PRIVATE Qt::PrintSupport)
+
+# PROTOTYPE, not verified
+if (MUSE_ENABLE_UNIT_TESTS)
+    add_subdirectory(tests)
+endif()

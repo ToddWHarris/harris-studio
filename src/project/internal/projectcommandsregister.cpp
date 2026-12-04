@@ -146,6 +146,13 @@ static const std::vector<CommandInfo> s_commandInfos = {
         InputSchema(),
         Decoration(IconCode::Code::PRINT)
     },
+    CommandInfo{ // PROTOTYPE, not verified
+        PROJECT_PRINT_PARTS_COMMAND,
+        TranslatableString("project", "Print score and p&arts…"),
+        TranslatableString("project", "Print the score and any parts in one go, with copies per part and 2-up"),
+        InputSchema(),
+        Decoration(IconCode::Code::PRINT)
+    },
     CommandInfo{
         PROJECT_CLEAR_RECENT_COMMAND,
         TranslatableString("project", "&Clear list of recent files"),

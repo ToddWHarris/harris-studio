@@ -43,6 +43,8 @@ inline static const muse::rcommand::Command PROJECT_EXPORT_COMMAND("command://pr
 inline static const muse::rcommand::Command PROJECT_CONVERT_TO_SCORE_COMMAND("command://project/convert-to-score");
 
 inline static const muse::rcommand::Command PROJECT_PRINT_COMMAND("command://project/print");
+// PROTOTYPE, not verified: Finale-style print score and parts in one job
+inline static const muse::rcommand::Command PROJECT_PRINT_PARTS_COMMAND("command://project/print-parts");
 inline static const muse::rcommand::Command PROJECT_CLEAR_RECENT_COMMAND("command://project/clear-recent");
 inline static const muse::rcommand::Command PROJECT_CONTINUE_LAST_SESSION_COMMAND("command://project/continue-last-session");
 inline static const muse::rcommand::Command PROJECT_PROPERTIES_COMMAND("command://project/properties");

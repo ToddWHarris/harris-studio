@@ -117,6 +117,7 @@ private:
 
     muse::Ret exportScore();
     muse::Ret printScore();
+    muse::Ret printScoreAndParts(); // PROTOTYPE, not verified
 
     void setBusy(BusyStatus status, bool isBusy);
 

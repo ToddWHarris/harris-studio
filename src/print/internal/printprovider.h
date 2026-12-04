@@ -35,5 +35,6 @@ public:
     explicit PrintProvider(const muse::modularity::ContextPtr&);
 
     muse::Ret printNotation(notation::INotationPtr notation) override;
+    muse::Ret printNotations(std::vector<PrintItem> items, const PrepareFunc& prepare) override; // PROTOTYPE, not verified
 };
 }

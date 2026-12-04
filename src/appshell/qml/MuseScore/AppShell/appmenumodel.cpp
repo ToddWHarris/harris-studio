@@ -216,6 +216,7 @@ MenuItem* AppMenuModel::makeFileMenu()
         makeMenuItem(OpenPartsCommand::id),
         makeSeparator(),
         makeMenuItem(PROJECT_PRINT_COMMAND),
+        makeMenuItem(PROJECT_PRINT_PARTS_COMMAND), // PROTOTYPE, not verified
         makeSeparator(),
         makeMenuItem(APP_QUIT_COMMAND, MenuItemRole::QuitRole)
     };
