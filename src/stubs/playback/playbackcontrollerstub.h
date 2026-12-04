@@ -102,6 +102,9 @@ public:
 
     engraving::MeasureBeat currentBeat() const override;
     muse::audio::secs_t beatToSecs(int measureIndex, int beatIndex) const override;
+    int loopRepeatCount() const override { return 0; } // PROTOTYPE, not verified
+    void setLoopRepeatCount(int) override {}
+    muse::async::Notification loopRepeatCountChanged() const override { return {}; }
 
     double tempoMultiplier() const override;
     void setTempoMultiplier(double multiplier) override;

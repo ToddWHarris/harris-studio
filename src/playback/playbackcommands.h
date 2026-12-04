@@ -32,6 +32,16 @@ inline static const muse::rcommand::Command PAUSE_COMMAND("command://playback/pa
 inline static const muse::rcommand::Command PAUSE_AND_SELECT_COMMAND("command://playback/pause-and-select");
 inline static const muse::rcommand::Command STOP_COMMAND("command://playback/stop");
 inline static const muse::rcommand::Command REWIND_COMMAND("command://playback/rewind");
+// PROTOTYPE, not verified: Finale-style transport additions (finale-top5 branch)
+inline static const muse::rcommand::Command SEEK_MEASURE_BACK_COMMAND("command://playback/seek-measure-back");
+inline static const muse::rcommand::Command SEEK_MEASURE_FORWARD_COMMAND("command://playback/seek-measure-forward");
+inline static const muse::rcommand::Command SEEK_END_COMMAND("command://playback/seek-end");
+inline static const muse::rcommand::Command LOOP_REPEAT_ENDLESS_COMMAND("command://playback/loop-repeat/endless");
+inline static const muse::rcommand::Command LOOP_REPEAT_1_COMMAND("command://playback/loop-repeat/1");
+inline static const muse::rcommand::Command LOOP_REPEAT_2_COMMAND("command://playback/loop-repeat/2");
+inline static const muse::rcommand::Command LOOP_REPEAT_3_COMMAND("command://playback/loop-repeat/3");
+inline static const muse::rcommand::Command LOOP_REPEAT_4_COMMAND("command://playback/loop-repeat/4");
+inline static const muse::rcommand::Command LOOP_REPEAT_5_COMMAND("command://playback/loop-repeat/5");
 inline static const muse::rcommand::Command LOOP_TOGGLE_COMMAND("command://playback/loop-toggle");
 inline static const muse::rcommand::Command LOOP_IN_COMMAND("command://playback/loop-in");
 inline static const muse::rcommand::Command LOOP_OUT_COMMAND("command://playback/loop-out");

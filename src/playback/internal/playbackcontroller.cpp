@@ -806,6 +806,8 @@ void PlaybackController::doPlay()
         return;
     }
 
+    m_loopPassesDone = 0; // PROTOTYPE, not verified
+
     if (isLoopEnabled()) {
         secs_t startSecs = playbackStartSecs();
         seek(startSecs);
@@ -1851,6 +1853,25 @@ void PlaybackController::setupTracks()
 void PlaybackController::setupPlayer()
 {
     currentPlayer()->playbackPositionChanged().onReceive(this, [this](const audio::secs_t pos) {
+        // PROTOTYPE, not verified: count loop passes. The player jumps from the loop end back to the loop start;
+        // after the chosen number of passes, playback stops at the loop start.
+        if (m_loopRepeatCount > 0 && isPlaying() && isLoopEnabled()) {
+            const secs_t loopStart = playbackStartSecs();
+            const bool jumpedBack = pos + muse::msecs_to_secs(100) < m_lastPositionSecs;
+            const bool atLoopStart = std::abs(double(pos - loopStart)) < 0.3;
+            if (jumpedBack && atLoopStart) {
+                ++m_loopPassesDone;
+                if (m_loopPassesDone >= m_loopRepeatCount) {
+                    m_loopPassesDone = 0;
+                    m_lastPositionSecs = pos;
+                    doPause();
+                    seek(loopStart);
+                    return;
+                }
+            }
+        }
+        m_lastPositionSecs = pos;
+
         m_playbackPositionChanged.send(pos);
 
         m_currentTick = notationPlayback()->secToTick(pos);
@@ -1968,6 +1989,28 @@ const Tempo& PlaybackController::currentTempo() const
 Notification PlaybackController::currentTempoChanged() const
 {
     return m_currentTempoChanged;
+}
+
+// PROTOTYPE, not verified
+int PlaybackController::loopRepeatCount() const
+{
+    return m_loopRepeatCount;
+}
+
+void PlaybackController::setLoopRepeatCount(int count)
+{
+    count = std::max(count, 0);
+    m_loopPassesDone = 0;
+    if (m_loopRepeatCount == count) {
+        return;
+    }
+    m_loopRepeatCount = count;
+    m_loopRepeatCountChanged.notify();
+}
+
+muse::async::Notification PlaybackController::loopRepeatCountChanged() const
+{
+    return m_loopRepeatCountChanged;
 }
 
 MeasureBeat PlaybackController::currentBeat() const

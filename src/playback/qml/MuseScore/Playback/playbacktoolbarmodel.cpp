@@ -61,8 +61,13 @@ static const ToolConfig& defaultPlaybackToolConfig()
     if (!config.isValid()) {
         config.items = {
             { REWIND_COMMAND, true },
+            { SEEK_MEASURE_BACK_COMMAND, true }, // PROTOTYPE, not verified: Finale-style transport
+            { STOP_COMMAND, true }, // PROTOTYPE, not verified
             { "play-toggle", true }, // virtual code
+            { SEEK_MEASURE_FORWARD_COMMAND, true }, // PROTOTYPE, not verified
+            { SEEK_END_COMMAND, true }, // PROTOTYPE, not verified
             { LOOP_TOGGLE_COMMAND, true },
+            { "loop-repeat-menu", true }, // PROTOTYPE, not verified: virtual code
             { LOOP_IN_COMMAND, true },
             { LOOP_OUT_COMMAND, true },
             { METRONOME_TOGGLE_COMMAND, true },
@@ -134,6 +139,19 @@ void PlaybackToolBarModel::updateActions()
     for (const ToolConfig::Item& item : config.items) {
         if (item.intent == PLAY_TOGGLE_ID) {
             result << makePlayItem();
+        } else if (item.intent == "loop-repeat-menu") {
+            // PROTOTYPE, not verified: Finale's transport Repeat dropdown, applied to loop playback
+            MenuItemList repeatItems = {
+                makeMenuItem(LOOP_REPEAT_ENDLESS_COMMAND),
+                makeMenuItem(LOOP_REPEAT_1_COMMAND),
+                makeMenuItem(LOOP_REPEAT_2_COMMAND),
+                makeMenuItem(LOOP_REPEAT_3_COMMAND),
+                makeMenuItem(LOOP_REPEAT_4_COMMAND),
+                makeMenuItem(LOOP_REPEAT_5_COMMAND),
+            };
+            MenuItem* repeatMenu = makeMenu(TranslatableString("playback", "Loop repeat count"), repeatItems);
+            repeatMenu->setIcon(ui::IconCode::Code::REPEAT_START);
+            result << repeatMenu;
         } else {
             const rcommand::Command command(item.intent);
             if (isAdditionalCommand(command) && !m_isToolbarFloating) {

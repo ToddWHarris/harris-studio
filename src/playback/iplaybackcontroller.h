@@ -148,6 +148,11 @@ public:
     virtual engraving::MeasureBeat currentBeat() const = 0;
     virtual muse::audio::secs_t beatToSecs(int measureIndex, int beatIndex) const = 0;
 
+    // PROTOTYPE, not verified: how many times loop playback plays the loop before it stops (0 = until stopped)
+    virtual int loopRepeatCount() const = 0;
+    virtual void setLoopRepeatCount(int count) = 0;
+    virtual muse::async::Notification loopRepeatCountChanged() const = 0;
+
     virtual double tempoMultiplier() const = 0;
     virtual void setTempoMultiplier(double multiplier) = 0;
 

@@ -142,6 +142,10 @@ public:
     engraving::MeasureBeat currentBeat() const override;
     muse::audio::secs_t beatToSecs(int measureIndex, int beatIndex) const override;
 
+    int loopRepeatCount() const override; // PROTOTYPE, not verified
+    void setLoopRepeatCount(int count) override;
+    muse::async::Notification loopRepeatCountChanged() const override;
+
     double tempoMultiplier() const override;
     void setTempoMultiplier(double multiplier) override;
 
@@ -272,6 +276,12 @@ private:
     muse::async::Channel<muse::audio::secs_t> m_playbackPositionChanged;
     muse::async::Channel<bool> m_loopEnabledChanged;
     muse::async::Notification m_totalPlayTimeChanged;
+
+    // PROTOTYPE, not verified: loop repeat count
+    int m_loopRepeatCount = 0;
+    int m_loopPassesDone = 0;
+    muse::audio::secs_t m_lastPositionSecs = 0;
+    muse::async::Notification m_loopRepeatCountChanged;
     muse::async::Notification m_currentTempoChanged;
 
     muse::midi::tick_t m_currentTick = 0;

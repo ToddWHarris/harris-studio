@@ -79,6 +79,40 @@ static const std::vector<CommandInfo> s_commandInfos = {
         InputSchema({ { "position", Arg(DataType::Float, u"Playback position in seconds", Val(0)) } }),
         Decoration(IconCode::Code::REWIND)
     },
+    // PROTOTYPE, not verified: Finale-style transport additions
+    CommandInfo{
+        SEEK_MEASURE_BACK_COMMAND,
+        TranslatableString("playback", "Back one measure"),
+        TranslatableString("playback", "Move the playback position back one measure"),
+        InputSchema(),
+        Decoration(IconCode::Code::CHEVRON_LEFT)
+    },
+    CommandInfo{
+        SEEK_MEASURE_FORWARD_COMMAND,
+        TranslatableString("playback", "Forward one measure"),
+        TranslatableString("playback", "Move the playback position forward one measure"),
+        InputSchema(),
+        Decoration(IconCode::Code::CHEVRON_RIGHT)
+    },
+    CommandInfo{
+        SEEK_END_COMMAND,
+        TranslatableString("playback", "Go to end"),
+        TranslatableString("playback", "Move the playback position to the end of the score"),
+        InputSchema(),
+        Decoration(IconCode::Code::ARROW_RIGHT)
+    },
+    CommandInfo{ LOOP_REPEAT_ENDLESS_COMMAND, TranslatableString("playback", "Loop: repeat until stopped"),
+                 TranslatableString("playback", "Loop playback repeats until you stop it"), InputSchema(), Decoration(IconCode::Code::NONE) },
+    CommandInfo{ LOOP_REPEAT_1_COMMAND, TranslatableString("playback", "Loop: play once"),
+                 TranslatableString("playback", "Loop playback plays the loop once, then stops"), InputSchema(), Decoration(IconCode::Code::NONE) },
+    CommandInfo{ LOOP_REPEAT_2_COMMAND, TranslatableString("playback", "Loop: play 2 times"),
+                 TranslatableString("playback", "Loop playback plays the loop 2 times, then stops"), InputSchema(), Decoration(IconCode::Code::NONE) },
+    CommandInfo{ LOOP_REPEAT_3_COMMAND, TranslatableString("playback", "Loop: play 3 times"),
+                 TranslatableString("playback", "Loop playback plays the loop 3 times, then stops"), InputSchema(), Decoration(IconCode::Code::NONE) },
+    CommandInfo{ LOOP_REPEAT_4_COMMAND, TranslatableString("playback", "Loop: play 4 times"),
+                 TranslatableString("playback", "Loop playback plays the loop 4 times, then stops"), InputSchema(), Decoration(IconCode::Code::NONE) },
+    CommandInfo{ LOOP_REPEAT_5_COMMAND, TranslatableString("playback", "Loop: play 5 times"),
+                 TranslatableString("playback", "Loop playback plays the loop 5 times, then stops"), InputSchema(), Decoration(IconCode::Code::NONE) },
     CommandInfo{
         LOOP_TOGGLE_COMMAND,
         TranslatableString("playback", "Loop toggle"),

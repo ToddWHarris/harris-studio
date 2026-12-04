@@ -79,6 +79,12 @@ void PlaybackCommandsState::init()
         updateCommandStates({ LOOP_TOGGLE_COMMAND });
     });
 
+    // PROTOTYPE, not verified
+    playbackController()->loopRepeatCountChanged().onNotify(this, [this]() {
+        updateCommandStates({ LOOP_REPEAT_ENDLESS_COMMAND, LOOP_REPEAT_1_COMMAND, LOOP_REPEAT_2_COMMAND,
+                              LOOP_REPEAT_3_COMMAND, LOOP_REPEAT_4_COMMAND, LOOP_REPEAT_5_COMMAND });
+    });
+
     playbackController()->onlineSoundsChanged().onNotify(this, [this]() {
         updateCommandStates({ CLEAR_ONLINESOUNDS_CACHE_COMMAND });
     });
@@ -134,6 +140,7 @@ void PlaybackCommandsState::deinit()
     playbackController()->isPlayingChanged().disconnect(this);
     playbackController()->loopEnabledChanged().disconnect(this);
     playbackController()->onlineSoundsChanged().disconnect(this);
+    playbackController()->loopRepeatCountChanged().disconnect(this); // PROTOTYPE, not verified
     playbackConfiguration()->playNotesWhenEditingChanged().disconnect(this);
     notationConfiguration()->isMetronomeEnabledChanged().disconnect(this);
     notationConfiguration()->isMidiInputEnabledChanged().disconnect(this);
@@ -198,6 +205,18 @@ CommandState PlaybackCommandsState::commandState(const Command& command) const
         return CommandState(true, notationConfiguration()->isAutomaticallyPanEnabled());
     } else if (command == COUNTIN_TOGGLE_COMMAND) {
         return CommandState(true, notationConfiguration()->isCountInEnabled());
+    } else if (command == LOOP_REPEAT_ENDLESS_COMMAND) { // PROTOTYPE, not verified
+        return CommandState(true, playbackController()->loopRepeatCount() == 0);
+    } else if (command == LOOP_REPEAT_1_COMMAND) {
+        return CommandState(true, playbackController()->loopRepeatCount() == 1);
+    } else if (command == LOOP_REPEAT_2_COMMAND) {
+        return CommandState(true, playbackController()->loopRepeatCount() == 2);
+    } else if (command == LOOP_REPEAT_3_COMMAND) {
+        return CommandState(true, playbackController()->loopRepeatCount() == 3);
+    } else if (command == LOOP_REPEAT_4_COMMAND) {
+        return CommandState(true, playbackController()->loopRepeatCount() == 4);
+    } else if (command == LOOP_REPEAT_5_COMMAND) {
+        return CommandState(true, playbackController()->loopRepeatCount() == 5);
     } else if (command == CLEAR_ONLINESOUNDS_CACHE_COMMAND) {
         return CommandState(true, !playbackController()->onlineSounds().empty());
     }

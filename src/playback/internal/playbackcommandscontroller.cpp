@@ -44,6 +44,16 @@ void PlaybackCommandsController::init()
     registerCommand(STOP_COMMAND, &IPlaybackController::stop);
     registerCommand(REWIND_COMMAND, [this](const rcommand::Params& params) { return rewind(params); });
     registerCommand(LOOP_TOGGLE_COMMAND, &IPlaybackController::toggleLoopPlayback);
+    // PROTOTYPE, not verified: Finale-style transport additions
+    registerCommand(SEEK_MEASURE_BACK_COMMAND, [this]() { return seekMeasure(-1); });
+    registerCommand(SEEK_MEASURE_FORWARD_COMMAND, [this]() { return seekMeasure(+1); });
+    registerCommand(SEEK_END_COMMAND, [this]() { return playbackController()->rewind(playbackController()->totalPlayTime()); });
+    registerCommand(LOOP_REPEAT_ENDLESS_COMMAND, [this]() { playbackController()->setLoopRepeatCount(0); return make_ok(); });
+    registerCommand(LOOP_REPEAT_1_COMMAND, [this]() { playbackController()->setLoopRepeatCount(1); return make_ok(); });
+    registerCommand(LOOP_REPEAT_2_COMMAND, [this]() { playbackController()->setLoopRepeatCount(2); return make_ok(); });
+    registerCommand(LOOP_REPEAT_3_COMMAND, [this]() { playbackController()->setLoopRepeatCount(3); return make_ok(); });
+    registerCommand(LOOP_REPEAT_4_COMMAND, [this]() { playbackController()->setLoopRepeatCount(4); return make_ok(); });
+    registerCommand(LOOP_REPEAT_5_COMMAND, [this]() { playbackController()->setLoopRepeatCount(5); return make_ok(); });
     registerCommand(LOOP_IN_COMMAND, &IPlaybackController::addLoopBoundary, LoopBoundaryType::LoopIn);
     registerCommand(LOOP_OUT_COMMAND, &IPlaybackController::addLoopBoundary, LoopBoundaryType::LoopOut);
     registerCommand(METRONOME_TOGGLE_COMMAND, &IPlaybackController::toggleMetronome);
@@ -67,6 +77,27 @@ muse::Ret PlaybackCommandsController::rewind(const muse::rcommand::Params& param
 {
     double secs = params.at("position").toDouble();
     return playbackController()->rewind(secs_t(secs));
+}
+
+// PROTOTYPE, not verified: Finale transport "back/forward one measure".
+// Back goes to the start of the current measure when the position is past its first beat,
+// otherwise to the start of the previous measure (like a CD player's back button).
+muse::Ret PlaybackCommandsController::seekMeasure(int delta)
+{
+    if (!playbackController()->isPlayAllowed()) {
+        return make_ret(Ret::Code::NotSupported);
+    }
+
+    const engraving::MeasureBeat beat = playbackController()->currentBeat();
+    int target = beat.measureIndex;
+    if (delta > 0) {
+        target = std::min(beat.measureIndex + delta, beat.maxMeasureIndex);
+    } else if (beat.beat < 0.5f) {
+        target = std::max(beat.measureIndex + delta, 0);
+    }
+
+    playbackController()->seekBeat(target, 0);
+    return make_ok();
 }
 
 muse::Ret PlaybackCommandsController::showPlaybackSetup()

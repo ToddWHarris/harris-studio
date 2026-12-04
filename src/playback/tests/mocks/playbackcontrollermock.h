@@ -107,6 +107,9 @@ public:
 
     MOCK_METHOD(engraving::MeasureBeat, currentBeat, (), (const, override));
     MOCK_METHOD(muse::audio::secs_t, beatToSecs, (int, int), (const, override));
+    MOCK_METHOD(int, loopRepeatCount, (), (const, override));
+    MOCK_METHOD(void, setLoopRepeatCount, (int), (override));
+    MOCK_METHOD(muse::async::Notification, loopRepeatCountChanged, (), (const, override));
 
     MOCK_METHOD(double, tempoMultiplier, (), (const, override));
     MOCK_METHOD(void, setTempoMultiplier, (double), (override));

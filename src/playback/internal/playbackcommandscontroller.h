@@ -55,6 +55,7 @@ private:
 
     muse::Ret rewind(const muse::rcommand::Params& params);
     muse::Ret showPlaybackSetup();
+    muse::Ret seekMeasure(int delta); // PROTOTYPE, not verified
 
     muse::Ret toggleMixerSection(const muse::rcommand::Params& params);
     muse::Ret toggleAuxSend(const muse::rcommand::Params& params);
