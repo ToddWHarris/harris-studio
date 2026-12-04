@@ -1148,7 +1148,7 @@ void FinaleParser::importVoltas()
         if (importCustomPositions()) {
             volta->fixupSegments(1, [volta]() { return volta->createLineSegment(); });
             VoltaSegment* vs = toVoltaSegment(volta->frontSegment());
-            vs->setSystem(measure->system());
+            vs->moveToSystem(measure->system()); // finale-top5 port: setSystem is reserved for System on current main
 
             double startHook = evpuToSp(beginHookLen - endingBegin->leftVPos + endingBegin->rightVPos);
             double endHook = evpuToSp(endHookLen - endingBegin->endLineVPos + endingBegin->rightVPos);
@@ -1181,7 +1181,7 @@ void FinaleParser::importVoltas()
             if (importCustomPositions()) {
                 copy->fixupSegments(1, [copy]() { return copy->createLineSegment(); });
                 VoltaSegment* linkedVs = toVoltaSegment(copy->frontSegment());
-                linkedVs->setSystem(measure->system());
+                linkedVs->moveToSystem(measure->system()); // finale-top5 port: setSystem is reserved for System on current main
 
                 const auto indiv = endingBegin->getIndividualPositioning(linkedMusxStaffId);
                 const auto textindiv = endingBegin->getTextIndividualPositioning(linkedMusxStaffId);
@@ -1203,7 +1203,7 @@ void FinaleParser::importVoltas()
                 }
             }
             copy->linkTo(volta);
-            measure->add(copy);
+            m_score->addElement(copy); // finale-top5 port: spanners are added through the score
             m_systemObjectStaves.insert(linkedStaffIdx);
         }
         openings.push_back(volta);
@@ -1288,7 +1288,7 @@ void FinaleParser::importVoltas()
         if (importCustomPositions()) {
             cur->fixupSegments(1, [cur]() { return cur->createLineSegment(); });
             VoltaSegment* vs = toVoltaSegment(cur->frontSegment());
-            vs->setSystem(measure->system());
+            vs->moveToSystem(measure->system()); // finale-top5 port: setSystem is reserved for System on current main
 
             // There is no start hook or text for repeat back
             /// @todo verify these calculations
@@ -1340,7 +1340,7 @@ void FinaleParser::importVoltas()
                 copy = toVolta(cur->clone());
                 copy->setStaffIdx(linkedStaffIdx);
                 copy->linkTo(cur);
-                measure->add(copy);
+                m_score->addElement(copy); // finale-top5 port: spanners are added through the score
                 m_systemObjectStaves.insert(linkedStaffIdx);
             }
 
@@ -1350,7 +1350,7 @@ void FinaleParser::importVoltas()
 
             copy->fixupSegments(1, [copy]() { return copy->createLineSegment(); });
             VoltaSegment* linkedVs = toVoltaSegment(copy->frontSegment());
-            linkedVs->setSystem(measure->system());
+            linkedVs->moveToSystem(measure->system()); // finale-top5 port: setSystem is reserved for System on current main
 
             const MusxInstance<others::RepeatIndividualPositioning> indiv = endingEnd->getIndividualPositioning(linkedMusxStaffId);
             if (endingEnd->individualPlacement && indiv) {
