@@ -31,6 +31,7 @@
 
 #include "global/stringutils.h"
 
+#include "engraving/dom/measure.h" // finale-top5 port
 #include "engraving/dom/measurenumber.h"
 #include "engraving/dom/mmrestrange.h"
 #include "engraving/dom/mscore.h"

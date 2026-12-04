@@ -816,7 +816,7 @@ void FinaleParser::importArticulations()
                 fermata->setTrack(cr->track());
                 fermata->setPlacement(calculateUp(articAssign, articDef->autoVertMode, cr) ? PlacementV::ABOVE : PlacementV::BELOW);
                 /// @todo Verify that fermatas have no playback effect in Finale.
-                fermata->setSymIdAndTimeStretch(musxArtic->articSym);
+                fermata->setFermataTypeAndTimeStretch(Fermata::fermataTypeFromSymId(musxArtic->articSym)); // finale-top5 port: Fermata API now uses FermataType
                 fermata->setPlay(false);
                 // fermata->setSymId(mainSym);
                 // fermata->setPlay(articDef->playArtic);

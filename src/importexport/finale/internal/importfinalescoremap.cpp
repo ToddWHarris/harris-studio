@@ -613,7 +613,7 @@ Clef* FinaleParser::createClef(const MusxInstance<others::StaffComposite>& musxS
     }
     clef->setVisible(visible && !clefDef->isBlank());
     clef->setGenerated(false);
-    clef->setIsHeader(isHeader);
+    // finale-top5 port: Clef::isHeader() is now derived from the HeaderClef segment chosen above
     if (afterBarline) {
         clef->setClefToBarlinePosition(ClefToBarlinePosition::AFTER);
     } else if (clefTick.isZero()) {
