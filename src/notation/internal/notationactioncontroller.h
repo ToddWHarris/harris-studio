@@ -195,6 +195,8 @@ private:
     muse::Ret addText(const AddTextCommand& command);
     muse::Ret setBeamMode(const SetBeamCommand& command);
     muse::Ret toggleBeamJoin(); // PROTOTYPE, not verified
+    muse::Ret speedyToggleTie(const SpeedyToggleTieCommand& command); // PROTOTYPE, not verified
+    muse::Ret speedyHeldToChord(const SpeedyHeldToChordCommand& command); // PROTOTYPE, not verified
     muse::Ret toggleSpeedyEntry(); // PROTOTYPE, not verified
     muse::Ret convertToGraceNote(const ConvertToGraceNoteCommand& command); // PROTOTYPE, not verified
     muse::Ret addOrnament(const AddOrnamentCommand& command);

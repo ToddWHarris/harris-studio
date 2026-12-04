@@ -5706,6 +5706,70 @@ void NotationInteraction::addBeamToSelectedChordRests(BeamMode mode)
     notifyAboutNotationChanged();
 }
 
+// PROTOTYPE, not verified: the notes Speedy Entry acts on. A single selected note stands for its whole
+// chord (Finale's editing frame works on the entry at the cursor).
+static std::vector<mu::engraving::Note*> speedyTargetNotes(mu::engraving::Score* score)
+{
+    const mu::engraving::Selection& sel = score->selection();
+    mu::engraving::EngravingItem* e = sel.element();
+    if (e && e->isNote()) {
+        return mu::engraving::toNote(e)->chord()->notes();
+    }
+    if (e && e->isChord()) {
+        return mu::engraving::toChord(e)->notes();
+    }
+    return sel.noteList();
+}
+
+// PROTOTYPE, not verified
+bool NotationInteraction::speedyToggleTie(bool toPrevious)
+{
+    const std::vector<mu::engraving::Note*> notes = speedyTargetNotes(score());
+    if (notes.empty()) {
+        return false;
+    }
+
+    bool changed = false;
+    transaction(TranslatableString("undoableAction", "Toggle tie"), [&](Transaction&) {
+        changed = mu::engraving::EditTie::speedyToggleTie(score(), notes, toPrevious);
+    });
+    notifyAboutNotationChanged();
+    return changed;
+}
+
+// PROTOTYPE, not verified
+bool NotationInteraction::addHeldPitchesToSelectedChord(bool replace)
+{
+    const mu::engraving::NoteValList held = score()->inputState().notes();
+    if (held.empty()) {
+        return false;
+    }
+
+    mu::engraving::EngravingItem* e = selection()->element();
+    mu::engraving::ChordRest* cr = nullptr;
+    if (e && e->isNote()) {
+        cr = mu::engraving::toNote(e)->chord();
+    } else if (e && e->isChordRest()) {
+        cr = mu::engraving::toChordRest(e);
+    }
+    if (!cr) {
+        return false;
+    }
+
+    mu::engraving::Chord* result = nullptr;
+    const TranslatableString name = replace ? TranslatableString("undoableAction", "Replace chord with held keys")
+                                    : TranslatableString("undoableAction", "Add held keys to chord");
+    transaction(name, [&](Transaction&) {
+        result = mu::engraving::EditNote::addPitchesToChordRest(score(), cr, held, replace);
+        if (result) {
+            score()->select(result->upNote(), mu::engraving::SelectType::SINGLE, 0);
+            score()->inputState().setNotes({});
+        }
+    });
+    notifyAboutNotationChanged();
+    return result != nullptr;
+}
+
 // PROTOTYPE, not verified
 void NotationInteraction::toggleBeamJoinForSelection()
 {

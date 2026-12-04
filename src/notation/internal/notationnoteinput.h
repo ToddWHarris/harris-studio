@@ -103,6 +103,8 @@ public:
     // PROTOTYPE, not verified
     bool isSpeedyEntry() const override;
     void setSpeedyEntry(bool on) override;
+    bool speedyPendingTie() const override; // PROTOTYPE, not verified
+    void setSpeedyPendingTie(bool on) override; // PROTOTYPE, not verified
     void setAccidental(AccidentalType accidentalType) override;
     void setArticulation(SymbolId articulationSymbolId) override;
     void setDrumNote(int note) override;
@@ -155,6 +157,7 @@ private:
     // a tuplet was pending at the last state change
     bool m_tupletWasPending = false;
     bool m_speedyEntry = false; // PROTOTYPE, not verified
+    bool m_speedyPendingTie = false; // PROTOTYPE, not verified
 };
 }
 

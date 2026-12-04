@@ -140,6 +140,8 @@ void NotationActionController::init()
     registerCommand<SetBeamCommand>(&Controller::setBeamMode);
     registerCommand<SetBeamSelectedRangeCommand>(&Controller::setBeamSelectedRange);
     registerCommand<ToggleBeamJoinCommand>(&Controller::toggleBeamJoin); // PROTOTYPE, not verified
+    registerCommand<SpeedyToggleTieCommand>(&Controller::speedyToggleTie); // PROTOTYPE, not verified
+    registerCommand<SpeedyHeldToChordCommand>(&Controller::speedyHeldToChord); // PROTOTYPE, not verified
     registerCommand<ConvertToGraceNoteCommand>(&Controller::convertToGraceNote); // PROTOTYPE, not verified
     registerCommand<AddOrnamentCommand>(&Controller::addOrnament);
     registerCommand<AddFretCommand>(&Controller::addFret);
@@ -2523,6 +2525,41 @@ muse::Ret NotationActionController::convertToGraceNote(const ConvertToGraceNoteC
     }
 
     seekSelectedElement();
+    return muse::make_ok();
+}
+
+// PROTOTYPE, not verified: Finale Speedy "=" / T and Shift+T.
+// If the note at the cursor has no following note of the same pitch yet, the tie waits and is
+// added when the next note is entered (see NotationNoteInput::setDuration).
+muse::Ret NotationActionController::speedyToggleTie(const SpeedyToggleTieCommand& command)
+{
+    auto interaction = currentNotationInteraction();
+    if (!interaction) {
+        return muse::make_ret(muse::Ret::Code::InternalError);
+    }
+
+    const bool changed = interaction->speedyToggleTie(command.toPrevious);
+    if (!changed && !command.toPrevious) {
+        INotationNoteInputPtr noteInput = interaction->noteInput();
+        if (noteInput && noteInput->isNoteInputMode() && noteInput->isSpeedyEntry()) {
+            noteInput->setSpeedyPendingTie(!noteInput->speedyPendingTie());
+        }
+    }
+    return muse::make_ok();
+}
+
+// PROTOTYPE, not verified: Finale Speedy Enter (add held keys) and Shift+Enter (replace with held keys)
+muse::Ret NotationActionController::speedyHeldToChord(const SpeedyHeldToChordCommand& command)
+{
+    auto interaction = currentNotationInteraction();
+    if (!interaction) {
+        return muse::make_ret(muse::Ret::Code::InternalError);
+    }
+
+    if (!interaction->addHeldPitchesToSelectedChord(command.replace)) {
+        return muse::make_ret(muse::Ret::Code::NotAllowed);
+    }
+    seekAndPlaySelectedElement();
     return muse::make_ok();
 }
 

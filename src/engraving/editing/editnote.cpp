@@ -490,6 +490,71 @@ bool EditNote::convertSelectedNoteToGrace(Score* score, NoteType type, int len)
     return true;
 }
 
+//---------------------------------------------------------
+//   addPitchesToChordRest
+//    PROTOTYPE, not verified.
+//    Finale Speedy Entry: with the cursor on a chord or rest, hold MIDI keys and press Enter.
+//    Must be called inside an open transaction. Tuplet rests are not converted.
+//---------------------------------------------------------
+
+Chord* EditNote::addPitchesToChordRest(Score* score, ChordRest* cr, const std::vector<NoteVal>& pitches, bool replace)
+{
+    if (!cr || pitches.empty() || cr->isGrace()) {
+        return nullptr;
+    }
+
+    Chord* chord = nullptr;
+    if (cr->isRest()) {
+        if (cr->tuplet() || cr->isMeasureRepeat()) {
+            return nullptr;
+        }
+        Segment* seg = cr->segment();
+        const track_idx_t track = cr->track();
+        const Fraction len = cr->isMMRest() ? Fraction() : cr->ticks();
+        if (len.isZero()) {
+            return nullptr;
+        }
+        score->setNoteRest(seg, track, pitches.front(), len);
+        ChordRest* ncr = seg->cr(track);
+        if (!ncr || !ncr->isChord()) {
+            return nullptr;
+        }
+        chord = toChord(ncr);
+    } else if (cr->isChord()) {
+        chord = toChord(cr);
+    } else {
+        return nullptr;
+    }
+
+    std::set<int> wanted;
+    for (const NoteVal& nv : pitches) {
+        wanted.insert(nv.pitch);
+        if (chord->findNote(nv.pitch)) {
+            continue;
+        }
+        Note* note = Factory::createNote(chord);
+        note->setTrack(chord->track());
+        note->setNval(nv);
+        score->undoAddElement(note);
+    }
+
+    if (replace) {
+        std::vector<Note*> remove;
+        for (Note* n : chord->notes()) {
+            if (wanted.count(n->pitch()) == 0) {
+                remove.push_back(n);
+            }
+        }
+        for (Note* n : remove) {
+            if (chord->notes().size() > 1) {
+                score->undoRemoveElement(n);
+            }
+        }
+    }
+
+    return chord;
+}
+
 void EditNote::upDownChromatic(bool up, int pitch, Note* n, Key key, int tpc1, int tpc2,
                                int& newPitch, int& newTpc1, int& newTpc2)
 {

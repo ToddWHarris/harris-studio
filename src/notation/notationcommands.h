@@ -2032,6 +2032,81 @@ struct ConvertToAcciaccaturaCommand {
     cprop_decl redirect = ConvertToGraceNoteCommand(GraceNoteType::ACCIACCATURA);
 };
 
+// PROTOTYPE, not verified: Finale Speedy Entry round 2 commands (finale-top5 branch)
+struct SpeedyToggleTieCommand {
+    cprop_decl id = Command("command://notation/speedy-toggle-tie");
+    cprop_decl title = MnemonicString("action", "Speedy Entry: tie/untie");
+    cprop_decl description = TranslatableString("action", "Tie or untie the note at the cursor to the next or previous note of the same pitch");
+    cprop_decl availabilities = Availability::API;
+
+    bool toPrevious = false;
+
+    cprop_decl input = FieldsScheme {
+        Field{ "to-previous", &SpeedyToggleTieCommand::toPrevious, "Tie to the previous note instead of the next" },
+    };
+};
+
+struct SpeedyTieNextCommand {
+    cprop_decl id = Command("command://notation/speedy-tie-next");
+    cprop_decl title = MnemonicString("action", "Speedy Entry: tie/untie to next note");
+    cprop_decl description = TranslatableString("action", "Tie or untie the note at the cursor to the next note of the same pitch");
+    cprop_decl availabilities = Availability::UI;
+    cprop_decl redirect = SpeedyToggleTieCommand(false);
+};
+
+struct SpeedyTiePrevCommand {
+    cprop_decl id = Command("command://notation/speedy-tie-prev");
+    cprop_decl title = MnemonicString("action", "Speedy Entry: tie/untie to previous note");
+    cprop_decl description = TranslatableString("action", "Tie or untie the note at the cursor to the previous note of the same pitch");
+    cprop_decl availabilities = Availability::UI;
+    cprop_decl redirect = SpeedyToggleTieCommand(true);
+};
+
+struct SpeedyHeldToChordCommand {
+    cprop_decl id = Command("command://notation/speedy-held-to-chord");
+    cprop_decl title = MnemonicString("action", "Speedy Entry: held MIDI keys to chord");
+    cprop_decl description = TranslatableString("action", "Add the held MIDI keys to the chord or rest at the cursor");
+    cprop_decl availabilities = Availability::API;
+
+    bool replace = false;
+
+    cprop_decl input = FieldsScheme {
+        Field{ "replace", &SpeedyHeldToChordCommand::replace, "Replace the chord notes instead of adding" },
+    };
+};
+
+struct SpeedyAddHeldToChordCommand {
+    cprop_decl id = Command("command://notation/speedy-add-held-to-chord");
+    cprop_decl title = MnemonicString("action", "Speedy Entry: add held MIDI keys to chord");
+    cprop_decl description = TranslatableString("action", "Add the held MIDI keys to the chord at the cursor, or turn the rest at the cursor into those notes");
+    cprop_decl availabilities = Availability::UI;
+    cprop_decl redirect = SpeedyHeldToChordCommand(false);
+};
+
+struct SpeedyReplaceWithHeldCommand {
+    cprop_decl id = Command("command://notation/speedy-replace-with-held");
+    cprop_decl title = MnemonicString("action", "Speedy Entry: replace chord with held MIDI keys");
+    cprop_decl description = TranslatableString("action", "Change the chord at the cursor to the held MIDI keys, keeping its duration");
+    cprop_decl availabilities = Availability::UI;
+    cprop_decl redirect = SpeedyHeldToChordCommand(true);
+};
+
+// Speedy S/F/N/X/V: change the accidental of the note at the cursor (not the next note entered)
+#define SPEEDY_ACC_COMMAND(Name, idstr, titlestr, type) \
+    struct Name { \
+        cprop_decl id = Command(idstr); \
+        cprop_decl title = MnemonicString("action", titlestr); \
+        cprop_decl description = TranslatableString("action", titlestr); \
+        cprop_decl availabilities = Availability::UI; \
+        cprop_decl redirect = ToggleAccidentalCommand(type, PlayMode::PlayNote, false); \
+    };
+SPEEDY_ACC_COMMAND(SpeedySharpCommand, "command://notation/speedy-sharp", "Speedy Entry: sharp", AccidentalType::SHARP)
+SPEEDY_ACC_COMMAND(SpeedyFlatCommand, "command://notation/speedy-flat", "Speedy Entry: flat", AccidentalType::FLAT)
+SPEEDY_ACC_COMMAND(SpeedyNaturalCommand, "command://notation/speedy-natural", "Speedy Entry: natural", AccidentalType::NATURAL)
+SPEEDY_ACC_COMMAND(SpeedySharp2Command, "command://notation/speedy-sharp2", "Speedy Entry: double-sharp", AccidentalType::SHARP2)
+SPEEDY_ACC_COMMAND(SpeedyFlat2Command, "command://notation/speedy-flat2", "Speedy Entry: double-flat", AccidentalType::FLAT2)
+#undef SPEEDY_ACC_COMMAND
+
 // PROTOTYPE, not verified: Speedy Entry slash key, join to the previous note or break the beam on its left
 struct ToggleBeamJoinCommand {
     cprop_decl id = Command("command://notation/toggle-beam-join");

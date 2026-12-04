@@ -43,6 +43,13 @@ public:
     static Tie* cmdToggleTie(Score* score);
     static void cmdToggleLaissezVib(Score* score);
     static std::vector<Note*> cmdTieNoteList(const Selection& selection, bool noteEntryMode);
+
+    // PROTOTYPE, not verified: Finale Speedy Entry style ties between notes that already exist.
+    // toPrevious=false: tie/untie each note to the same pitch in the next chord ("=" or T in Finale).
+    // toPrevious=true: tie/untie each note to the same pitch in the previous chord (Shift+T in Finale).
+    // addOnly=true never removes a tie (used for a tie that was waiting for the next note).
+    // Never creates notes. Returns true when something changed. Must be called inside an open command.
+    static bool speedyToggleTie(Score* score, const std::vector<Note*>& notes, bool toPrevious, bool addOnly = false);
 };
 
 class ChangeTieJumpPointActive : public UndoableCommand

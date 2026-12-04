@@ -89,6 +89,9 @@ public:
     // PROTOTYPE, not verified: Speedy Entry mode (Input by duration with held-pitch semantics)
     virtual bool isSpeedyEntry() const = 0;
     virtual void setSpeedyEntry(bool on) = 0;
+    // PROTOTYPE, not verified: a Speedy tie that waits for the next entered note
+    virtual bool speedyPendingTie() const = 0;
+    virtual void setSpeedyPendingTie(bool on) = 0;
     virtual void setAccidental(engraving::AccidentalType accidentalType) = 0;
     virtual void setArticulation(engraving::SymId articulationSymbolId) = 0;
     virtual void setDrumNote(int note) = 0;

@@ -580,9 +580,18 @@ void NotationNoteInput::setDuration(DurationType duration)
             is.setRest(is.notes().empty());
         }
 
+        const bool wasRest = is.rest();
         NoteInput::setDuration(tx, score(), duration);
 
         if (speedy) {
+            // PROTOTYPE, not verified: a tie that was waiting (T pressed before the next note existed)
+            if (m_speedyPendingTie && !wasRest) {
+                mu::engraving::EngravingItem* e = score()->selection().element();
+                if (e && e->isNote()) {
+                    mu::engraving::EditTie::speedyToggleTie(score(), mu::engraving::toNote(e)->chord()->notes(), true, true);
+                }
+            }
+            m_speedyPendingTie = false;
             is.setNotes({});
             is.setRest(false);
         }
@@ -771,6 +780,18 @@ void NotationNoteInput::setRestMode(bool rest)
 
     is.setRest(rest);
     notifyAboutStateChanged();
+}
+
+bool NotationNoteInput::speedyPendingTie() const
+{
+    // PROTOTYPE, not verified
+    return m_speedyPendingTie;
+}
+
+void NotationNoteInput::setSpeedyPendingTie(bool on)
+{
+    // PROTOTYPE, not verified
+    m_speedyPendingTie = on;
 }
 
 bool NotationNoteInput::isSpeedyEntry() const

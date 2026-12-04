@@ -32,6 +32,9 @@ enum class SymId;
 enum class AccidentalType : unsigned char;
 enum class Key : signed char;
 class Score;
+class ChordRest;
+class Chord;
+struct NoteVal;
 class EngravingItem;
 class Articulation;
 
@@ -52,6 +55,9 @@ public:
     static void upDown(Score* score, bool up, UpDownMode mode);
     // PROTOTYPE, not verified
     static bool convertSelectedNoteToGrace(Score* score, NoteType type, int len);
+    // PROTOTYPE, not verified: Speedy Entry Enter key. Adds the given pitches to the chord (a rest becomes
+    // a chord of the same duration). replace=true also removes chord notes that are not in the list.
+    static Chord* addPitchesToChordRest(Score* score, ChordRest* cr, const std::vector<NoteVal>& pitches, bool replace);
 private:
     static void changeAccidental2(Note* n, int pitch, int tpc);
     static void upDownChromatic(bool up, int pitch, Note* n, Key key, int tpc1, int tpc2, int& newPitch, int& newTpc1, int& newTpc2);

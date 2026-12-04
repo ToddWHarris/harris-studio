@@ -307,7 +307,18 @@
         "shortcuts": [
             {"command": "command://notation/toggle-beam-join", "sequences": ["/","Num+/"]},
             {"command": "command://notation/convert-to-grace-note/appoggiatura", "sequences": ["G",";"], "_comment": "G overrides the pitch letter G in Speedy Entry; use MIDI, Up/Down or Shift+G for a G pitch"},
-            {"command": "command://notation/convert-to-grace-note/acciaccatura", "sequences": ["`"]}
+            {"command": "command://notation/convert-to-grace-note/acciaccatura", "sequences": ["`"]},
+            {"command": "command://notation/speedy-tie-next", "sequences": ["=","T"], "_comment": "PROTOTYPE, not verified: Finale Speedy tie/untie to next note"},
+            {"command": "command://notation/speedy-tie-prev", "sequences": ["Shift+T"], "_comment": "Finale also uses Ctrl+=, which stays Zoom in here"},
+            {"command": "command://notation/speedy-add-held-to-chord", "sequences": ["Return","Enter"]},
+            {"command": "command://notation/speedy-replace-with-held", "sequences": ["Shift+Return","Shift+Enter"]},
+            {"command": "command://notation/speedy-sharp", "sequences": ["S"]},
+            {"command": "command://notation/speedy-flat", "sequences": ["F"]},
+            {"command": "command://notation/speedy-natural", "sequences": ["N"]},
+            {"command": "command://notation/speedy-sharp2", "sequences": ["X"]},
+            {"command": "command://notation/speedy-flat2", "sequences": ["V"]},
+            {"command": "command://notation/move-left-quickly", "sequences": ["["], "_comment": "Finale Speedy previous measure"},
+            {"command": "command://notation/move-right-quickly", "sequences": ["]"], "_comment": "Finale Speedy next measure"}
         ]
     },
     {

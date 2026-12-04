@@ -35,6 +35,9 @@
 #include "engraving/dom/engravingitem.h"
 #include "engraving/editing/editbeam.h"
 #include "engraving/editing/editnote.h"
+#include "engraving/editing/edittie.h"
+#include "engraving/dom/rest.h"
+#include "engraving/dom/tie.h"
 #include "engraving/editing/transaction/transaction.h"
 #include "engraving/types/types.h"
 
@@ -71,6 +74,20 @@ protected:
             Segment* seg = m_measure->findSegment(SegmentType::ChordRest, tick);
             ASSERT_TRUE(seg);
             m_score->setNoteRest(seg, 0, NoteVal(60 + i), len);
+            tick += len;
+        }
+        m_score->endCmd();
+    }
+
+    // PROTOTYPE, not verified: like fillMeasure, but every note gets the given pitch
+    void fillMeasureSamePitch(const Fraction& len, int count, int pitch)
+    {
+        m_score->startCmd(TranslatableString::untranslatable("Speedy Entry tests fill"));
+        Fraction tick = m_measure->tick();
+        for (int i = 0; i < count; ++i) {
+            Segment* seg = m_measure->findSegment(SegmentType::ChordRest, tick);
+            ASSERT_TRUE(seg);
+            m_score->setNoteRest(seg, 0, NoteVal(pitch), len);
             tick += len;
         }
         m_score->endCmd();
@@ -261,4 +278,123 @@ TEST_F(Engraving_SpeedyEntryTests, ConvertToGrace_RefusesForTheLastNoteOfTheMeas
     m_score->endCmd(true);
 
     EXPECT_TRUE(chordAt(3, quarter));
+}
+
+// ---------------------------------------------------------------------------------------------
+// PROTOTYPE, not verified: Speedy Entry round 2 (finale-top5 branch)
+// ---------------------------------------------------------------------------------------------
+
+TEST_F(Engraving_SpeedyEntryTests, SpeedyTie_TiesToNextSamePitchThenUnties)
+{
+    const Fraction quarter(1, 4);
+    fillMeasureSamePitch(quarter, 4, 62);
+    Chord* first = chordAt(0, quarter);
+    Chord* second = chordAt(1, quarter);
+    ASSERT_TRUE(first && second);
+
+    m_score->startCmd(TranslatableString::untranslatable("tie"));
+    EXPECT_TRUE(EditTie::speedyToggleTie(m_score, first->notes(), false));
+    m_score->endCmd();
+    ASSERT_TRUE(first->upNote()->tieFor());
+    EXPECT_EQ(first->upNote()->tieFor()->endNote(), second->upNote());
+    // no new notes were created: the measure still has four quarters
+    EXPECT_EQ(chordAt(3, quarter)->upNote()->pitch(), 62);
+
+    m_score->startCmd(TranslatableString::untranslatable("untie"));
+    EXPECT_TRUE(EditTie::speedyToggleTie(m_score, first->notes(), false));
+    m_score->endCmd();
+    EXPECT_FALSE(first->upNote()->tieFor());
+}
+
+TEST_F(Engraving_SpeedyEntryTests, SpeedyTie_DoesNothingWhenNextPitchDiffers)
+{
+    const Fraction quarter(1, 4);
+    fillMeasure(quarter, 4); // 60, 61, 62, 63
+    Chord* first = chordAt(0, quarter);
+    ASSERT_TRUE(first);
+
+    m_score->startCmd(TranslatableString::untranslatable("tie"));
+    EXPECT_FALSE(EditTie::speedyToggleTie(m_score, first->notes(), false));
+    m_score->endCmd(true);
+    EXPECT_FALSE(first->upNote()->tieFor());
+}
+
+TEST_F(Engraving_SpeedyEntryTests, SpeedyTie_TieToPrevious)
+{
+    const Fraction quarter(1, 4);
+    fillMeasureSamePitch(quarter, 4, 65);
+    Chord* first = chordAt(0, quarter);
+    Chord* second = chordAt(1, quarter);
+    ASSERT_TRUE(first && second);
+
+    m_score->startCmd(TranslatableString::untranslatable("tie back"));
+    EXPECT_TRUE(EditTie::speedyToggleTie(m_score, second->notes(), true));
+    m_score->endCmd();
+    ASSERT_TRUE(second->upNote()->tieBack());
+    EXPECT_EQ(second->upNote()->tieBack()->startNote(), first->upNote());
+
+    // addOnly never removes
+    m_score->startCmd(TranslatableString::untranslatable("tie back add only"));
+    EXPECT_FALSE(EditTie::speedyToggleTie(m_score, second->notes(), true, true));
+    m_score->endCmd();
+    EXPECT_TRUE(second->upNote()->tieBack());
+}
+
+TEST_F(Engraving_SpeedyEntryTests, SpeedyHeld_AddsPitchesToChord)
+{
+    const Fraction quarter(1, 4);
+    fillMeasure(quarter, 4);
+    Chord* first = chordAt(0, quarter);
+    ASSERT_TRUE(first);
+
+    m_score->startCmd(TranslatableString::untranslatable("add held"));
+    Chord* c = EditNote::addPitchesToChordRest(m_score, first, { NoteVal(64), NoteVal(67), NoteVal(60) }, false);
+    m_score->endCmd();
+    ASSERT_EQ(c, first);
+    ASSERT_EQ(first->notes().size(), 3u); // 60 was already there, not doubled
+    EXPECT_TRUE(first->findNote(64));
+    EXPECT_TRUE(first->findNote(67));
+    EXPECT_EQ(first->ticks(), quarter);
+}
+
+TEST_F(Engraving_SpeedyEntryTests, SpeedyHeld_ReplaceKeepsDuration)
+{
+    const Fraction half(1, 2);
+    fillMeasure(half, 2);
+    Chord* first = chordAt(0, half);
+    ASSERT_TRUE(first);
+
+    m_score->startCmd(TranslatableString::untranslatable("replace held"));
+    Chord* c = EditNote::addPitchesToChordRest(m_score, first, { NoteVal(55), NoteVal(59) }, true);
+    m_score->endCmd();
+    ASSERT_TRUE(c);
+    ASSERT_EQ(c->notes().size(), 2u);
+    EXPECT_FALSE(c->findNote(60));
+    EXPECT_TRUE(c->findNote(55));
+    EXPECT_EQ(c->ticks(), half);
+}
+
+TEST_F(Engraving_SpeedyEntryTests, SpeedyHeld_TurnsRestIntoChord)
+{
+    const Fraction quarter(1, 4);
+    fillMeasure(quarter, 4);
+    Chord* second = chordAt(1, quarter);
+    ASSERT_TRUE(second);
+    m_score->startCmd(TranslatableString::untranslatable("delete"));
+    m_score->deleteItem(second->upNote());
+    m_score->endCmd();
+
+    Segment* seg = m_measure->findSegment(SegmentType::ChordRest, m_measure->tick() + quarter);
+    ASSERT_TRUE(seg && seg->element(0) && seg->element(0)->isRest());
+
+    m_score->startCmd(TranslatableString::untranslatable("rest to chord"));
+    Chord* c = EditNote::addPitchesToChordRest(m_score, toChordRest(seg->element(0)), { NoteVal(69), NoteVal(72) }, false);
+    m_score->endCmd();
+    ASSERT_TRUE(c);
+    EXPECT_EQ(c->notes().size(), 2u);
+    EXPECT_EQ(c->ticks(), quarter);
+    ASSERT_TRUE(chordAt(1, quarter));
+    EXPECT_TRUE(chordAt(1, quarter)->findNote(69));
+    // the rest of the measure is untouched
+    EXPECT_EQ(chordAt(2, quarter)->upNote()->pitch(), 62);
 }

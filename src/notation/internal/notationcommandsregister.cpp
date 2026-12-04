@@ -272,6 +272,18 @@ static const std::vector<CommandInfo> s_commandInfos = {
     makeCommandInfo<SetBeamBegin32Command>(),
     makeCommandInfo<SetBeamMidCommand>(),
     makeCommandInfo<ToggleBeamJoinCommand>(), // PROTOTYPE, not verified
+    // PROTOTYPE, not verified: Speedy Entry round 2
+    makeCommandInfo<SpeedyToggleTieCommand>(),
+    makeCommandInfo<SpeedyTieNextCommand>(),
+    makeCommandInfo<SpeedyTiePrevCommand>(),
+    makeCommandInfo<SpeedyHeldToChordCommand>(),
+    makeCommandInfo<SpeedyAddHeldToChordCommand>(),
+    makeCommandInfo<SpeedyReplaceWithHeldCommand>(),
+    makeCommandInfo<SpeedySharpCommand>(),
+    makeCommandInfo<SpeedyFlatCommand>(),
+    makeCommandInfo<SpeedyNaturalCommand>(),
+    makeCommandInfo<SpeedySharp2Command>(),
+    makeCommandInfo<SpeedyFlat2Command>(),
     makeCommandInfo<ConvertToGraceNoteCommand>(), // PROTOTYPE, not verified
     makeCommandInfo<ConvertToAppoggiaturaCommand>(),
     makeCommandInfo<ConvertToAcciaccaturaCommand>(),

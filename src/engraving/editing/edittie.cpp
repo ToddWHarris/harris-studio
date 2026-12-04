@@ -35,6 +35,7 @@
 #include "../dom/utils.h"
 
 #include "editchord.h"
+#include "navigation.h"
 #include "noteinput.h"
 #include "transaction/transaction.h"
 
@@ -368,4 +369,67 @@ void EditTie::cmdToggleLaissezVib(Score* score)
     }
 
     score->endCmd();
+}
+
+//---------------------------------------------------------
+//   speedyToggleTie
+//    PROTOTYPE, not verified.
+//---------------------------------------------------------
+
+static Note* speedySearchTieNoteBack(const Note* note)
+{
+    const Chord* chord = note->chord();
+    if (!chord || chord->isGrace()) {
+        return nullptr;
+    }
+    ChordRest* prev = Navigation::prevChordRest(chord);
+    if (!prev || !prev->isChord() || prev->track() != chord->track()) {
+        return nullptr;
+    }
+    for (Note* n : toChord(prev)->notes()) {
+        if (n->pitch() == note->pitch() && n->unisonIndex() == note->unisonIndex()) {
+            return n;
+        }
+    }
+    return nullptr;
+}
+
+bool EditTie::speedyToggleTie(Score* score, const std::vector<Note*>& notes, bool toPrevious, bool addOnly)
+{
+    bool changed = false;
+    for (Note* note : notes) {
+        if (!note) {
+            continue;
+        }
+        if (!toPrevious) {
+            if (Tie* old = note->tieFor()) {
+                if (addOnly) {
+                    continue;
+                }
+                if (old->tieJumpPoints()) {
+                    old->undoRemoveTiesFromJumpPoints();
+                }
+                score->undoRemoveElement(old);
+                changed = true;
+                continue;
+            }
+            if (Note* next = searchTieNote(note)) {
+                changed = createAndAddTie(note, next) || changed;
+            }
+        } else {
+            if (Tie* old = note->tieBack()) {
+                if (addOnly) {
+                    continue;
+                }
+                score->undoRemoveElement(old);
+                changed = true;
+                continue;
+            }
+            Note* prev = speedySearchTieNoteBack(note);
+            if (prev && !prev->tieFor()) {
+                changed = createAndAddTie(prev, note) || changed;
+            }
+        }
+    }
+    return changed;
 }
