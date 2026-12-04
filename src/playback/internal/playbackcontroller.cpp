@@ -1872,9 +1872,11 @@ void PlaybackController::setupPlayer()
         }
         m_lastPositionSecs = pos;
 
-        m_playbackPositionChanged.send(pos);
-
+        // PROTOTYPE, not verified: update the tick before notifying, so listeners that read currentBeat()
+        // (the measure.beat counter on the toolbar) see the new position, not the previous one
         m_currentTick = notationPlayback()->secToTick(pos);
+
+        m_playbackPositionChanged.send(pos);
 
         updateCurrentTempo();
 
