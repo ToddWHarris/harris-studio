@@ -24,6 +24,9 @@
 
 #include "engraving/dom/score.h" // PROTOTYPE, not verified
 #include "translation.h"
+#include "notation/iexcerptnotation.h"
+#include "notation/inotationpainting.h"
+#include "notation/inotationelements.h"
 
 #include <QBuffer>
 #include <QFileInfo>
@@ -381,7 +384,7 @@ muse::Ret ProjectActionsController::printScore()
 // PROTOTYPE, not verified: Finale-style "print score and parts" (finale-top5 branch)
 muse::Ret ProjectActionsController::printScoreAndParts()
 {
-    IMasterNotationPtr master = masterNotation();
+    IMasterNotationPtr master = currentMasterNotation();
     if (!master) {
         return make_ret(Ret::Code::InternalError);
     }

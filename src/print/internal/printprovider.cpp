@@ -263,7 +263,7 @@ Ret PrintProvider::printNotations(std::vector<PrintItem> items, const PrepareFun
                 printerDev.newPage();
             }
             first = false;
-            const PrintSlot& slot = side.slots[0];
+            const PrintSlot& slot = side.cells[0];
             if (slot.item < 0) {
                 continue; // blank back side
             }
@@ -290,7 +290,7 @@ Ret PrintProvider::printNotations(std::vector<PrintItem> items, const PrepareFun
         }
         first = false;
         for (int s = 0; s < 2; ++s) {
-            const PrintSlot& slot = side.slots[s];
+            const PrintSlot& slot = side.cells[s];
             if (slot.item < 0) {
                 continue;
             }

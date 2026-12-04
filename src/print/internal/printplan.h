@@ -36,9 +36,9 @@ struct PrintSlot {
     int page = -1; // 0-based page of that item
 };
 
-// One printed side of a sheet. In 1-up only slots[0] is used; in 2-up slots[0] is left, slots[1] right.
+// One printed side of a sheet. In 1-up only cells[0] is used; in 2-up cells[0] is left, cells[1] right.
 struct PrintSide {
-    PrintSlot slots[2];
+    PrintSlot cells[2];
 };
 
 struct PrintPlanOptions {

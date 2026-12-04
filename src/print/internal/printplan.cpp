@@ -39,7 +39,7 @@ std::vector<PrintSide> makePrintPlan(const std::vector<PrintPlanInput>& items, c
                 PrintSide side;
                 for (int s = 0; s < perSide; ++s) {
                     if (page + s < in.pageCount) {
-                        side.slots[s] = PrintSlot { item, page + s };
+                        side.cells[s] = PrintSlot { item, page + s };
                     }
                 }
                 sides.push_back(side);
