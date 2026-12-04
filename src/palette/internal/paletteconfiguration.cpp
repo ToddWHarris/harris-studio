@@ -158,6 +158,29 @@ bool PaletteConfiguration::useFactorySettings() const
     return globalConfiguration()->useFactorySettings();
 }
 
+// PROTOTYPE, not verified: one settings key per slot, value is base64 of the palette cell mime data
+static Settings::Key paletteKeySlotKey(int slot)
+{
+    return Settings::Key(MODULE_NAME, "application/paletteKeySlot" + std::to_string(slot));
+}
+
+QByteArray PaletteConfiguration::paletteKeySlotCell(int slot) const
+{
+    const std::string encoded = settings()->value(paletteKeySlotKey(slot)).toString();
+    return QByteArray::fromBase64(QByteArray::fromStdString(encoded));
+}
+
+void PaletteConfiguration::setPaletteKeySlotCell(int slot, const QByteArray& cellMimeData)
+{
+    settings()->setSharedValue(paletteKeySlotKey(slot), Val(cellMimeData.toBase64().toStdString()));
+    m_paletteKeySlotsChanged.notify();
+}
+
+muse::async::Notification PaletteConfiguration::paletteKeySlotsChanged() const
+{
+    return m_paletteKeySlotsChanged;
+}
+
 bool PaletteConfiguration::enableExperimental() const
 {
     return globalConfiguration()->enableExperimental();

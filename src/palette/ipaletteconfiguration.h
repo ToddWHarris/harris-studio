@@ -28,6 +28,7 @@
 #include "modularity/imoduleinterface.h"
 
 #include "types/retval.h"
+#include "async/notification.h"
 #include "io/path.h"
 
 namespace mu::palette {
@@ -63,6 +64,11 @@ public:
 
     virtual bool useFactorySettings() const = 0;
     virtual bool enableExperimental() const = 0;
+
+    // PROTOTYPE, not verified: palette key slots store the palette cell as cell mime data (empty = unassigned)
+    virtual QByteArray paletteKeySlotCell(int slot) const = 0;
+    virtual void setPaletteKeySlotCell(int slot, const QByteArray& cellMimeData) = 0;
+    virtual muse::async::Notification paletteKeySlotsChanged() const = 0;
 
     struct PaletteConfig {
         QString name;

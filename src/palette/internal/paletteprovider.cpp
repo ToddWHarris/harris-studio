@@ -35,6 +35,7 @@
 #include "notation/inotationinteraction.h" // IWYU pragma: keep
 
 #include "palettecreator.h"
+#include "../palettecommands.h"
 
 #include "io/path.h"
 
@@ -199,6 +200,39 @@ static QModelIndex convertProxyIndex(const QModelIndex& srcIndex, const QAbstrac
 // ========================================================
 // AbstractPaletteController
 // ========================================================
+// PROTOTYPE, not verified: store the cell (not just its id), so the key keeps working even if the
+// cell is later removed from the palettes. slot is 1-based. A null index clears the slot.
+bool AbstractPaletteController::assignKeySlot(const QModelIndex& index, int slot)
+{
+    if (slot < 1 || slot > PALETTE_KEY_SLOT_COUNT) {
+        return false;
+    }
+
+    if (!index.isValid()) {
+        keySlotConfiguration()->setPaletteKeySlotCell(slot, QByteArray());
+        return true;
+    }
+
+    const PaletteCell* cell = index.data(PaletteTreeModel::PaletteCellRole).value<const PaletteCell*>();
+    if (!cell || !cell->element) {
+        return false;
+    }
+
+    keySlotConfiguration()->setPaletteKeySlotCell(slot, cell->toMimeData());
+    return true;
+}
+
+QStringList AbstractPaletteController::keySlotNames() const
+{
+    QStringList names;
+    for (int slot = 1; slot <= PALETTE_KEY_SLOT_COUNT; ++slot) {
+        const QByteArray data = keySlotConfiguration()->paletteKeySlotCell(slot);
+        PaletteCellPtr cell = data.isEmpty() ? nullptr : PaletteCell::fromMimeData(data, iocContext());
+        names << (cell ? cell->translatedName() : QString());
+    }
+    return names;
+}
+
 PaletteElementEditor* AbstractPaletteController::elementEditor(const QModelIndex& paletteIndex)
 {
     Palette::Type paletteType = paletteIndex.data(PaletteTreeModel::PaletteTypeRole).value<Palette::Type>();

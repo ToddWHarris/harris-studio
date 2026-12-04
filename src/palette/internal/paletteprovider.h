@@ -129,7 +129,12 @@ public:
 
     Q_INVOKABLE mu::palette::PaletteElementEditor* elementEditor(const QModelIndex& index);
 
+    // PROTOTYPE, not verified: Finale metatool-style palette keys
+    Q_INVOKABLE bool assignKeySlot(const QModelIndex& index, int slot);
+    Q_INVOKABLE QStringList keySlotNames() const;
+
 private:
+    muse::GlobalInject<IPaletteConfiguration> keySlotConfiguration; // PROTOTYPE, not verified
     QMap<Palette::Type, PaletteElementEditor*> m_paletteElementEditorMap;
 };
 

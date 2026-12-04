@@ -69,6 +69,10 @@ public:
     bool useFactorySettings() const override;
     bool enableExperimental() const override;
 
+    QByteArray paletteKeySlotCell(int slot) const override; // PROTOTYPE, not verified
+    void setPaletteKeySlotCell(int slot, const QByteArray& cellMimeData) override;
+    muse::async::Notification paletteKeySlotsChanged() const override;
+
     muse::ValCh<PaletteConfig> paletteConfig(const QString& paletteId) const override;
     void setPaletteConfig(const QString& paletteId, const PaletteConfig& config) override;
 
@@ -84,6 +88,7 @@ private:
 
     mutable QHash<QString, muse::ValCh<PaletteConfig> > m_paletteConfigs;
     mutable QHash<QString, muse::ValCh<PaletteCellConfig> > m_paletteCellsConfigs;
+    muse::async::Notification m_paletteKeySlotsChanged; // PROTOTYPE, not verified
 };
 }
 

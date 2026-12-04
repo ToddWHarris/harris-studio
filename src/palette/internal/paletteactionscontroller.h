@@ -69,6 +69,7 @@ private:
     muse::Ret toggleDragEnabled();
 
     notation::INotationInteractionPtr notationInteraction() const;
+    muse::Ret applyPaletteKeySlot(int slot); // PROTOTYPE, not verified
 
     muse::ValCh<bool> m_masterPaletteOpened;
 

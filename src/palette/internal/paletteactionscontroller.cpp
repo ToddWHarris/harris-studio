@@ -25,6 +25,8 @@
 #include "notation/inotation.h"
 #include "notation/inotationinteraction.h"
 #include "../palettecommands.h"
+#include "palettecell.h"
+#include "log.h"
 
 using namespace mu::palette;
 using namespace muse;
@@ -54,6 +56,11 @@ void PaletteActionsController::init()
     cd->onRequest(this, PALETTE_APPLY_CURRENT_ELEMENT_COMMAND, [this]() { m_applyElementRequested.notify(); return muse::make_ok(); });
     cd->onRequest(this, PALETTE_EXPAND_ALL_COMMAND, [this]() { m_expandCollapseAllRequested.send(true); return muse::make_ok(); });
     cd->onRequest(this, PALETTE_COLLAPSE_ALL_COMMAND, [this]() { m_expandCollapseAllRequested.send(false); return muse::make_ok(); });
+
+    // PROTOTYPE, not verified: Finale metatool-style palette keys
+    for (int slot = 1; slot <= PALETTE_KEY_SLOT_COUNT; ++slot) {
+        cd->onRequest(this, paletteKeySlotCommand(slot), [this, slot]() { return applyPaletteKeySlot(slot); });
+    }
 
     interactive()->currentUri().ch.onReceive(this, [this](const Uri& uri) {
         //! NOTE If MasterPalette are not open, then it is reasonably to compare with the current uri,
@@ -138,6 +145,35 @@ muse::Ret PaletteActionsController::toggleDragEnabled()
 {
     ValCh<bool> checked = configuration()->isPaletteDragEnabled();
     configuration()->setIsPaletteDragEnabled(!checked.val);
+    return muse::make_ok();
+}
+
+// PROTOTYPE, not verified: apply the palette cell stored in a palette key slot to the current selection,
+// exactly as a click on that palette cell would (same applyPaletteElement path, no modifiers).
+muse::Ret PaletteActionsController::applyPaletteKeySlot(int slot)
+{
+    const notation::INotationInteractionPtr interaction = notationInteraction();
+    if (!interaction) {
+        return muse::make_ret(muse::Ret::Code::NotSupported);
+    }
+
+    const QByteArray data = configuration()->paletteKeySlotCell(slot);
+    if (data.isEmpty()) {
+        LOGI() << "palette key " << slot << " has no palette item assigned";
+        return muse::make_ret(muse::Ret::Code::NotAllowed);
+    }
+
+    PaletteCellPtr cell = PaletteCell::fromMimeData(data, iocContext());
+    if (!cell || !cell->element) {
+        return muse::make_ret(muse::Ret::Code::InternalError);
+    }
+
+    muse::Ret ret = interaction->canApplyPaletteElement(cell->element.get());
+    if (!ret) {
+        return ret;
+    }
+
+    interaction->applyPaletteElement(cell->element.get(), mu::engraving::KeyboardModifiers());
     return muse::make_ok();
 }
 

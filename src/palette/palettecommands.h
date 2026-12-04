@@ -38,4 +38,13 @@ inline static const muse::rcommand::Command PALETTE_TOGGLE_SINGLE_PALETTE_COMMAN
 inline static const muse::rcommand::Command PALETTE_TOGGLE_DRAG_ENABLED_COMMAND("command://palette/toggle-drag-enabled");
 inline static const muse::rcommand::Command PALETTE_EXPAND_ALL_COMMAND("command://palette/expand-all");
 inline static const muse::rcommand::Command PALETTE_COLLAPSE_ALL_COMMAND("command://palette/collapse-all");
+
+// PROTOTYPE, not verified: Finale metatool-style palette keys (finale-top5 branch).
+// Any palette cell can be assigned to one of these slots (right-click a cell > Assign to palette key);
+// bind any key to a slot in Preferences > Shortcuts.
+inline constexpr int PALETTE_KEY_SLOT_COUNT = 12;
+inline muse::rcommand::Command paletteKeySlotCommand(int slot)
+{
+    return muse::rcommand::Command("command://palette/key-slot/" + std::to_string(slot));
+}
 }

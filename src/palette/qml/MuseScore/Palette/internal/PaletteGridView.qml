@@ -410,6 +410,7 @@ StyledGridView {
             if (Boolean(paletteCell)) {
                 contextMenuLoader.modelIndex = paletteCell.modelIndex
                 contextMenuLoader.canEdit = paletteView.paletteController.canEdit(paletteView.paletteRootIndex)
+                contextMenuLoader.slotNames = paletteView.paletteController.keySlotNames() // PROTOTYPE, not verified
                 contextMenuLoader.show(Qt.point(mouseEvent.x, mouseEvent.y))
             }
         }
@@ -419,13 +420,29 @@ StyledGridView {
 
             property var modelIndex: null
             property bool canEdit: true
+            property var slotNames: [] // PROTOTYPE, not verified: current palette key assignments
+
+            // PROTOTYPE, not verified: Finale metatool-style palette keys
+            function keySlotItems() {
+                var result = []
+                for (var i = 1; i <= 12; ++i) {
+                    var current = (slotNames.length >= i && slotNames[i - 1] !== "") ? " (" + slotNames[i - 1] + ")" : ""
+                    result.push({ id: "keyslot-" + i, title: qsTrc("palette", "Palette key %1").arg(i) + current, enabled: true })
+                }
+                return result
+            }
 
             items: [
                 { id: "delete", title: qsTrc("palette", "Delete"), icon: IconCode.DELETE_TANK, enabled: contextMenuLoader.canEdit },
-                { id: "properties", title: qsTrc("palette", "Properties…"), enabled: contextMenuLoader.canEdit }
+                { id: "properties", title: qsTrc("palette", "Properties…"), enabled: contextMenuLoader.canEdit },
+                { id: "keyslots", title: qsTrc("palette", "Assign to palette key"), enabled: true, subitems: keySlotItems() }
             ]
 
             onHandleMenuItem: function(itemId) {
+                if (itemId.startsWith("keyslot-")) { // PROTOTYPE, not verified
+                    paletteView.paletteController.assignKeySlot(contextMenuLoader.modelIndex, parseInt(itemId.substring(8)))
+                    return
+                }
                 switch(itemId) {
                 case "delete":
                     paletteView.paletteController.remove(contextMenuLoader.modelIndex)

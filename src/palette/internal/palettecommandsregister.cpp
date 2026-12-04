@@ -111,6 +111,31 @@ static const std::vector<CommandInfo> s_commandInfos = {
         InputSchema(),
         Decoration()
     },
+    // PROTOTYPE, not verified: Finale metatool-style palette keys
+    CommandInfo{ paletteKeySlotCommand(1), TranslatableString("palette", "Palette key 1"),
+                 TranslatableString("palette", "Apply the palette item assigned to palette key 1"), InputSchema(), Decoration() },
+    CommandInfo{ paletteKeySlotCommand(2), TranslatableString("palette", "Palette key 2"),
+                 TranslatableString("palette", "Apply the palette item assigned to palette key 2"), InputSchema(), Decoration() },
+    CommandInfo{ paletteKeySlotCommand(3), TranslatableString("palette", "Palette key 3"),
+                 TranslatableString("palette", "Apply the palette item assigned to palette key 3"), InputSchema(), Decoration() },
+    CommandInfo{ paletteKeySlotCommand(4), TranslatableString("palette", "Palette key 4"),
+                 TranslatableString("palette", "Apply the palette item assigned to palette key 4"), InputSchema(), Decoration() },
+    CommandInfo{ paletteKeySlotCommand(5), TranslatableString("palette", "Palette key 5"),
+                 TranslatableString("palette", "Apply the palette item assigned to palette key 5"), InputSchema(), Decoration() },
+    CommandInfo{ paletteKeySlotCommand(6), TranslatableString("palette", "Palette key 6"),
+                 TranslatableString("palette", "Apply the palette item assigned to palette key 6"), InputSchema(), Decoration() },
+    CommandInfo{ paletteKeySlotCommand(7), TranslatableString("palette", "Palette key 7"),
+                 TranslatableString("palette", "Apply the palette item assigned to palette key 7"), InputSchema(), Decoration() },
+    CommandInfo{ paletteKeySlotCommand(8), TranslatableString("palette", "Palette key 8"),
+                 TranslatableString("palette", "Apply the palette item assigned to palette key 8"), InputSchema(), Decoration() },
+    CommandInfo{ paletteKeySlotCommand(9), TranslatableString("palette", "Palette key 9"),
+                 TranslatableString("palette", "Apply the palette item assigned to palette key 9"), InputSchema(), Decoration() },
+    CommandInfo{ paletteKeySlotCommand(10), TranslatableString("palette", "Palette key 10"),
+                 TranslatableString("palette", "Apply the palette item assigned to palette key 10"), InputSchema(), Decoration() },
+    CommandInfo{ paletteKeySlotCommand(11), TranslatableString("palette", "Palette key 11"),
+                 TranslatableString("palette", "Apply the palette item assigned to palette key 11"), InputSchema(), Decoration() },
+    CommandInfo{ paletteKeySlotCommand(12), TranslatableString("palette", "Palette key 12"),
+                 TranslatableString("palette", "Apply the palette item assigned to palette key 12"), InputSchema(), Decoration() },
 };
 
 std::string PaletteCommandsRegister::moduleName() const
