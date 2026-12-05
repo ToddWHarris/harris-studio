@@ -175,14 +175,6 @@ FocusScope {
                 navigation.panel: navTabPanel
                 navigation.column: 1
             }
-
-            StyledTabButton {
-                text: qsTrc("project", "My online scores")
-
-                navigation.name: "MyOnlineScores"
-                navigation.panel: navTabPanel
-                navigation.column: 2
-            }
         }
 
         NavigationPanel {
@@ -195,23 +187,10 @@ FocusScope {
             accessible.name: qsTrc("project", "View buttons")
         }
 
-        FlatButton {
-            id: refreshButton
-
-            visible: tabBar.currentIndex === 1
-
-            navigation.panel: viewButtonsNavPanel
-            navigation.order: 1
-
-            icon: IconCode.UPDATE
-            text: qsTrc("project", "Refresh")
-            orientation: Qt.Horizontal
-        }
-
         RadioButtonGroup {
             id: viewTypeRadioButtons
 
-            property int navigationOrderStart: refreshButton.navigation.order + 1
+            property int navigationOrderStart: 1
 
             implicitHeight: ui.theme.defaultButtonSize
 
@@ -256,7 +235,7 @@ FocusScope {
                 return null
             }
 
-            return [newAndRecentComp, onlineScoresComp][tabBar.currentIndex]
+            return newAndRecentComp  // Harris Score: no MuseScore.com "online scores" tab
         }
     }
 
@@ -293,52 +272,6 @@ FocusScope {
 
             onDeleteScoreRequested: function(scoreId, scoreName) {
                 Qt.callLater(scoresPageModel.deleteScore, scoreId, scoreName)
-            }
-        }
-    }
-
-    Component {
-        id: onlineScoresComp
-
-        CloudScoresView {
-            id: cloudScoresView
-            anchors.fill: parent
-
-            viewType: scoresPageModel.viewType
-            searchText: searchField.searchText
-
-            backgroundColor: background.color
-            sideMargin: prv.sideMargin
-
-            navigationSection: navSec
-            navigationOrder: 4
-
-            onCreateNewScoreRequested: {
-                scoresPageModel.createNewScore()
-            }
-
-            onOpenScoreRequested: function(scorePath, displayName) {
-                Qt.callLater(scoresPageModel.openScore, scorePath, displayName)
-            }
-
-            onRevealInFileBrowserRequested: function(scorePath) {
-                Qt.callLater(scoresPageModel.revealInFileBrowser, scorePath)
-            }
-
-            onViewOnlineRequested: function(scoreId) {
-                Qt.callLater(scoresPageModel.viewOnline, scoreId)
-            }
-
-            onDeleteScoreRequested: function(scoreId, scoreName) {
-                Qt.callLater(scoresPageModel.deleteScore, scoreId, scoreName)
-            }
-
-            Connections {
-                target: refreshButton
-
-                function onClicked() {
-                    cloudScoresView.refresh()
-                }
             }
         }
     }
