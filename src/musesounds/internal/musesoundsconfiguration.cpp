@@ -67,6 +67,8 @@ void MuseSoundsConfiguration::init()
 
 bool MuseSoundsConfiguration::needCheckForMuseSoundsUpdate() const
 {
+    // Harris Score: never phone home for Muse Sounds updates
+    return false;
     return settings()->value(CHECK_FOR_MUSESOUNDS_UPDATE_KEY).toBool();
 }
 

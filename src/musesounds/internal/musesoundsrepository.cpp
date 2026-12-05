@@ -22,6 +22,8 @@
 
 #include "musesoundsrepository.h"
 
+#include <cstdlib>
+
 #include "serialization/json.h"
 
 #include <QBuffer>
@@ -77,6 +79,11 @@ static QUrl soundsRequestUrl(const QUrl& baseUrl)
 void MuseSoundsRepository::init()
 {
     TRACEFUNC;
+
+    // Harris Score: do not download the Muse Sounds catalogue from musehub.com
+    if (!std::getenv("HARRIS_SCORE_ALLOW_NETWORK")) {
+        return;
+    }
 
     QUrl url = soundsRequestUrl(QUrl(QString::fromStdString(configuration()->soundsUri().toString())));
     RequestHeaders headers = configuration()->headers();
