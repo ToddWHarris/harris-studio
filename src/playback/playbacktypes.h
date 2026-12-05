@@ -30,6 +30,30 @@
 #include "engraving/types/types.h"
 
 namespace mu::playback {
+// PROTOTYPE, not verified: Finale "Countoff: Always / While Recording / While Playing / Never"
+enum class CountInWhen {
+    Always = 0,
+    WhenRecording,
+    WhenPlaying,
+    Never
+};
+
+// Recording here means real-time note input (MuseScore has no HyperScribe); playing means normal playback.
+// The count-in toolbar button stays the master switch.
+inline bool shouldPlayCountIn(bool countInButtonOn, CountInWhen when, bool recording)
+{
+    if (!countInButtonOn) {
+        return false;
+    }
+    switch (when) {
+    case CountInWhen::Always: return true;
+    case CountInWhen::WhenRecording: return recording;
+    case CountInWhen::WhenPlaying: return !recording;
+    case CountInWhen::Never: return false;
+    }
+    return true;
+}
+
 static constexpr muse::audio::aux_channel_idx_t AUX_CHANNEL_NUM = 2;
 static constexpr muse::audio::aux_channel_idx_t REVERB_CHANNEL_IDX = 0;
 

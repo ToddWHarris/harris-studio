@@ -205,6 +205,9 @@ static const std::vector<CommandInfo> s_commandInfos = {
         InputSchema(),
         Decoration(IconCode::Code::COUNT_IN, rcommand::Checkable::Yes)
     },
+    CommandInfo{ CLICK_AND_COUNTOFF_COMMAND, TranslatableString("playback", "Click and countoff…"),
+                 TranslatableString("playback", "Count-in length, when it plays, and click velocities"), InputSchema(),
+                 Decoration(IconCode::Code::NONE) }, // PROTOTYPE, not verified
     CommandInfo{
         CLEAR_ONLINESOUNDS_CACHE_COMMAND,
         TranslatableString("playback", "Clear online sounds cache"),

@@ -665,4 +665,24 @@ TEST_F(PlaybackControllerTests, DropsEnvelopeWhenCurveIsCleared)
     // [WHEN] The point is erased
     automationData->editPoints(TRACK_VOLUME_KEY, erasePoint(TICKS_PER_SEC));
 }
+
+// PROTOTYPE, not verified: Finale Click and Countoff "Countoff: Always / While Recording / While Playing / Never"
+TEST(Playback_CountInPolicyTests, CountInWhen)
+{
+    // Button off: never
+    EXPECT_FALSE(shouldPlayCountIn(false, CountInWhen::Always, false));
+    EXPECT_FALSE(shouldPlayCountIn(false, CountInWhen::Always, true));
+
+    EXPECT_TRUE(shouldPlayCountIn(true, CountInWhen::Always, false));
+    EXPECT_TRUE(shouldPlayCountIn(true, CountInWhen::Always, true));
+
+    EXPECT_TRUE(shouldPlayCountIn(true, CountInWhen::WhenRecording, true));
+    EXPECT_FALSE(shouldPlayCountIn(true, CountInWhen::WhenRecording, false));
+
+    EXPECT_TRUE(shouldPlayCountIn(true, CountInWhen::WhenPlaying, false));
+    EXPECT_FALSE(shouldPlayCountIn(true, CountInWhen::WhenPlaying, true));
+
+    EXPECT_FALSE(shouldPlayCountIn(true, CountInWhen::Never, false));
+    EXPECT_FALSE(shouldPlayCountIn(true, CountInWhen::Never, true));
+}
 }

@@ -95,5 +95,14 @@ public:
     MOCK_METHOD(muse::async::Notification, onlineSoundsShowProgressBarModeChanged, (), (const, override));
 
     MOCK_METHOD(bool, shouldMeasureInputLag, (), (const, override));
+    MOCK_METHOD(int, countInMeasures, (), (const, override));
+    MOCK_METHOD(void, setCountInMeasures, (int), (override));
+    MOCK_METHOD(CountInWhen, countInWhen, (), (const, override));
+    MOCK_METHOD(void, setCountInWhen, (CountInWhen), (override));
+    MOCK_METHOD(int, clickDownbeatVelocity, (), (const, override));
+    MOCK_METHOD(void, setClickDownbeatVelocity, (int), (override));
+    MOCK_METHOD(int, clickOtherBeatVelocity, (), (const, override));
+    MOCK_METHOD(void, setClickOtherBeatVelocity, (int), (override));
+    MOCK_METHOD(muse::async::Notification, clickAndCountoffChanged, (), (const, override));
 };
 }

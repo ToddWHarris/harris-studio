@@ -22,6 +22,8 @@
 
 #include "playbackeventsrenderer.h"
 
+#include <algorithm>
+
 #include "log.h"
 
 #include "dom/chord.h"
@@ -69,7 +71,8 @@ static ArticulationMap makeStandardArticulationMap(const ArticulationsProfilePtr
 
 static muse::mpe::NoteEvent buildMetronomeEvent(const TimeSigFrac& timeSig, const double bps,
                                                 const BeatType beatType, const muse::mpe::timestamp_t actualTimestamp,
-                                                const muse::mpe::ArticulationsProfilePtr profile)
+                                                const muse::mpe::ArticulationsProfilePtr profile,
+                                                const MetronomeClickOptions& clickOptions = MetronomeClickOptions())
 {
     int ticksPerBeat = timeSig.ticks() / timeSig.numerator();
     duration_t duration = durationFromTempoAndTicks(bps, ticksPerBeat);
@@ -80,6 +83,10 @@ static muse::mpe::NoteEvent buildMetronomeEvent(const TimeSigFrac& timeSig, cons
 
     const ArticulationMap articulations = makeStandardArticulationMap(profile, actualTimestamp, duration);
 
+    // PROTOTYPE, not verified: Finale Click and Countoff "Velocity" for down beats and other beats (0 = default)
+    const int velocity = beatType == BeatType::DOWNBEAT ? clickOptions.downbeatVelocity : clickOptions.otherBeatVelocity;
+    const float velocityFraction = velocity > 0 ? std::clamp(velocity, 1, 127) / 127.f : 0.f;
+
     return mpe::NoteEvent(actualTimestamp,
                           duration,
                           0,
@@ -87,7 +94,8 @@ static muse::mpe::NoteEvent buildMetronomeEvent(const TimeSigFrac& timeSig, cons
                           eventPitchLevel,
                           dynamicLevelFromType(mpe::DynamicType::mf),
                           articulations,
-                          bps);
+                          bps,
+                          velocityFraction);
 }
 
 void PlaybackEventsRenderer::render(const EngravingItem* item, const int tickPositionOffset,
@@ -248,7 +256,7 @@ void PlaybackEventsRenderer::renderMetronome(const Score* score, const Measure* 
 
         timestamp_t eventTimestamp = timestampFromTicks(score, tick + ticksPositionOffset);
         BeatType beatType = timeSignatureFraction.rtick2beatType(rtick);
-        mpe::NoteEvent event = buildMetronomeEvent(timeSignatureFraction, bps.val, beatType, eventTimestamp, profile);
+        mpe::NoteEvent event = buildMetronomeEvent(timeSignatureFraction, bps.val, beatType, eventTimestamp, profile, m_clickOptions);
 
         result[eventTimestamp].emplace_back(std::move(event));
     }
@@ -264,7 +272,7 @@ void PlaybackEventsRenderer::renderMetronome(const Score* score, const int tick,
     TimeSigFrac timeSignatureFraction = score->sigmap()->timesig(tick).timesig();
     BeatsPerSecond bps = score->multipliedTempo(Fraction::fromTicks(tick));
     BeatType beatType = score->tick2beatType(Fraction::fromTicks(tick));
-    mpe::NoteEvent event = buildMetronomeEvent(timeSignatureFraction, bps.val, beatType, actualTimestamp, profile);
+    mpe::NoteEvent event = buildMetronomeEvent(timeSignatureFraction, bps.val, beatType, actualTimestamp, profile, m_clickOptions);
 
     result[actualTimestamp].emplace_back(std::move(event));
 }
@@ -288,8 +296,15 @@ void PlaybackEventsRenderer::renderCountIn(const Score* score, const int startTi
 
     duration_t stepDuration = durationFromTempoAndTicks(bps.val, step);
 
+    // PROTOTYPE, not verified: Finale "Measures ___" count-off length (F:db-click-and-countoff.txt); 0 = no count-in
+    const int countInMeasures = std::max(0, m_clickOptions.countInMeasures);
+    if (countInMeasures == 0) {
+        countInDuration = 0;
+        return;
+    }
+
     // Add extra clicks if...
-    int endTick = ticksPerMeasure + (startTick - measureStartTick); // ... not starting playback at beginning of measure
+    int endTick = ticksPerMeasure * countInMeasures + (startTick - measureStartTick); // ... not starting playback at beginning of measure
     int remainingTicks = 0;
 
     if (measure->isAnacrusis()) { // ... measure is incomplete (anacrusis)
@@ -307,7 +322,7 @@ void PlaybackEventsRenderer::renderCountIn(const Score* score, const int startTi
     for (int tick = 0; tick < endTick; tick += step) {
         int rtick = tick % ticksPerMeasure;
         BeatType beatType = timeSignatureFraction.rtick2beatType(rtick);
-        mpe::NoteEvent event = buildMetronomeEvent(timeSignatureFraction, bps.val, beatType, eventTimestamp, profile);
+        mpe::NoteEvent event = buildMetronomeEvent(timeSignatureFraction, bps.val, beatType, eventTimestamp, profile, m_clickOptions);
 
         result[eventTimestamp].emplace_back(std::move(event));
         eventTimestamp += stepDuration;

@@ -163,6 +163,7 @@ public:
     muse::Progress onlineSoundsProcessingProgress() const override;
 
 private:
+    void triggerCountInIfNeeded(muse::secs_t& delay); // PROTOTYPE, not verified
     muse::audio::IPlayerPtr currentPlayer() const;
 
     notation::INotationPlaybackPtr notationPlayback() const;

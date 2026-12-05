@@ -99,6 +99,17 @@ public:
     virtual muse::async::Notification onlineSoundsShowProgressBarModeChanged() const = 0;
 
     virtual bool shouldMeasureInputLag() const = 0;
+
+    // PROTOTYPE, not verified: Finale Click and Countoff (F:db-click-and-countoff.txt)
+    virtual int countInMeasures() const = 0;
+    virtual void setCountInMeasures(int measures) = 0;
+    virtual CountInWhen countInWhen() const = 0;
+    virtual void setCountInWhen(CountInWhen when) = 0;
+    virtual int clickDownbeatVelocity() const = 0;
+    virtual void setClickDownbeatVelocity(int velocity) = 0;
+    virtual int clickOtherBeatVelocity() const = 0;
+    virtual void setClickOtherBeatVelocity(int velocity) = 0;
+    virtual muse::async::Notification clickAndCountoffChanged() const = 0;
 };
 }
 

@@ -105,10 +105,22 @@ public:
 
     bool shouldMeasureInputLag() const override;
 
+    // PROTOTYPE, not verified: Click and Countoff
+    int countInMeasures() const override;
+    void setCountInMeasures(int measures) override;
+    CountInWhen countInWhen() const override;
+    void setCountInWhen(CountInWhen when) override;
+    int clickDownbeatVelocity() const override;
+    void setClickDownbeatVelocity(int velocity) override;
+    int clickOtherBeatVelocity() const override;
+    void setClickOtherBeatVelocity(int velocity) override;
+    muse::async::Notification clickAndCountoffChanged() const override;
+
 private:
     const SoundProfileName& fallbackSoundProfileStr() const;
 
     muse::async::Notification m_playNotesWhenEditingChanged;
+    muse::async::Notification m_clickAndCountoffChanged; // PROTOTYPE, not verified
     muse::async::Notification m_shouldShowOnlineSoundsProcessingErrorChanged;
     muse::async::Notification m_onlineSoundsShowProgressBarModeChanged;
     muse::async::Channel<bool> m_playChordWhenEditingChanged;

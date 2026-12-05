@@ -3398,6 +3398,66 @@ TEST_F(Engraving_PlaybackEventsRendererTests, Trill_TiedNotes)
     delete score;
 }
 
+// PROTOTYPE, not verified: Finale Click and Countoff "Measures" and "Velocity" (F:db-click-and-countoff.txt)
+TEST_F(Engraving_PlaybackEventsRendererTests, CountIn_MeasuresAndVelocity)
+{
+    Score* score = ScoreRW::readScore(PLAYBACK_EVENTS_RENDERING_DIR + "count_in.mscx");
+    ASSERT_TRUE(score);
+    m_defaultProfile->setPattern(ArticulationType::Standard, m_dummyPattern);
+
+    // [GIVEN] The second measure (4/4), playback from its start
+    const Measure* secondMeasure_4_4 = score->firstMeasure()->nextMeasure();
+    ASSERT_TRUE(secondMeasure_4_4);
+    const int startTick = secondMeasure_4_4->tick().ticks();
+
+    // [WHEN] Two count-in measures, down beat velocity 120, other beats 40
+    PlaybackEventsRenderer renderer;
+    MetronomeClickOptions opt;
+    opt.countInMeasures = 2;
+    opt.downbeatVelocity = 120;
+    opt.otherBeatVelocity = 40;
+    renderer.setClickOptions(opt);
+
+    PlaybackEventsMap result;
+    duration_t countInDuration = 0;
+    renderer.renderCountIn(score, startTick, 0, m_defaultProfile, result, countInDuration);
+
+    // [THEN] 8 quarter clicks; beats 1 and 5 use the down beat velocity
+    ASSERT_EQ(result.size(), 8);
+    EXPECT_EQ(countInDuration, QUARTER_NOTE_DURATION * 8);
+    int index = 0;
+    for (const auto& pair : result) {
+        ASSERT_EQ(pair.second.size(), 1);
+        const mpe::NoteEvent& noteEvent = std::get<mpe::NoteEvent>(pair.second.front());
+        ASSERT_TRUE(noteEvent.expressionCtx().velocityOverride.has_value());
+        const float expected = (index % 4 == 0) ? 120.f / 127.f : 40.f / 127.f;
+        EXPECT_FLOAT_EQ(noteEvent.expressionCtx().velocityOverride.value(), expected);
+        ++index;
+    }
+
+    // [WHEN] Zero measures
+    opt.countInMeasures = 0;
+    renderer.setClickOptions(opt);
+    result.clear();
+    countInDuration = 123;
+    renderer.renderCountIn(score, startTick, 0, m_defaultProfile, result, countInDuration);
+
+    // [THEN] No count-in at all
+    EXPECT_TRUE(result.empty());
+    EXPECT_EQ(countInDuration, 0);
+
+    // [WHEN] Default options: one measure, no velocity override (stock behavior)
+    renderer.setClickOptions(MetronomeClickOptions());
+    result.clear();
+    renderer.renderCountIn(score, startTick, 0, m_defaultProfile, result, countInDuration);
+    ASSERT_EQ(result.size(), 4);
+    for (const auto& pair : result) {
+        EXPECT_FALSE(std::get<mpe::NoteEvent>(pair.second.front()).expressionCtx().velocityOverride.has_value());
+    }
+
+    delete score;
+}
+
 TEST_F(Engraving_PlaybackEventsRendererTests, CountIn)
 {
     Score* score = ScoreRW::readScore(PLAYBACK_EVENTS_RENDERING_DIR + "count_in.mscx");

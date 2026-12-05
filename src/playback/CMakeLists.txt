@@ -19,6 +19,7 @@
 # along with this program. If not, see <https://www.gnu.org/licenses/>.
 
 muse_create_module(playback)
+target_link_libraries(playback PRIVATE Qt::Widgets) # PROTOTYPE: Click and Countoff dialog
 
 target_sources(playback PRIVATE
     playbackmodule.cpp

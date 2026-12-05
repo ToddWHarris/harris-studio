@@ -67,6 +67,13 @@ public:
                                        bool flushSound) = 0;
     virtual void triggerMetronome(muse::midi::tick_t tick) = 0;
     virtual void triggerCountIn(muse::midi::tick_t tick, muse::secs_t& countInDuration) = 0;
+    // PROTOTYPE, not verified: Finale Click and Countoff (count-in measures, click velocities 1..127, 0 = default)
+    virtual void setMetronomeClickOptions(int countInMeasures, int downbeatVelocity, int otherBeatVelocity)
+    {
+        (void)countInMeasures;
+        (void)downbeatVelocity;
+        (void)otherBeatVelocity;
+    }
     virtual void triggerControllers(const muse::mpe::ControllerChangeEventList& list, engraving::staff_idx_t staffIdx, int tick) = 0;
 
     virtual engraving::InstrumentTrackIdSet existingTrackIdSet() const = 0;

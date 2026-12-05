@@ -198,6 +198,16 @@ void NotationPlayback::triggerMetronome(muse::midi::tick_t tick)
     m_playbackModel.triggerMetronome(tick);
 }
 
+void NotationPlayback::setMetronomeClickOptions(int countInMeasures, int downbeatVelocity, int otherBeatVelocity)
+{
+    // PROTOTYPE, not verified
+    mu::engraving::MetronomeClickOptions opt;
+    opt.countInMeasures = countInMeasures;
+    opt.downbeatVelocity = downbeatVelocity;
+    opt.otherBeatVelocity = otherBeatVelocity;
+    m_playbackModel.setMetronomeClickOptions(opt);
+}
+
 void NotationPlayback::triggerCountIn(muse::midi::tick_t tick, muse::secs_t& countInDuration)
 {
     muse::mpe::duration_t durationInMicrosecs = 0;

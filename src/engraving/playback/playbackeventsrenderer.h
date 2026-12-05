@@ -31,9 +31,21 @@ class Chord;
 class Score;
 class Note;
 
+// PROTOTYPE, not verified: Finale-style Click and Countoff options (F:db-click-and-countoff.txt)
+struct MetronomeClickOptions {
+    int countInMeasures = 1;     // measures counted off before playback starts (Finale "Measures")
+    int downbeatVelocity = 0;    // 1..127 MIDI velocity for down beats; 0 = default level
+    int otherBeatVelocity = 0;   // 1..127 MIDI velocity for other beats; 0 = default level
+
+    bool operator==(const MetronomeClickOptions&) const = default;
+};
+
 class PlaybackEventsRenderer
 {
 public:
+    void setClickOptions(const MetronomeClickOptions& options) { m_clickOptions = options; } // PROTOTYPE, not verified
+    const MetronomeClickOptions& clickOptions() const { return m_clickOptions; } // PROTOTYPE, not verified
+
     PlaybackEventsRenderer() = default;
 
     void render(const EngravingItem* item, const int tickPositionOffset, const muse::mpe::ArticulationsProfilePtr profile,
@@ -60,6 +72,8 @@ public:
                        muse::mpe::duration_t& countInDuration) const;
 
 private:
+    MetronomeClickOptions m_clickOptions; // PROTOTYPE, not verified
+
     void renderNoteEvents(const Chord* chord, const int tickPositionOffset, const muse::mpe::ArticulationsProfilePtr profile,
                           const PlaybackContextPtr playbackCtx, muse::mpe::PlaybackEventsMap& result) const;
 

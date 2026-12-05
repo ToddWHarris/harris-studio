@@ -88,6 +88,7 @@ public:
     void triggerEventsForItems(const std::vector<const EngravingItem*>& items, muse::mpe::duration_t duration, bool flushSound);
     void triggerMetronome(int tick);
     void triggerCountIn(int tick, muse::mpe::duration_t& countInDuration);
+    void setMetronomeClickOptions(const MetronomeClickOptions& options); // PROTOTYPE, not verified
 
     InstrumentTrackIdSet existingTrackIdSet() const;
     muse::async::Channel<InstrumentTrackId> trackAdded() const;

@@ -22,6 +22,14 @@
 
 #include "playbackcommandscontroller.h"
 
+#include <QComboBox>
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QFormLayout>
+#include <QLabel>
+#include <QSpinBox>
+#include <QVBoxLayout>
+
 #include <vector>
 
 #include "rcommand/commandtypes.h"
@@ -66,6 +74,7 @@ void PlaybackCommandsController::init()
     registerCommand(PAN_TOGGLE_COMMAND, &IPlaybackController::toggleAutomaticallyPan);
     registerCommand(COUNTIN_TOGGLE_COMMAND, &IPlaybackController::toggleCountIn);
     registerCommand(OPEN_PLAYBACK_SETUP_COMMAND, [this]() { return showPlaybackSetup(); });
+    registerCommand(CLICK_AND_COUNTOFF_COMMAND, [this]() { return showClickAndCountoff(); }); // PROTOTYPE, not verified
     registerCommand(RELOAD_PLAYBACK_CACHE_COMMAND, &IPlaybackController::reloadPlaybackCache);
 
     registerCommand(TOGGLE_MIXER_SECTION_COMMAND, [this](const rcommand::Params& params) { return toggleMixerSection(params); });
@@ -97,6 +106,64 @@ muse::Ret PlaybackCommandsController::seekMeasure(int delta)
     }
 
     playbackController()->seekBeat(target, 0);
+    return make_ok();
+}
+
+// PROTOTYPE, not verified: Finale Click and Countoff dialog (F:db-click-and-countoff.txt). Only the settings that map
+// onto MuseScore are offered: Countoff when, Measures, and Velocity for Down Beats / Other Beats (Finale Click source).
+muse::Ret PlaybackCommandsController::showClickAndCountoff()
+{
+    QDialog dlg;
+    dlg.setObjectName("ClickAndCountoffDialog");
+    dlg.setWindowTitle(QObject::tr("Click and countoff"));
+    auto* form = new QFormLayout();
+
+    auto* when = new QComboBox(&dlg);
+    when->addItem(QObject::tr("Always"), int(CountInWhen::Always));
+    when->addItem(QObject::tr("While recording (real-time input)"), int(CountInWhen::WhenRecording));
+    when->addItem(QObject::tr("While playing"), int(CountInWhen::WhenPlaying));
+    when->addItem(QObject::tr("Never"), int(CountInWhen::Never));
+    when->setCurrentIndex(when->findData(int(configuration()->countInWhen())));
+    form->addRow(QObject::tr("Count-in:"), when);
+
+    auto* measures = new QSpinBox(&dlg);
+    measures->setRange(0, 16);
+    measures->setValue(configuration()->countInMeasures());
+    form->addRow(QObject::tr("Measures:"), measures);
+
+    auto* down = new QSpinBox(&dlg);
+    down->setRange(0, 127);
+    down->setSpecialValueText(QObject::tr("Default"));
+    down->setValue(configuration()->clickDownbeatVelocity());
+    form->addRow(QObject::tr("Down beat velocity:"), down);
+
+    auto* other = new QSpinBox(&dlg);
+    other->setRange(0, 127);
+    other->setSpecialValueText(QObject::tr("Default"));
+    other->setValue(configuration()->clickOtherBeatVelocity());
+    form->addRow(QObject::tr("Other beats velocity:"), other);
+
+    auto* note = new QLabel(QObject::tr("The count-in button in the playback settings menu turns count-in on or off.\n"
+                                        "Velocities apply to the count-in at once and to the metronome after the next edit."), &dlg);
+    note->setWordWrap(true);
+
+    auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+    QObject::connect(buttons, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
+    QObject::connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+
+    auto* layout = new QVBoxLayout(&dlg);
+    layout->addLayout(form);
+    layout->addWidget(note);
+    layout->addWidget(buttons);
+
+    if (dlg.exec() != QDialog::Accepted) {
+        return make_ret(Ret::Code::Cancel);
+    }
+
+    configuration()->setCountInWhen(static_cast<CountInWhen>(when->currentData().toInt()));
+    configuration()->setCountInMeasures(measures->value());
+    configuration()->setClickDownbeatVelocity(down->value());
+    configuration()->setClickOtherBeatVelocity(other->value());
     return make_ok();
 }
 

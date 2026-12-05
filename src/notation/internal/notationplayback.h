@@ -61,6 +61,7 @@ public:
                                bool flushSound) override;
     void triggerMetronome(muse::midi::tick_t tick) override;
     void triggerCountIn(muse::midi::tick_t tick, muse::secs_t& countInDuration) override;
+    void setMetronomeClickOptions(int countInMeasures, int downbeatVelocity, int otherBeatVelocity) override; // PROTOTYPE
     void triggerControllers(const muse::mpe::ControllerChangeEventList& list, engraving::staff_idx_t staffIdx, int tick) override;
 
     engraving::InstrumentTrackIdSet existingTrackIdSet() const override;

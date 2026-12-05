@@ -395,6 +395,13 @@ void PlaybackModel::triggerCountIn(int tick, muse::mpe::duration_t& countInDurat
     trackPlaybackData->second.offStream.send(result, true /*flushOffstream*/);
 }
 
+// PROTOTYPE, not verified: count-in length and click velocities (Finale Click and Countoff).
+// Count-in uses them at once; metronome clicks during playback pick them up the next time the score is rendered.
+void PlaybackModel::setMetronomeClickOptions(const MetronomeClickOptions& options)
+{
+    m_renderer.setClickOptions(options);
+}
+
 InstrumentTrackIdSet PlaybackModel::existingTrackIdSet() const
 {
     InstrumentTrackIdSet result;

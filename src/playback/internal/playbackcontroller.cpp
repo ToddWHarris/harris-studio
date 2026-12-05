@@ -823,12 +823,30 @@ void PlaybackController::doPlay()
         }
 
         secs_t delay = 0.;
-        if (notationConfiguration()->isCountInEnabled()) {
-            notationPlayback()->triggerCountIn(m_currentTick, delay);
-        }
+        triggerCountInIfNeeded(delay); // PROTOTYPE, not verified: Click and Countoff options
 
         currentPlayer()->play(delay);
     });
+}
+
+// PROTOTYPE, not verified: Finale Click and Countoff (F:db-click-and-countoff.txt). The count-in button is the
+// master switch; "when" decides between real-time note input (recording) and normal playback.
+void PlaybackController::triggerCountInIfNeeded(secs_t& delay)
+{
+    const INotationInteractionPtr notationInteraction = m_notation ? m_notation->interaction() : nullptr;
+    const INotationNoteInputPtr noteInput = notationInteraction ? notationInteraction->noteInput() : nullptr;
+    const bool recording = noteInput && noteInput->isNoteInputMode()
+                           && (noteInput->usingNoteInputMethod(NoteInputMethod::REALTIME_AUTO)
+                               || noteInput->usingNoteInputMethod(NoteInputMethod::REALTIME_MANUAL));
+
+    notationPlayback()->setMetronomeClickOptions(configuration()->countInMeasures(),
+                                                 configuration()->clickDownbeatVelocity(),
+                                                 configuration()->clickOtherBeatVelocity());
+
+    if (!shouldPlayCountIn(notationConfiguration()->isCountInEnabled(), configuration()->countInWhen(), recording)) {
+        return;
+    }
+    notationPlayback()->triggerCountIn(m_currentTick, delay);
 }
 
 void PlaybackController::doRewind(secs_t newPosition)
@@ -883,9 +901,7 @@ void PlaybackController::doResume()
         }
 
         secs_t delay = 0.;
-        if (notationConfiguration()->isCountInEnabled()) {
-            notationPlayback()->triggerCountIn(m_currentTick, delay);
-        }
+        triggerCountInIfNeeded(delay); // PROTOTYPE, not verified: Click and Countoff options
 
         currentPlayer()->resume(delay);
     });

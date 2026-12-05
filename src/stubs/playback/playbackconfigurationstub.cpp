@@ -237,6 +237,16 @@ muse::async::Notification PlaybackConfigurationStub::onlineSoundsShowProgressBar
     return {};
 }
 
+int PlaybackConfigurationStub::countInMeasures() const { return 1; }
+void PlaybackConfigurationStub::setCountInMeasures(int) {}
+CountInWhen PlaybackConfigurationStub::countInWhen() const { return CountInWhen::Always; }
+void PlaybackConfigurationStub::setCountInWhen(CountInWhen) {}
+int PlaybackConfigurationStub::clickDownbeatVelocity() const { return 0; }
+void PlaybackConfigurationStub::setClickDownbeatVelocity(int) {}
+int PlaybackConfigurationStub::clickOtherBeatVelocity() const { return 0; }
+void PlaybackConfigurationStub::setClickOtherBeatVelocity(int) {}
+muse::async::Notification PlaybackConfigurationStub::clickAndCountoffChanged() const { return {}; }
+
 bool PlaybackConfigurationStub::shouldMeasureInputLag() const
 {
     return false;

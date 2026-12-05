@@ -21,6 +21,8 @@
  */
 #include "playbackconfiguration.h"
 
+#include <algorithm>
+
 #include "settings.h"
 #include "types/string.h"
 
@@ -36,6 +38,11 @@ using namespace muse::audio;
 static const std::string moduleName("playback");
 
 static const Settings::Key PLAYBACK_CURSOR_TYPE_KEY(moduleName, "application/playback/cursorType");
+// PROTOTYPE, not verified: Click and Countoff
+static const Settings::Key COUNT_IN_MEASURES_KEY(moduleName, "application/playback/countInMeasures");
+static const Settings::Key COUNT_IN_WHEN_KEY(moduleName, "application/playback/countInWhen");
+static const Settings::Key CLICK_DOWNBEAT_VELOCITY_KEY(moduleName, "application/playback/clickDownbeatVelocity");
+static const Settings::Key CLICK_OTHER_BEAT_VELOCITY_KEY(moduleName, "application/playback/clickOtherBeatVelocity");
 static const Settings::Key PLAY_NOTES_WHEN_EDITING(moduleName, "score/note/playOnClick");
 static const Settings::Key PLAY_NOTES_ON_MIDI_INPUT(moduleName, "score/note/playOnMidiInput");
 static const Settings::Key PLAY_CHORD_WHEN_EDITING(moduleName, "score/chord/playOnAddNote");
@@ -96,6 +103,18 @@ static Settings::Key auxChannelVisibleKey(aux_channel_idx_t index)
 
 void PlaybackConfiguration::init()
 {
+    // PROTOTYPE, not verified: Click and Countoff defaults keep stock behavior (1 measure, always, default click level)
+    settings()->setDefaultValue(COUNT_IN_MEASURES_KEY, Val(1));
+    settings()->setDefaultValue(COUNT_IN_WHEN_KEY, Val(static_cast<int>(CountInWhen::Always)));
+    settings()->setDefaultValue(CLICK_DOWNBEAT_VELOCITY_KEY, Val(0));
+    settings()->setDefaultValue(CLICK_OTHER_BEAT_VELOCITY_KEY, Val(0));
+    for (const Settings::Key& key : { COUNT_IN_MEASURES_KEY, COUNT_IN_WHEN_KEY, CLICK_DOWNBEAT_VELOCITY_KEY,
+                                      CLICK_OTHER_BEAT_VELOCITY_KEY }) {
+        settings()->valueChanged(key).onReceive(this, [this](const Val&) {
+            m_clickAndCountoffChanged.notify();
+        });
+    }
+
     settings()->setDefaultValue(PLAY_NOTES_WHEN_EDITING, Val(true));
     settings()->valueChanged(PLAY_NOTES_WHEN_EDITING).onReceive(this, [this](const Val&) {
         m_playNotesWhenEditingChanged.notify();
@@ -396,6 +415,53 @@ muse::async::Notification PlaybackConfiguration::onlineSoundsShowProgressBarMode
 bool PlaybackConfiguration::shouldMeasureInputLag() const
 {
     return audioConfiguration()->shouldMeasureInputLag();
+}
+
+// PROTOTYPE, not verified: Click and Countoff
+int PlaybackConfiguration::countInMeasures() const
+{
+    return std::clamp(settings()->value(COUNT_IN_MEASURES_KEY).toInt(), 0, 16);
+}
+
+void PlaybackConfiguration::setCountInMeasures(int measures)
+{
+    settings()->setSharedValue(COUNT_IN_MEASURES_KEY, Val(std::clamp(measures, 0, 16)));
+}
+
+CountInWhen PlaybackConfiguration::countInWhen() const
+{
+    const int v = settings()->value(COUNT_IN_WHEN_KEY).toInt();
+    return (v >= 0 && v <= static_cast<int>(CountInWhen::Never)) ? static_cast<CountInWhen>(v) : CountInWhen::Always;
+}
+
+void PlaybackConfiguration::setCountInWhen(CountInWhen when)
+{
+    settings()->setSharedValue(COUNT_IN_WHEN_KEY, Val(static_cast<int>(when)));
+}
+
+int PlaybackConfiguration::clickDownbeatVelocity() const
+{
+    return std::clamp(settings()->value(CLICK_DOWNBEAT_VELOCITY_KEY).toInt(), 0, 127);
+}
+
+void PlaybackConfiguration::setClickDownbeatVelocity(int velocity)
+{
+    settings()->setSharedValue(CLICK_DOWNBEAT_VELOCITY_KEY, Val(std::clamp(velocity, 0, 127)));
+}
+
+int PlaybackConfiguration::clickOtherBeatVelocity() const
+{
+    return std::clamp(settings()->value(CLICK_OTHER_BEAT_VELOCITY_KEY).toInt(), 0, 127);
+}
+
+void PlaybackConfiguration::setClickOtherBeatVelocity(int velocity)
+{
+    settings()->setSharedValue(CLICK_OTHER_BEAT_VELOCITY_KEY, Val(std::clamp(velocity, 0, 127)));
+}
+
+muse::async::Notification PlaybackConfiguration::clickAndCountoffChanged() const
+{
+    return m_clickAndCountoffChanged;
 }
 
 const SoundProfileName& PlaybackConfiguration::fallbackSoundProfileStr() const
