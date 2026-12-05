@@ -400,11 +400,11 @@ endif()
 
 # Harris Score: switch off every module that talks to MuseScore's servers (see branding.cmake)
 if (HS_DISABLE_ONLINE_MODULES)
-    set(MUSE_MODULE_UPDATE OFF)      # update checker, "what's new"
-    set(MUSE_MODULE_CLOUD OFF)       # MuseScore.com sign-in and upload
-    set(MUSE_MODULE_LEARN OFF)       # Learn page / playlists / news
-    set(MUSE_MODULE_LANGUAGES OFF)   # downloadable language updates
-    set(MUSE_MODULE_MEDIA OFF)
+    set(MUSE_MODULE_UPDATE OFF CACHE BOOL "Harris Score: offline build" FORCE)      # update checker, "what's new"
+    set(MUSE_MODULE_CLOUD OFF CACHE BOOL "Harris Score: offline build" FORCE)       # MuseScore.com sign-in and upload
+    set(MUSE_MODULE_LEARN OFF CACHE BOOL "Harris Score: offline build" FORCE)       # Learn page / playlists / news
+    set(MUSE_MODULE_LANGUAGES OFF CACHE BOOL "Harris Score: offline build" FORCE)   # downloadable language updates
+    set(MUSE_MODULE_MEDIA OFF CACHE BOOL "Harris Score: offline build" FORCE)
 endif()
 
 if (MUE_GENERAL_APP)
