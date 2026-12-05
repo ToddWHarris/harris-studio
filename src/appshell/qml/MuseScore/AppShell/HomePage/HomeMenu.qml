@@ -62,6 +62,7 @@ Item {
         spacing: 0
 
         AccountInfoButton {
+            visible: false // Harris Score: no MuseScore.com account
             Layout.fillWidth: true
             Layout.preferredHeight: 60
             Layout.topMargin: 20
@@ -89,9 +90,8 @@ Item {
 
             model: [
                 { "name": "scores", "title": qsTrc("appshell", "Scores"), "iconCode": IconCode.MUSIC_NOTES },
-                { "name": "extensions", "title": qsTrc("appshell", "Plugins"), "iconCode":  IconCode.PLUGIN },
-                { "name": "musesounds", "title": qsTrc("appshell", "MuseSounds"), "iconCode": IconCode.PLAY },
-                { "name": "learn", "title": qsTrc("appshell", "Learn"), "iconCode":  IconCode.MORTAR_BOARD }
+                { "name": "extensions", "title": qsTrc("appshell", "Plugins"), "iconCode":  IconCode.PLUGIN }
+                // Harris Score: no MuseSounds (MuseHub) and no Learn (musescore.com) pages
             ]
 
             currentIndex: 0
