@@ -128,6 +128,7 @@ private:
     void openOnlineHandbookPage();
     void openAskForHelpPage();
     void openAccessibilityStatementPage();
+    void openLocalHelpPage(const QString& page);
     void openPreferencesDialog();
     void doOpenPreferencesDialog();
     void openExtensions();

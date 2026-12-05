@@ -3,6 +3,7 @@
       "scope": "APP",
       "shortcuts": [
         {"command": "command://app/quit",  "sequences": ["Ctrl+Q"], "autorepeat": false},
+        {"command": "command://app/online-handbook",  "sequences": ["F1"], "autorepeat": false, "_comment": "Harris Score: offline handbook"},
         {"command": "command://app/fullscreen",  "sequences": ["F11"], "autorepeat": false},
         {"command": "command://app/preferences",  "sequences": ["Ctrl+,"], "autorepeat": false},
         {"command": "command://dock/restore-default-layout",  "sequences": []},

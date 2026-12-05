@@ -901,7 +901,7 @@ Promise<bool> OpenProjectScenario::askIfUserAgreesToOpenCorruptedProject(const S
 {
     std::string title = muse::mtrc("project", "File “%1” is corrupted").arg(projectName).toStdString();
     IInteractive::Text text;
-    text.text = muse::trc("project", "This file contains errors that could cause MuseScore Studio to malfunction.");
+    text.text = muse::trc("project", "This file contains errors that could cause " HS_BRAND_NAME " to malfunction.");
     text.detailedText = errorText;
 
     IInteractive::ButtonData openAnywayBtn(IInteractive::Button::CustomButton, muse::trc("project", "Open anyway"), true /*accent*/);
@@ -945,7 +945,7 @@ void OpenProjectScenario::warnProjectCannotBeOpened(const Ret& ret, const muse::
         break;
     case int(engraving::Err::FileOpenError):
         text.text = muse::trc("project",
-                              "This file could not be opened. Please make sure that MuseScore Studio has permission to read this file.");
+                              "This file could not be opened. Please make sure that " HS_BRAND_NAME " has permission to read this file.");
         break;
     case int(engraving::Err::FileBadFormat):
         text.text = muse::trc("project", "This file is damaged or is not in a supported format.");

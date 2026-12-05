@@ -433,7 +433,14 @@ MenuItem* AppMenuModel::makeHelpMenu(bool addDiagnosticsSubMenu)
         helpItems << makeSeparator();
     }
 
-    // Harris Score: the MuseScore online handbook and "Ask for help" (musescore.org) items are removed from the menu
+    // Harris Score: offline replacements for the online handbook, Learn, "Ask for help" and the update checker
+    helpItems << makeMenuItem(APP_ONLINE_HANDBOOK_COMMAND);
+    helpItems << makeMenuItem(APP_GETTING_STARTED_COMMAND);
+    helpItems << makeMenuItem(APP_KEYBOARD_SHORTCUTS_LIST_COMMAND);
+    helpItems << makeMenuItem(APP_ASK_HELP_COMMAND);
+    helpItems << makeSeparator();
+    helpItems << makeMenuItem(APP_VERSION_INFO_COMMAND);
+    helpItems << makeSeparator();
 
     if (addDiagnosticsSubMenu) {
         helpItems << makeDiagnosticsMenu();

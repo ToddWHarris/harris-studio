@@ -84,8 +84,8 @@ static const std::vector<CommandInfo> s_commandInfos = {
         ),
     CommandInfo(
         APP_ONLINE_HANDBOOK_COMMAND,
-        TranslatableString("action", "Online &handbook"),
-        TranslatableString("action", "Open online handbook"),
+        TranslatableString("action", "&Handbook"),
+        TranslatableString("action", "Open the " HS_BRAND_NAME " handbook (offline)"),
         InputSchema(),
         Decoration(),
         Availability::Internal
@@ -94,6 +94,30 @@ static const std::vector<CommandInfo> s_commandInfos = {
         APP_ASK_HELP_COMMAND,
         TranslatableString("action", "As&k for help"),
         TranslatableString("action", "Ask for help"),
+        InputSchema(),
+        Decoration(),
+        Availability::Internal
+        ),
+    CommandInfo(
+        APP_GETTING_STARTED_COMMAND,
+        TranslatableString("action", "&Getting started"),
+        TranslatableString("action", "Getting started"),
+        InputSchema(),
+        Decoration(),
+        Availability::Internal
+        ),
+    CommandInfo(
+        APP_KEYBOARD_SHORTCUTS_LIST_COMMAND,
+        TranslatableString("action", "&Keyboard shortcuts list"),
+        TranslatableString("action", "Keyboard shortcuts list"),
+        InputSchema(),
+        Decoration(),
+        Availability::Internal
+        ),
+    CommandInfo(
+        APP_VERSION_INFO_COMMAND,
+        TranslatableString("action", "Check for &updates…"),
+        TranslatableString("action", "Version and updates (offline)"),
         InputSchema(),
         Decoration(),
         Availability::Internal

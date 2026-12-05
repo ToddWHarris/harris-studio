@@ -21,6 +21,8 @@
  */
 #include "appshellcommandscontroller.h"
 
+#include "muse_framework_config.h"
+
 #include <QApplication>
 #include <QCloseEvent>
 #include <QDragEnterEvent>
@@ -29,6 +31,11 @@
 #include <QFileOpenEvent>
 #include <QWindow>
 #include <QMimeData>
+#include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
+#include <QUrl>
+#include <cstdlib>
 
 #include "global/async/async.h"
 #include "global/types/ret.h"
@@ -81,6 +88,9 @@ void AppshellCommandsController::init()
     cd->onRequest(this, APP_ABOUT_MUSICXML_COMMAND, [this]() { openAboutMusicXMLDialog(); return muse::make_ok(); });
     cd->onRequest(this, APP_ONLINE_HANDBOOK_COMMAND, [this]() { openOnlineHandbookPage(); return muse::make_ok(); });
     cd->onRequest(this, APP_ASK_HELP_COMMAND, [this]() { openAskForHelpPage(); return muse::make_ok(); });
+    cd->onRequest(this, APP_GETTING_STARTED_COMMAND, [this]() { openLocalHelpPage("getting-started.html"); return muse::make_ok(); });
+    cd->onRequest(this, APP_KEYBOARD_SHORTCUTS_LIST_COMMAND, [this]() { openLocalHelpPage("keyboard-shortcuts.html"); return muse::make_ok(); });
+    cd->onRequest(this, APP_VERSION_INFO_COMMAND, [this]() { openLocalHelpPage("version-and-updates.html"); return muse::make_ok(); });
 
     cd->onRequest(this, APP_ACCESSIBILITY_STATEMENT_COMMAND, [this]() { openAccessibilityStatementPage(); return muse::make_ok(); });
     cd->onRequest(this, APP_PREFERENCES_COMMAND, [this]() { openPreferencesDialog(); return muse::make_ok(); });
@@ -378,22 +388,44 @@ void AppshellCommandsController::openAboutMusicXMLDialog()
     interactive()->open("musescore://about/musicxml");
 }
 
+// Harris Score: help pages are local HTML files bundled with the app (no network).
+// Search order: $HARRIS_SCORE_HANDBOOK_DIR, <bin>/../share/<resources>/handbook, <bin>/../share/handbook.
+void AppshellCommandsController::openLocalHelpPage(const QString& page)
+{
+    QStringList dirs;
+    if (const char* env = std::getenv("HARRIS_SCORE_HANDBOOK_DIR")) {
+        dirs << QString::fromLocal8Bit(env);
+    }
+    const QString binDir = QCoreApplication::applicationDirPath();
+    dirs << binDir + "/../" MUSE_APP_INSTALL_RESOURCES_LOCATION "/handbook"
+         << binDir + "/../share/handbook";
+
+    for (const QString& dir : dirs) {
+        QFileInfo fi(QDir(dir).filePath(page));
+        if (fi.exists()) {
+            platformInteractive()->openUrl(QUrl::fromLocalFile(fi.canonicalFilePath()));
+            return;
+        }
+    }
+
+    LOGE() << "Harris Score: local help page not found: " << page;
+    interactive()->warning(muse::trc("appshell", "Help page not found"),
+                           muse::trc("appshell", "The offline handbook is missing from this installation."));
+}
+
 void AppshellCommandsController::openOnlineHandbookPage()
 {
-    std::string handbookUrl = configuration()->handbookUrl();
-    platformInteractive()->openUrl(handbookUrl);
+    openLocalHelpPage("index.html");
 }
 
 void AppshellCommandsController::openAskForHelpPage()
 {
-    std::string askForHelpUrl = configuration()->askForHelpUrl();
-    platformInteractive()->openUrl(askForHelpUrl);
+    openLocalHelpPage("ask-for-help.html");
 }
 
 void AppshellCommandsController::openAccessibilityStatementPage()
 {
-    std::string accessibilityStatementUrl = configuration()->accessibilityStatementUrl();
-    platformInteractive()->openUrl(accessibilityStatementUrl);
+    openLocalHelpPage("accessibility.html");
 }
 
 void AppshellCommandsController::openPreferencesDialog()
@@ -445,8 +477,8 @@ void AppshellCommandsController::revertToFactorySettings()
         static constexpr bool NOTIFY_OTHER_INSTANCES = false;
         configuration()->revertToFactorySettings(KEEP_DEFAULT_SETTINGS, NOTIFY_ABOUT_CHANGES, NOTIFY_OTHER_INSTANCES);
 
-        std::string title = muse::trc("appshell", "Would you like to restart MuseScore Studio now?");
-        std::string question = muse::trc("appshell", "MuseScore Studio needs to be restarted for these changes to take effect.");
+        std::string title = muse::trc("appshell", "Would you like to restart " HS_BRAND_NAME " now?");
+        std::string question = muse::trc("appshell", HS_BRAND_NAME " needs to be restarted for these changes to take effect.");
 
         int restartBtn = int(IInteractive::Button::Apply);
         auto promise = interactive()->question(title, question,

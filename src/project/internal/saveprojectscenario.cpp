@@ -160,6 +160,10 @@ Promise<Ret> SaveProjectScenario::saveProject(const muse::io::path_t& path)
 
 Promise<Ret> SaveProjectScenario::saveProject(SaveMode saveMode, SaveLocationType saveLocationType, bool force)
 {
+    if (saveLocationType == SaveLocationType::Cloud) {
+        saveLocationType = SaveLocationType::Local; // Harris Score: no cloud saves
+    }
+
     return runIfNotBusy(BusyStatus::Saving, [this, saveMode, saveLocationType, force]() -> Promise<Ret> {
         INotationProjectPtr project = currentNotationProject();
         if (!project) {
@@ -1449,6 +1453,9 @@ Promise<RetVal<SaveLocation> > SaveProjectScenario::askSaveLocation(INotationPro
 Promise<RetVal<SaveLocation> > SaveProjectScenario::askSaveLocationOfType(INotationProjectPtr project, SaveMode mode,
                                                                           SaveLocationType type) const
 {
+    // Harris Score: there is no cloud; every save goes to a local file
+    type = SaveLocationType::Local;
+
     IF_ASSERT_FAILED(type != SaveLocationType::Undefined) {
         return resolvedPromise(RetVal<SaveLocation>(make_ret(Ret::Code::UnknownError)));
     }
@@ -1550,6 +1557,9 @@ Promise<RetVal<muse::io::path_t> > SaveProjectScenario::askLocalPath(INotationPr
 
 Promise<RetVal<SaveLocationType> > SaveProjectScenario::saveLocationType() const
 {
+    // Harris Score: never ask "computer or cloud?"; always save locally
+    return resolvedPromise(RetVal<SaveLocationType>::make_ok(SaveLocationType::Local));
+
     bool shouldAsk = configuration()->shouldAskSaveLocationType();
     SaveLocationType lastUsed = configuration()->lastUsedSaveLocationType();
     if (!shouldAsk && lastUsed != SaveLocationType::Undefined) {
