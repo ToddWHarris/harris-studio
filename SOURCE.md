@@ -16,6 +16,6 @@ The source is the git repository this bundle was built from:
 * MuseScore's own source: https://github.com/musescore/MuseScore
 
 Other open source parts: Qt 6 (LGPLv3, https://www.qt.io), Lucide icons (ISC, see
-`licenses/LICENSE-Lucide-ISC.txt`), and the libraries listed in MuseScore's `thirdparty/` and `muse_deps/`.
+`licenses/LICENSE-Lucide-ISC.txt`), `libxcb-cursor` / xcb-util-cursor (MIT/X, see `licenses/xcb-util-cursor/`), and the libraries listed in MuseScore's `thirdparty/` and `muse_deps/`.
 
 To build it yourself, follow `UPSTREAM.md` ("Build and tests").

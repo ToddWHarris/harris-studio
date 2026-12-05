@@ -79,3 +79,10 @@ Re-apply it after updating the `muse` submodule.
 handbook (adapted MuseScore Studio Handbook, CC BY-SA 4.0, plus Harris Score chapters in `branding/handbook/chapters`).
 Copy `<out>` to `share/mscore-5.0/handbook` in the app folder. Rebuild it after a merge so the shortcut list
 and version page match.
+
+## Bundled libxcb-cursor for the Linux tarball
+Qt 6.5 and later need `libxcb-cursor.so.0` to load the xcb platform plugin. Linux Mint 22
+and Ubuntu 24.04 often do not have the `libxcb-cursor0` package installed. After assembling
+the portable tree, run `branding/linux-libs/bundle-linux-libs.sh <prefix>`. That copies the
+Ubuntu 24.04 (noble) `libxcb-cursor0` 0.1.4-1build1 library into `<prefix>/lib` (already on
+the launcher `LD_LIBRARY_PATH`) and the MIT/X copyright into `licenses/xcb-util-cursor/`.
