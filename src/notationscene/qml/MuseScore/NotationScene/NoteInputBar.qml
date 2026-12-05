@@ -88,8 +88,16 @@ Item {
 
         sectionRole: "section"
 
-        rowSpacing: 6
-        columnSpacing: 6
+        // modern-look prototype: each group of buttons sits in its own rounded, tinted box;
+        // the first group (Speedy Entry) gets a warm tint so it stands out
+        sectionBackgroundColor: Qt.rgba(ui.theme.fontPrimaryColor.r, ui.theme.fontPrimaryColor.g, ui.theme.fontPrimaryColor.b, 0.05)
+        firstSectionBackgroundColor: Qt.rgba(0.91, 0.35, 0.05, ui.theme.isDark ? 0.22 : 0.12)
+        sectionBackgroundBorderColor: Qt.rgba(ui.theme.fontPrimaryColor.r, ui.theme.fontPrimaryColor.g, ui.theme.fontPrimaryColor.b, 0.09)
+        sectionBackgroundRadius: 9
+        sectionBackgroundPadding: 3
+
+        rowSpacing: 5
+        columnSpacing: 5
 
         cellWidth: 36
         cellHeight: cellWidth
@@ -105,7 +113,7 @@ Item {
             required property int itemIndex
 
             orientation: gridView.isHorizontal ? Qt.Vertical : Qt.Horizontal
-            visible: itemIndex !== 0
+            visible: false // modern-look prototype: the group boxes separate the sections
         }
 
         itemDelegate: FlatButton {

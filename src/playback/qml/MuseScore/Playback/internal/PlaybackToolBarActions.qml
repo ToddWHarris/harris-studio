@@ -47,6 +47,33 @@ Item {
                                 : tempoLoader.x + tempoLoader.width
     height: 30
 
+    // modern-look prototype: transport buttons and the time/measure/tempo readout each sit in
+    // their own rounded, subtly tinted box (works in light and dark themes)
+    readonly property color groupFill: Qt.rgba(ui.theme.fontPrimaryColor.r, ui.theme.fontPrimaryColor.g, ui.theme.fontPrimaryColor.b, 0.05)
+    readonly property color groupBorder: Qt.rgba(ui.theme.fontPrimaryColor.r, ui.theme.fontPrimaryColor.g, ui.theme.fontPrimaryColor.b, 0.09)
+
+    Rectangle {
+        anchors.fill: buttonsListView
+        anchors.margins: -3
+        radius: 9
+        color: root.groupFill
+        border.width: 1
+        border.color: root.groupBorder
+        visible: !root.floating
+    }
+
+    Rectangle {
+        x: timeField.x - 8
+        width: tempoLoader.x + tempoLoader.width - timeField.x + 16
+        anchors.verticalCenter: parent.verticalCenter
+        height: root.height + 6
+        radius: 9
+        color: root.groupFill
+        border.width: 1
+        border.color: root.groupBorder
+        visible: !root.floating
+    }
+
     ListView {
         id: buttonsListView
 
@@ -119,14 +146,14 @@ Item {
         anchors.bottomMargin: 2
 
         orientation: Qt.Vertical
-        visible: !root.floating
+        visible: false // modern-look prototype: the group boxes separate the groups
     }
 
     TimeInputField {
         id: timeField
 
         anchors.left: buttonsSeparator.right
-        anchors.leftMargin: 12
+        anchors.leftMargin: 18
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 1 // for nicer visual alignment
 

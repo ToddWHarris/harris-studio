@@ -107,6 +107,7 @@ const muse::ui::ToolConfig& NoteInputBarModel::defaultNoteInputConfig()
     if (!config.isValid()) {
         config.items = {
             { ToggleSpeedyEntryCommand::id, true }, // PROTOTYPE, not verified
+            { ToolConfig::____________, true }, // modern-look: Speedy Entry gets its own boxed group
             { ToggleNoteInputByNameCommand::id, true },
             { ToggleNoteInputByDurationCommand::id, true },
             { ToggleNoteInputRhythmCommand::id, false },
