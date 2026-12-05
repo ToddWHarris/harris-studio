@@ -436,9 +436,7 @@ MenuItem* AppMenuModel::makeHelpMenu(bool addDiagnosticsSubMenu)
         helpItems << makeSeparator();
     }
 
-    helpItems << makeMenuItem(APP_ONLINE_HANDBOOK_COMMAND);
-    helpItems << makeMenuItem(APP_ASK_HELP_COMMAND);
-    helpItems << makeSeparator();
+    // Harris Score: the MuseScore online handbook and "Ask for help" (musescore.org) items are removed from the menu
 
     if (addDiagnosticsSubMenu) {
         helpItems << makeDiagnosticsMenu();
