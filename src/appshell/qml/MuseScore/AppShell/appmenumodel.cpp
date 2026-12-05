@@ -199,15 +199,12 @@ MenuItem* AppMenuModel::makeFileMenu()
         makeSeparator(),
         makeMenuItem(PROJECT_SAVE_COMMAND),
         makeMenuItem(PROJECT_SAVE_AS_COMMAND),
-        makeMenuItem(PROJECT_SAVE_TO_CLOUD_COMMAND),
+        // Harris Score: no "Save to cloud" (MuseScore.com)
         makeMenu(TranslatableString("appshell/menu/file", "Save o&ther"), {
             makeMenuItem(PROJECT_SAVE_A_COPY_COMMAND),
             makeMenuItem(PROJECT_SAVE_SELECTION_COMMAND),
         }),
-        makeMenu(TranslatableString("appshell/menu/file", "Pu&blish online"), {
-            makeMenuItem(PROJECT_PUBLISH_COMMAND),
-            makeMenuItem(PROJECT_SHARE_AUDIO_COMMAND),
-        }),
+        // Harris Score: no "Publish online" menu (MuseScore.com / Audio.com)
         makeSeparator(),
         makeMenuItem(PROJECT_CONVERT_TO_SCORE_COMMAND),
         makeMenuItem(PROJECT_EXPORT_COMMAND),
