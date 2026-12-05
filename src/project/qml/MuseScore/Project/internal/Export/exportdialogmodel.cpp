@@ -123,6 +123,10 @@ ExportDialogModel::ExportDialogModel(QObject* parent)
                                      muse::qtrc("project/export", "MNX (experimental)"),
                                      muse::qtrc("project/export", "MNX files (experimental)"),
                                      "MnxSettingsPage.qml"),
+        // PROTOTYPE, not verified: like Finale File > Extract Parts (F:Linked_Parts.txt lines 168-183)
+        ExportType::makeWithSuffixes({ "mscz" },
+                                     muse::qtrc("project/export", "MuseScore file (one per part)"),
+                                     muse::qtrc("project/export", "MuseScore files")),
         ExportType::makeWithSuffixes({ "lrc" },
                                      muse::qtrc("project/export", "LRC file"),
                                      muse::qtrc("project/export", "LRC files"),

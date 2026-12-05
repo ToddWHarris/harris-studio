@@ -29,6 +29,8 @@
 
 #include "engraving/engravingproject.h"
 #include "engraving/dom/masterscore.h"
+#include "engraving/rw/mscsaver.h"
+#include "modularity/ioc.h"
 
 #include "log.h"
 
@@ -45,7 +47,9 @@ MscNotationWriter::MscNotationWriter(engraving::MscIoMode mode)
 
 std::vector<INotationWriter::UnitType> MscNotationWriter::supportedUnitTypes() const
 {
-    return { UnitType::MULTI_PART };
+    // PROTOTYPE, not verified: PER_PART writes each part as its own stand-alone .mscz (Finale File > Extract Parts,
+    // F:Linked_Parts.txt lines 168-183); the full score keeps its parts.
+    return { UnitType::MULTI_PART, UnitType::PER_PART };
 }
 
 bool MscNotationWriter::supportsUnitType(UnitType unitType) const
@@ -87,7 +91,16 @@ Ret MscNotationWriter::writeSync(INotationPtr notation, io::IODevice& device, co
         return Ret(Ret::Code::UnknownError);
     }
 
-    notation->elements()->msScore()->masterScore()->project().lock()->writeMscz(msczWriter, true);
+    if (score != score->masterScore()) {
+        // PROTOTYPE, not verified: a part becomes the main score of a new file (its own style, master metadata)
+        if (!MscSaver(muse::modularity::globalCtx()).exportPart(score, msczWriter)) {
+            msczWriter.close();
+            LOGE() << "failed to export the part as its own file";
+            return Ret(Ret::Code::UnknownError);
+        }
+    } else {
+        notation->elements()->msScore()->masterScore()->project().lock()->writeMscz(msczWriter, true);
+    }
 
     msczWriter.close();
 
