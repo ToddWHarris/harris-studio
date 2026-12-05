@@ -34,6 +34,14 @@
 #include <QUrl>
 #include <QUrlQuery>
 #include <QTimer>
+#include <QApplication> // PROTOTYPE, not verified: bookmark dialogs
+#include <QDialog>
+#include <QDialogButtonBox>
+#include <QInputDialog>
+#include <QLabel>
+#include <QListWidget>
+#include <QPushButton>
+#include <QVBoxLayout>
 #include <qobject.h>
 
 #include "async/async.h"
@@ -46,6 +54,12 @@
 #include "notation/inotationselection.h"
 
 #include "inotationproject.h"
+#include "notation/inotationundostack.h" // PROTOTYPE, not verified
+#include "notation/internal/scorebookmarks.h"
+#include "engraving/dom/masterscore.h"
+#include "engraving/dom/measure.h"
+#include "engraving/dom/segment.h"
+#include "engraving/editing/editscoreproperties.h"
 #include "types/projecturis.h"
 
 #include "../projectcommands.h"
@@ -83,6 +97,8 @@ void ProjectActionsController::init()
 
     d->onRequest(this, PROJECT_PRINT_COMMAND, [this]() { return printScore(); });
     d->onRequest(this, PROJECT_PRINT_PARTS_COMMAND, [this]() { return printScoreAndParts(); }); // PROTOTYPE, not verified
+    d->onRequest(this, PROJECT_ADD_BOOKMARK_COMMAND, [this]() { return addBookmark(); }); // PROTOTYPE, not verified
+    d->onRequest(this, PROJECT_GO_TO_BOOKMARK_COMMAND, [this]() { return showBookmarks(); }); // PROTOTYPE, not verified
     d->onRequest(this, PROJECT_CLEAR_RECENT_COMMAND, [this]() { return clearRecentScores(); });
     d->onRequest(this, PROJECT_CONTINUE_LAST_SESSION_COMMAND, [this]() { return continueLastSession(); });
     d->onRequest(this, PROJECT_PROPERTIES_COMMAND, [this]() { return openProjectProperties(); });
@@ -431,5 +447,148 @@ muse::Ret ProjectActionsController::printScoreAndParts()
 muse::Ret ProjectActionsController::openProjectProperties()
 {
     interactive()->open(PROJECT_PROPERTIES_URI);
+    return make_ok();
+}
+
+// PROTOTYPE, not verified: Finale-style named bookmarks (finale-next4 branch).
+// Finale reference: View > Bookmarks > Add Bookmark (F:db-add-bookmark.txt), Edit Bookmarks (F:db-edit-bookmarks.txt),
+// and the Bookmarks submenu that lists bookmarks to jump to (F:sub-bookmarks.txt). Implemented from MuseScore's own
+// code; bookmarks are stored in the master score's meta tags so they are saved with the .mscz.
+namespace {
+int absoluteMeasureNo(const mu::engraving::Score* score, const mu::engraving::Measure* target)
+{
+    int no = 1;
+    for (const mu::engraving::Measure* m = score->firstMeasure(); m; m = m->nextMeasure(), ++no) {
+        if (m == target) {
+            return no;
+        }
+    }
+    return 1;
+}
+
+int selectedMeasureNo(const INotationPtr& notation)
+{
+    const mu::engraving::Score* score = notation->elements()->msScore();
+    const mu::engraving::Selection& sel = score->selection();
+    const mu::engraving::Measure* m = nullptr;
+    if (sel.isRange() && sel.startSegment()) {
+        m = sel.startSegment()->measure();
+    } else if (sel.element()) {
+        m = sel.element()->findMeasure();
+    } else if (!sel.elements().empty()) {
+        m = sel.elements().front()->findMeasure();
+    }
+    return m ? absoluteMeasureNo(score, m) : 1;
+}
+
+void storeBookmarks(const IMasterNotationPtr& master, const ScoreBookmarkList& list, const TranslatableString& actionName)
+{
+    mu::engraving::MasterScore* score = master->masterScore();
+    std::map<String, String> tags = score->metaTags();
+    if (list.empty()) {
+        tags.erase(bookmarks::META_TAG_KEY);
+    } else {
+        tags[bookmarks::META_TAG_KEY] = bookmarks::serialize(list);
+    }
+    master->notation()->undoStack()->prepareChanges(actionName);
+    score->undo(new mu::engraving::ChangeMetaTags(score, tags));
+    master->notation()->undoStack()->commitChanges();
+    master->notation()->notationChanged().send(muse::RectF());
+}
+
+void goToMeasure(const INotationPtr& notation, int measureNo)
+{
+    mu::engraving::Measure* m = notation->elements()->measure(measureNo - 1);
+    if (!m) {
+        return;
+    }
+    notation->interaction()->select({ m }, mu::engraving::SelectType::RANGE, 0);
+    notation->interaction()->showItem(m);
+}
+}
+
+muse::Ret ProjectActionsController::addBookmark()
+{
+    IMasterNotationPtr master = currentMasterNotation();
+    INotationPtr notation = projectSession()->currentNotation();
+    if (!master || !notation) {
+        return make_ret(Ret::Code::InternalError);
+    }
+
+    const int measureNo = selectedMeasureNo(notation);
+    bool ok = false;
+    const QString name = QInputDialog::getText(QApplication::activeWindow(), muse::qtrc("project", "Add bookmark"),
+                                               muse::qtrc("project", "Bookmark name for measure %1:").arg(measureNo),
+                                               QLineEdit::Normal, bookmarks::defaultName(measureNo).toQString(), &ok);
+    if (!ok) {
+        return make_ret(Ret::Code::Cancel);
+    }
+
+    ScoreBookmarkList list = bookmarks::parse(master->masterScore()->metaTag(bookmarks::META_TAG_KEY));
+    bookmarks::addOrReplace(list, { String::fromQString(name), measureNo });
+    storeBookmarks(master, list, TranslatableString("undoableAction", "Add bookmark"));
+    return make_ok();
+}
+
+muse::Ret ProjectActionsController::showBookmarks()
+{
+    IMasterNotationPtr master = currentMasterNotation();
+    INotationPtr notation = projectSession()->currentNotation();
+    if (!master || !notation) {
+        return make_ret(Ret::Code::InternalError);
+    }
+
+    ScoreBookmarkList list = bookmarks::parse(master->masterScore()->metaTag(bookmarks::META_TAG_KEY));
+
+    QDialog dlg(QApplication::activeWindow());
+    dlg.setObjectName("BookmarksDialog");
+    dlg.setWindowTitle(muse::qtrc("project", "Bookmarks"));
+    auto* layout = new QVBoxLayout(&dlg);
+    auto* hint = new QLabel(muse::qtrc("project", "Bookmarks keep an absolute measure number. "
+                                                  "Add one with Ctrl+Alt+K (View > Bookmarks > Add bookmark)."), &dlg);
+    hint->setWordWrap(true);
+    layout->addWidget(hint);
+    auto* listWidget = new QListWidget(&dlg);
+    listWidget->setMinimumSize(360, 220);
+    layout->addWidget(listWidget);
+
+    auto refill = [&]() {
+        listWidget->clear();
+        for (const ScoreBookmark& b : list) {
+            listWidget->addItem(muse::qtrc("project", "%1  (measure %2)").arg(b.name.toQString()).arg(b.measureNo));
+        }
+        if (!list.empty()) {
+            listWidget->setCurrentRow(0);
+        }
+    };
+    refill();
+
+    auto* buttons = new QDialogButtonBox(&dlg);
+    QPushButton* goButton = buttons->addButton(muse::qtrc("project", "Go to"), QDialogButtonBox::AcceptRole);
+    QPushButton* deleteButton = buttons->addButton(muse::qtrc("project", "Delete"), QDialogButtonBox::ActionRole);
+    buttons->addButton(QDialogButtonBox::Close);
+    layout->addWidget(buttons);
+
+    QObject::connect(buttons, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
+    QObject::connect(goButton, &QPushButton::clicked, &dlg, &QDialog::accept);
+    QObject::connect(listWidget, &QListWidget::itemDoubleClicked, &dlg, &QDialog::accept);
+    QObject::connect(deleteButton, &QPushButton::clicked, &dlg, [&]() {
+        const int row = listWidget->currentRow();
+        if (row < 0 || row >= int(list.size())) {
+            return;
+        }
+        bookmarks::remove(list, list[row].name);
+        storeBookmarks(master, list, TranslatableString("undoableAction", "Delete bookmark"));
+        refill();
+    });
+
+    if (dlg.exec() != QDialog::Accepted) {
+        return make_ok();
+    }
+
+    const int row = listWidget->currentRow();
+    if (row >= 0 && row < int(list.size())) {
+        goToMeasure(notation, list[row].measureNo);
+    }
     return make_ok();
 }

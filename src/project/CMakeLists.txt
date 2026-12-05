@@ -138,6 +138,7 @@ elseif (OS_IS_WIN)
 endif()
 
 target_link_libraries(project PRIVATE notation)
+target_link_libraries(project PRIVATE Qt::Widgets) # PROTOTYPE, not verified: bookmark dialogs
 
 if (QT_ADD_CONCURRENT)
     target_link_libraries(project PRIVATE Qt::Concurrent)

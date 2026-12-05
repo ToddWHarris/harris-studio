@@ -118,6 +118,8 @@ private:
     muse::Ret exportScore();
     muse::Ret printScore();
     muse::Ret printScoreAndParts(); // PROTOTYPE, not verified
+    muse::Ret addBookmark(); // PROTOTYPE, not verified
+    muse::Ret showBookmarks(); // PROTOTYPE, not verified
 
     void setBusy(BusyStatus status, bool isBusy);
 

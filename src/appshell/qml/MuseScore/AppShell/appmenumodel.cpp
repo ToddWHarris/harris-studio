@@ -301,6 +301,10 @@ MenuItem* AppMenuModel::makeViewMenu()
         makeMenu(TranslatableString("appshell/menu/view", "W&orkspaces"), m_workspacesMenuModel->items(), "menu-workspaces"),
 #endif
         makeSeparator(),
+        makeMenu(TranslatableString("appshell/menu/view", "Boo&kmarks"), { // PROTOTYPE, not verified
+            makeMenuItem(PROJECT_ADD_BOOKMARK_COMMAND),
+            makeMenuItem(PROJECT_GO_TO_BOOKMARK_COMMAND),
+        }, "menu-bookmarks"),
         makeMenu(TranslatableString("appshell/menu/view", "&Show"), {
             makeMenuItem(ShowInvisibleCommand::id),
             makeMenuItem(ShowUnprintableCommand::id),

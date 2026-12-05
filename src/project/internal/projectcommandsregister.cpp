@@ -153,6 +153,20 @@ static const std::vector<CommandInfo> s_commandInfos = {
         InputSchema(),
         Decoration(IconCode::Code::PRINT)
     },
+    CommandInfo{ // PROTOTYPE, not verified
+        PROJECT_ADD_BOOKMARK_COMMAND,
+        TranslatableString("project", "Add boo&kmark…"),
+        TranslatableString("project", "Bookmark the selected measure with a name; bookmarks are saved in the score"),
+        InputSchema(),
+        Decoration()
+    },
+    CommandInfo{ // PROTOTYPE, not verified
+        PROJECT_GO_TO_BOOKMARK_COMMAND,
+        TranslatableString("project", "&Bookmarks…"),
+        TranslatableString("project", "List the score's bookmarks, go to one, or delete one"),
+        InputSchema(),
+        Decoration()
+    },
     CommandInfo{
         PROJECT_CLEAR_RECENT_COMMAND,
         TranslatableString("project", "&Clear list of recent files"),

@@ -130,6 +130,8 @@ target_sources(notation PRIVATE
     internal/scorecallbacks.h
     internal/searchcommandsparser.cpp
     internal/searchcommandsparser.h
+    internal/scorebookmarks.cpp
+    internal/scorebookmarks.h
     internal/notationactioncontroller.cpp
     internal/notationactioncontroller.h
     internal/notationcommandsregister.cpp

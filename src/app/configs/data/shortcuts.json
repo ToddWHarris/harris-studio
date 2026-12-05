@@ -377,7 +377,9 @@
         {"command": "command://project/save-as",  "sequences": ["Ctrl+Shift+S"], "autorepeat": false},
         {"command": "command://project/close",  "sequences": ["Ctrl+W"], "autorepeat": false},
         {"command": "command://project/new",  "sequences": ["Ctrl+N"], "autorepeat": false},
-        {"command": "command://project/print",  "sequences": ["Ctrl+P"], "autorepeat": false}
+        {"command": "command://project/print",  "sequences": ["Ctrl+P"], "autorepeat": false},
+        {"command": "command://project/add-bookmark",  "sequences": ["Ctrl+Alt+K"], "autorepeat": false},
+        {"command": "command://project/go-to-bookmark",  "sequences": ["Ctrl+Alt+J"], "autorepeat": false}
       ]
     },
     {
