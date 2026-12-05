@@ -236,6 +236,12 @@ void StartupScenario::showStartupDialogsIfNeed(StartupModeType modeType)
     //! to show a MuseSounds update dialog (see ProjectActionsController::doFinishOpenProject). MuseSampler's update
     //! dialog should be shown after the welcome dialog.
     const auto showWelcomeDialogAndSamplerUpdateIfNeed = [this, modeType]() {
+        // Harris Score: no welcome / "what's new" dialog and no MuseSampler status check on startup
+        // (both promote MuseScore online services). Remove this early return to get them back.
+        if (HS_BRAND_NAME[0] != '\0') {
+            return;
+        }
+
         if (!configuration()->hasCompletedFirstLaunchSetup()) {
             interactive()->open(FIRST_LAUNCH_SETUP_URI);
             return;
