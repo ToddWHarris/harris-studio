@@ -149,6 +149,17 @@ void NotationPainting::paintPageSheet(Painter* painter, const Page* page, const 
         return;
     }
 
+    // PROTOTYPE (modern-look): a soft drop shadow so the page looks like paper lying on the desk
+    {
+        constexpr int layers = 10;
+        const double spread = 2.2 * DPMM;
+        for (int i = layers; i >= 1; --i) {
+            const double grow = spread * i / layers;
+            const RectF r = pageRect.adjusted(-grow * 0.6, -grow * 0.3, grow * 0.6, grow * 1.1);
+            painter->fillRect(r, Color(0, 0, 0, 5));
+        }
+    }
+
     if (notationViewConfiguration()->foregroundUseColor()) {
         painter->fillRect(pageRect, notationViewConfiguration()->foregroundColor());
     } else {

@@ -73,12 +73,12 @@ void NotationViewConfiguration::init()
         }
     });
 
-    settings()->setDefaultValue(LIGHT_SCORE_BACKGROUND_COLOR, Val(QColor("#BCC1CC")));
+    settings()->setDefaultValue(LIGHT_SCORE_BACKGROUND_COLOR, Val(QColor("#D9DDE4")));
     settings()->valueChanged(LIGHT_SCORE_BACKGROUND_COLOR).onReceive(this, [this](const Val&) {
         m_backgroundChanged.notify();
     });
 
-    settings()->setDefaultValue(DARK_SCORE_BACKGROUND_COLOR, Val(QColor("#27272B")));
+    settings()->setDefaultValue(DARK_SCORE_BACKGROUND_COLOR, Val(QColor("#17181B")));
     settings()->valueChanged(DARK_SCORE_BACKGROUND_COLOR).onReceive(this, [this](const Val&) {
         m_backgroundChanged.notify();
     });
