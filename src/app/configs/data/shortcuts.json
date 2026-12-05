@@ -49,6 +49,7 @@
         {"command": "command://instruments/select",  "sequences": ["I"]},
         {"command": "command://instruments/change",  "sequences": []},
         {"command": "command://palette/search",  "sequences": ["Ctrl+F9"], "autorepeat": false},
+        {"command": "command://notation/clone-lyrics",  "sequences": [], "_comment": "Harris Score: Clone lyrics (Tools menu)"},
         {"command": "command://palette/add-again",  "sequences": ["Ctrl+Alt+A"], "_comment": "Harris Score: Add again (last palette item)"},
         {"command": "command://palette/key-slot/1",  "sequences": ["Ctrl+Shift+F1"], "_comment": "PROTOTYPE, not verified: Finale metatool-style palette keys; rebind to any single key in Preferences > Shortcuts"},
         {"command": "command://palette/key-slot/2",  "sequences": ["Ctrl+Shift+F2"]},

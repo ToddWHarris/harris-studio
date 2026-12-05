@@ -40,6 +40,7 @@
 #include "notation/notationcommands.h"
 #include "playback/playbackcommands.h"
 #include "palette/palettecommands.h"
+#include "notation/harrisclonelyrics.h"
 #include "dockwindow/dockcommands.h"
 #include "update/updatecommands.h"
 #include "diagnostics/diagnosticscommands.h"
@@ -399,6 +400,7 @@ MenuItem* AppMenuModel::makeToolsMenu()
         makeMenuItem(ResequenceRehearsalMarksCommand::id),
         makeSeparator(),
         makeMenuItem(CopyLyricsCommand::id),
+        makeMenuItem(mu::notation::CloneLyricsCommand::id),
         makeMenuItem(REMOVE_EMPTY_TRAILING_MEASURES_COMMAND),
     };
 

@@ -152,6 +152,7 @@ private:
     muse::Ret cutSelection();
     muse::Ret copyPasteSwap();
     muse::Ret copyLyrics();
+    muse::Ret cloneLyrics(); // Harris Score
     muse::Ret deleteSelection();
 
     muse::Ret select(const SelectCommand& command);

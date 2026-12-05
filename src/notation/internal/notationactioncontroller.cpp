@@ -34,6 +34,10 @@
 #include "engraving/dom/text.h"
 #include "engraving/dom/sig.h"
 #include "engraving/dom/tuplet.h"
+#include "engraving/dom/lyrics.h"
+#include "engraving/dom/segment.h"
+#include "engraving/dom/factory.h"
+#include "../harrisclonelyrics.h"
 #include "engraving/editing/noteinput.h"
 
 #include "notation/imasternotation.h"
@@ -98,6 +102,7 @@ void NotationActionController::init()
     registerCommand<CopyCommand>(&Controller::copySelection);
     registerCommand<CopyPasteSwapCommand>(&Controller::copyPasteSwap);
     registerCommand<CopyLyricsCommand>(&Controller::copyLyrics);
+    registerCommand<CloneLyricsCommand>(&Controller::cloneLyrics);
     registerCommand<CutCommand>(&Controller::cutSelection);
     registerCommand<PasteCommand>(&Controller::pasteSelection);
     registerCommand<DeleteCommand>(&Controller::deleteSelection);
@@ -1923,6 +1928,79 @@ muse::Ret NotationActionController::copyLyrics()
 
     interaction->copyLyrics();
 
+    return muse::make_ok();
+}
+
+// Harris Score: Finale-style "Clone lyrics". The top staff of a range selection is the source; its lyrics are copied
+// to every other selected staff, onto notes (not rests) at the same beat. Verses already there with the same
+// number are replaced, so running it again after editing the source brings the copies up to date.
+muse::Ret NotationActionController::cloneLyrics()
+{
+    using namespace mu::engraving;
+    INotationElementsPtr elements = currentNotationElements();
+    Score* score = elements ? elements->msScore() : nullptr;
+    if (!score) {
+        return muse::make_ret(muse::Ret::Code::InternalError);
+    }
+
+    const Selection& sel = score->selection();
+    if (!sel.isRange() || sel.staffEnd() - sel.staffStart() < 2) {
+        interactive()->info(muse::trc("notation", "Clone lyrics"),
+                            muse::trc("notation", "Select a range that covers the staff with the lyrics (at the top) "
+                                                  "and the staves to copy them to, then try again."));
+        return muse::make_ret(muse::Ret::Code::Cancel);
+    }
+
+    const staff_idx_t srcStaff = sel.staffStart();
+    const staff_idx_t endStaff = sel.staffEnd();
+    Segment* endSeg = sel.endSegment();
+    int placed = 0;
+
+    currentNotationUndoStack()->prepareChanges(muse::TranslatableString("undoableAction", "Clone lyrics"));
+    for (Segment* s = sel.startSegment(); s && s != endSeg; s = s->next1(SegmentType::ChordRest)) {
+        if (!s->isChordRestType()) {
+            continue;
+        }
+        ChordRest* src = nullptr;
+        for (voice_idx_t v = 0; v < VOICES; ++v) {
+            EngravingItem* e = s->element(srcStaff * VOICES + v);
+            if (e && e->isChordRest() && !toChordRest(e)->lyrics().empty()) {
+                src = toChordRest(e);
+                break;
+            }
+        }
+        if (!src) {
+            continue;
+        }
+        for (staff_idx_t t = srcStaff + 1; t < endStaff; ++t) {
+            EngravingItem* e = s->element(t * VOICES);
+            if (!e || !e->isChord()) {
+                continue;
+            }
+            ChordRest* dst = toChordRest(e);
+            const std::vector<Lyrics*> old = dst->lyrics();
+            for (Lyrics* srcLyric : src->lyrics()) {
+                for (Lyrics* o : old) {
+                    if (o->verse() == srcLyric->verse() && o->placement() == srcLyric->placement()) {
+                        score->undoRemoveElement(o);
+                    }
+                }
+                Lyrics* l = Factory::copyLyrics(*srcLyric);
+                l->setTrack(dst->track());
+                l->setOwnershipParent(dst);
+                l->setSelected(false);
+                score->undoAddElement(l);
+                ++placed;
+            }
+        }
+    }
+    currentNotationUndoStack()->commitChanges();
+
+    if (placed == 0) {
+        interactive()->info(muse::trc("notation", "Clone lyrics"),
+                            muse::trc("notation", "No lyrics were copied. The top selected staff needs lyrics, and the other "
+                                                  "staves need notes on the same beats."));
+    }
     return muse::make_ok();
 }
 
