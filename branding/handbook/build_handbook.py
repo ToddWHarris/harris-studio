@@ -53,6 +53,8 @@ SECTION_NAMES = {
     'customization': 'Customization', 'support': 'Support', 'appendix': 'Appendix',
 }
 
+KEEP_NAME = re.compile(r'Muse ?Hub|Muse Sounds Manager|\binstall|download', re.I)
+
 def rebrand_text(htmltext):
     """Replace the app name in visible text only (not in tags, attributes or URLs)."""
     parts = re.split(r'(<[^>]+>)', htmltext)
@@ -67,7 +69,9 @@ def rebrand_text(htmltext):
             out.append(p)
         else:
             if not in_code:
-                p = p.replace('MuseScore Studio', BRAND)
+                # Keep the real name in sentences about installing or Muse Hub, which describe the official app.
+                segs = re.split(r'(?<=[.!?])(\s+)', p)
+                p = ''.join(x if KEEP_NAME.search(x) else x.replace('MuseScore Studio', BRAND) for x in segs)
             out.append(p)
     return ''.join(out)
 
@@ -158,7 +162,7 @@ class Builder:
                '<a href="{r}keyboard-shortcuts.html">Shortcuts</a> · <a href="{r}ask-for-help.html">Ask for help</a>').format(r=rel)
         doc = f'''<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{html.escape(title)} - {BRAND} Handbook</title>
+<title>{html.escape(title) if title.endswith(BRAND + ' Handbook') else html.escape(title) + ' - ' + BRAND + ' Handbook'}</title>
 <link rel="stylesheet" href="{rel}style.css"></head>
 <body><header><a class="brand" href="{rel}index.html"><img src="{rel}icon.png" alt="">{BRAND} Handbook</a>
 <nav>{nav}</nav><input id="q" type="search" placeholder="Search the handbook" data-root="{rel}"></header>
@@ -246,6 +250,7 @@ class Builder:
                     continue
                 cmd = s['command'].replace('command://', '')
                 name = cmd.replace('/', ': ', 1).replace('-', ' ').replace('/', ' ')
+                name = {'app: online handbook': 'app: handbook (offline)'}.get(name, name)
                 note = ' <span class="tag">' + BRAND + '</span>' if ('_comment' in s or 'speedy' in cmd or 'bookmark' in cmd or 'key-slot' in cmd or sc == 'NOTATION_SPEEDY_ENTRY') else ''
                 rows.append((sc, name, ', '.join('<kbd>%s</kbd>' % html.escape(q) for q in seqs), note))
         scopes = {}
