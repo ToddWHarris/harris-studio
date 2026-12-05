@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Harris Score
+GenericName=Music notation
+Comment=Music notation, built on MuseScore
+Exec=harris-score %F
+Icon=harris-score
+Terminal=false
+Categories=AudioVideo;Audio;Midi;Music;
+# Opens the notation formats, but does not claim to be the default handler for them.
+# (A user can pick "Harris Score" in Open With. We never write to mimeapps.list.)
+MimeType=application/x-musescore;application/x-musescore+xml;application/vnd.recordare.musicxml;application/vnd.recordare.musicxml+xml;audio/midi;
+StartupWMClass=harris-score
