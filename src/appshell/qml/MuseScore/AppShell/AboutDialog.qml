@@ -31,7 +31,7 @@ import MuseScore.AppShell
 StyledDialogView {
     id: root
 
-    title: qsTrc("appshell/about", "About MuseScore Studio")
+    title: qsTrc("appshell/about", "About %1").arg(aboutModel.appName())
 
     contentHeight: content.implicitHeight
     contentWidth: 400
@@ -52,7 +52,7 @@ StyledDialogView {
             id: logo
             Layout.alignment: Qt.AlignHCenter
 
-            source: "resources/mu_logo.svg"
+            source: "resources/app_logo.svg"
             sourceSize: Qt.size(100, 100)
 
             MouseArea {
@@ -68,6 +68,13 @@ StyledDialogView {
                     }
                 }
             }
+        }
+
+        StyledTextLabel {
+            Layout.fillWidth: true
+            horizontalAlignment: Text.AlignHCenter
+            text: aboutModel.appName()
+            font: ui.theme.headerBoldFont
         }
 
         Column {
@@ -111,37 +118,24 @@ StyledDialogView {
         }
 
         StyledTextLabel {
+            id: creditLabel
             Layout.fillWidth: true
-            text: {
-                let museScoreUrl = aboutModel.museScoreUrl()
-
-                //: %1 will be a link to the MuseScore website
-                let line1 = qsTrc("appshell/about", "Visit %1 for new versions and more information.")
-                            .arg(`<a href="${museScoreUrl.url}">${museScoreUrl.displayName}</a>`)
-
-                let line2 = qsTrc("appshell/about", "Get <a href=\"%1\">help</a> with the program or <a href=\"%2\">contribute</a> to its development.")
-                            .arg(aboutModel.museScoreForumUrl().url)
-                            .arg(aboutModel.museScoreContributionUrl().url)
-
-                return line1 + "<br>" + line2
-            }
+            horizontalAlignment: Text.AlignHCenter
+            text: "<b>" + aboutModel.creditLine() + "</b>"
             wrapMode: Text.WordWrap
-            maximumLineCount: 3
+            maximumLineCount: 2
         }
 
         StyledTextLabel {
             Layout.fillWidth: true
-
-            text: qsTrc("appshell/about", "For privacy information, see our <a href=\"%1\">privacy policy</a>.")
-                  .arg(aboutModel.museScorePrivacyPolicyUrl().url)
-
+            text: qsTrc("appshell/about", "This program is a derivative of MuseScore Studio. It does not connect to MuseScore.com and does not check for updates. It is not made or endorsed by MuseScore Limited.")
             wrapMode: Text.WordWrap
-            maximumLineCount: 3
+            maximumLineCount: 4
         }
 
         StyledTextLabel {
             Layout.fillWidth: true
-            text: qsTrc("appshell/about", "Copyright © 1999-2026 MuseScore Limited and others.\nPublished under the <a href=\"%1\">GNU General Public License version 3</a>.")
+            text: qsTrc("appshell/about", "Copyright © 1999-2026 MuseScore Limited and others.\nHarris Score changes © 2026 Todd W Harris.\nPublished under the <a href=\"%1\">GNU General Public License version 3</a>.")
                   .arg("https://www.gnu.org/licenses/gpl-3.0.html")
                   .replace("\n", "<br>")
 

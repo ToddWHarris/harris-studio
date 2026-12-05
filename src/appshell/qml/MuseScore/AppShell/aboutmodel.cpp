@@ -38,6 +38,16 @@ AboutModel::AboutModel(QObject* parent)
 {
 }
 
+QString AboutModel::appName() const
+{
+    return QString::fromUtf8(HS_BRAND_NAME);
+}
+
+QString AboutModel::creditLine() const
+{
+    return QString::fromUtf8(HS_BRAND_CREDIT);
+}
+
 QString AboutModel::museScoreVersion() const
 {
     QString version = QString::fromStdString(configuration()->museScoreVersion());

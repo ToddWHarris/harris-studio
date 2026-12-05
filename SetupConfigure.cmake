@@ -398,6 +398,15 @@ if (NOT MUSE_ENABLE_UNIT_TESTS)
 
 endif()
 
+# Harris Score: switch off every module that talks to MuseScore's servers (see branding.cmake)
+if (HS_DISABLE_ONLINE_MODULES)
+    set(MUSE_MODULE_UPDATE OFF)      # update checker, "what's new"
+    set(MUSE_MODULE_CLOUD OFF)       # MuseScore.com sign-in and upload
+    set(MUSE_MODULE_LEARN OFF)       # Learn page / playlists / news
+    set(MUSE_MODULE_LANGUAGES OFF)   # downloadable language updates
+    set(MUSE_MODULE_MEDIA OFF)
+endif()
+
 if (MUE_GENERAL_APP)
     if (BUILD_IS_DEBUG)
         set(MUSE_MODULE_GLOBAL_LOGGER_DEBUGLEVEL ON)
@@ -407,5 +416,8 @@ if (MUE_GENERAL_APP)
 endif()
 
 add_compile_definitions(KORS_PROFILER_ENABLED)
+
+# Harris Score branding for every module (see branding.cmake)
+add_compile_definitions("HS_BRAND_NAME=\"${APP_BRAND_NAME}\"" "HS_BRAND_CREDIT=\"${APP_BRAND_CREDIT}\"" "HS_BRAND_TAGLINE=\"${APP_BRAND_TAGLINE}\"")
 
 configure_file(${CMAKE_CURRENT_LIST_DIR}/src/app/app_config.h.in app_config.h )

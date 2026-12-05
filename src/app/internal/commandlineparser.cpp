@@ -573,10 +573,10 @@ std::shared_ptr<MuseScoreCmdOptions> CommandLineParser::options() const
 void CommandLineParser::printLongVersion() const
 {
     if (BaseApplication::appUnstable()) {
-        printf("MuseScore: Music Score Editor\nUnstable Prerelease for Version %s; Build %s\n",
+        printf(HS_BRAND_NAME ": Music Score Editor (built on MuseScore)\nUnstable Prerelease for Version %s; Build %s\n",
                BaseApplication::appVersion().toStdString().c_str(), BaseApplication::appRevision().toStdString().c_str());
     } else {
-        printf("MuseScore: Music Score Editor; Version %s; Build %s\n",
+        printf(HS_BRAND_NAME ": Music Score Editor (built on MuseScore); Version %s; Build %s\n",
                BaseApplication::appVersion().toStdString().c_str(), BaseApplication::appRevision().toStdString().c_str());
     }
 }

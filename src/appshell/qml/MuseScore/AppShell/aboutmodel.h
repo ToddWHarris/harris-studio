@@ -48,6 +48,8 @@ class AboutModel : public QObject, public muse::Contextable
 public:
     explicit AboutModel(QObject* parent = nullptr);
 
+    Q_INVOKABLE QString appName() const;           // Harris Score branding
+    Q_INVOKABLE QString creditLine() const;        // "Built on MuseScore (musescore.org), GPLv3"
     Q_INVOKABLE QString museScoreVersion() const;
     Q_INVOKABLE QString museScoreRevisionLink() const;
     Q_INVOKABLE QString museScoreBuildDateTime() const;
