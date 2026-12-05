@@ -30,6 +30,7 @@
 
 #include "modularity/ioc.h"
 #include "rcommand/icommanddispatcher.h"
+#include "dockwindow/idockwindowprovider.h"
 #include "ui/imainwindow.h"
 #include "languages/ilanguagesservice.h"
 #include "interactive/iinteractive.h"
@@ -72,6 +73,7 @@ class AppshellCommandsController : public QObject, public IAppshellCommandsContr
     muse::ContextInject<muse::update::IAppUpdateService> appUpdateService = { this };
     muse::ContextInject<muse::audio::ISoundFontInstallScenario> soundFontInstallScenario = { this };
     muse::ContextInject<IStartupScenario> startupScenario = { this };
+    muse::ContextInject<muse::dock::IDockWindowProvider> dockWindowProvider = { this }; // Harris Score
     muse::ContextInject<project::IProjectSession> projectSession = { this };
     muse::ContextInject<playback::IPlaybackState> playbackState = { this };
 
@@ -121,6 +123,7 @@ private:
     void restart();
 
     void toggleFullScreen();
+    void openStudioView(); // Harris Score
     void openAboutDialog();
     void openAboutQtDialog();
     void openAboutMusicXMLDialog();

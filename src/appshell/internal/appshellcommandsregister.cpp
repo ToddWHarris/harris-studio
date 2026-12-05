@@ -115,6 +115,14 @@ static const std::vector<CommandInfo> s_commandInfos = {
         Availability::Internal
         ),
     CommandInfo(
+        APP_STUDIO_VIEW_COMMAND,
+        TranslatableString("action", "St&udio view"),
+        TranslatableString("action", "Studio view: one long system with the playback controls and the mixer open"),
+        InputSchema(),
+        Decoration(),
+        Availability::All
+        ),
+    CommandInfo(
         APP_VERSION_INFO_COMMAND,
         TranslatableString("action", "Check for &updates…"),
         TranslatableString("action", "Version and updates (offline)"),

@@ -37,6 +37,7 @@ inline static const muse::rcommand::Command APP_ASK_HELP_COMMAND("command://app/
 inline static const muse::rcommand::Command APP_GETTING_STARTED_COMMAND("command://app/getting-started");
 inline static const muse::rcommand::Command APP_KEYBOARD_SHORTCUTS_LIST_COMMAND("command://app/keyboard-shortcuts-list");
 inline static const muse::rcommand::Command APP_VERSION_INFO_COMMAND("command://app/version-info");
+inline static const muse::rcommand::Command APP_STUDIO_VIEW_COMMAND("command://app/studio-view"); // Harris Score
 inline static const muse::rcommand::Command APP_ACCESSIBILITY_STATEMENT_COMMAND("command://app/accessibility-statement");
 inline static const muse::rcommand::Command APP_PREFERENCES_COMMAND("command://app/preferences");
 inline static const muse::rcommand::Command APP_REVERT_TO_FACTORY_COMMAND("command://app/revert-to-factory");

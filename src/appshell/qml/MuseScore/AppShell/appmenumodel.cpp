@@ -304,6 +304,7 @@ MenuItem* AppMenuModel::makeViewMenu()
             makeMenuItem(PROJECT_ADD_BOOKMARK_COMMAND),
             makeMenuItem(PROJECT_GO_TO_BOOKMARK_COMMAND),
         }, "menu-bookmarks"),
+        makeMenuItem(APP_STUDIO_VIEW_COMMAND), // Harris Score
         makeMenu(TranslatableString("appshell/menu/view", "&Page view style"), { // Harris Score
             makeMenuItem(mu::notation::PageViewBookRowCommand::id),
             makeMenuItem(mu::notation::PageViewBookColumnCommand::id),

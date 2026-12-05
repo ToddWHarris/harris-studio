@@ -47,6 +47,9 @@
 #include "../appshellcommands.h"
 #include "project/projectcommands.h"
 #include "playback/playbackcommands.h"
+#include "notation/notationcommands.h"
+#include "dockwindow/idockwindow.h"
+#include "appshelltypes.h"
 
 #include "log.h"
 
@@ -90,6 +93,7 @@ void AppshellCommandsController::init()
     cd->onRequest(this, APP_ASK_HELP_COMMAND, [this]() { openAskForHelpPage(); return muse::make_ok(); });
     cd->onRequest(this, APP_GETTING_STARTED_COMMAND, [this]() { openLocalHelpPage("getting-started.html"); return muse::make_ok(); });
     cd->onRequest(this, APP_KEYBOARD_SHORTCUTS_LIST_COMMAND, [this]() { openLocalHelpPage("keyboard-shortcuts.html"); return muse::make_ok(); });
+    cd->onRequest(this, APP_STUDIO_VIEW_COMMAND, [this]() { openStudioView(); return muse::make_ok(); });
     cd->onRequest(this, APP_VERSION_INFO_COMMAND, [this]() { openLocalHelpPage("version-and-updates.html"); return muse::make_ok(); });
 
     cd->onRequest(this, APP_ACCESSIBILITY_STATEMENT_COMMAND, [this]() { openAccessibilityStatementPage(); return muse::make_ok(); });
@@ -366,6 +370,20 @@ void AppshellCommandsController::restart()
             QCoreApplication::exit();
         }
     });
+}
+
+// Harris Score: Finale-style Studio View. Continuous view (one long system) with the playback toolbar and
+// the mixer (mute, solo, volume, pan and sound for every instrument) opened together.
+void AppshellCommandsController::openStudioView()
+{
+    commandDispatcher()->dispatch(mu::notation::VIEW_MODE_CONTINUOUS_COMMAND);
+
+    const muse::dock::IDockWindow* window = dockWindowProvider()->window();
+    for (const QString& dockName : { QString(MIXER_PANEL_NAME), QString(PLAYBACK_TOOLBAR_NAME) }) {
+        if (window && !window->isDockOpen(dockName)) {
+            m_dockToggleRequested.send(dockName);
+        }
+    }
 }
 
 void AppshellCommandsController::toggleFullScreen()
