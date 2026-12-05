@@ -111,6 +111,8 @@ static const std::vector<CommandInfo> s_commandInfos = {
         InputSchema(),
         Decoration()
     },
+    CommandInfo{ PALETTE_ADD_AGAIN_COMMAND, TranslatableString("palette", "Add a&gain"),
+                 TranslatableString("palette", "Apply the last palette item you used to the current selection"), InputSchema(), Decoration() },
     // PROTOTYPE, not verified: Finale metatool-style palette keys
     CommandInfo{ paletteKeySlotCommand(1), TranslatableString("palette", "Palette key 1"),
                  TranslatableString("palette", "Apply the palette item assigned to palette key 1"), InputSchema(), Decoration() },

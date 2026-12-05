@@ -320,6 +320,8 @@ MenuItem* AppMenuModel::makeViewMenu()
 MenuItem* AppMenuModel::makeAddMenu()
 {
     MenuItemList addItems {
+        makeMenuItem(mu::palette::PALETTE_ADD_AGAIN_COMMAND),
+        makeSeparator(),
         makeMenu(TranslatableString("appshell/menu/add", "&Notes"), makeNotesItems(), "menu-notes"),
         makeMenu(TranslatableString("appshell/menu/add", "&Intervals"), makeIntervalsItems(), "menu-intervals"),
         makeMenu(TranslatableString("appshell/menu/add", "T&uplets"), makeTupletsItems(), "menu-tuplets"),

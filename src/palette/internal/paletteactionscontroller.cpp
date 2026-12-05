@@ -26,6 +26,7 @@
 #include "notation/inotationinteraction.h"
 #include "../palettecommands.h"
 #include "palettecell.h"
+#include "notation/internal/harrisaddagain.h"
 #include "log.h"
 
 using namespace mu::palette;
@@ -56,6 +57,8 @@ void PaletteActionsController::init()
     cd->onRequest(this, PALETTE_APPLY_CURRENT_ELEMENT_COMMAND, [this]() { m_applyElementRequested.notify(); return muse::make_ok(); });
     cd->onRequest(this, PALETTE_EXPAND_ALL_COMMAND, [this]() { m_expandCollapseAllRequested.send(true); return muse::make_ok(); });
     cd->onRequest(this, PALETTE_COLLAPSE_ALL_COMMAND, [this]() { m_expandCollapseAllRequested.send(false); return muse::make_ok(); });
+
+    cd->onRequest(this, PALETTE_ADD_AGAIN_COMMAND, [this]() { return addAgain(); });
 
     // PROTOTYPE, not verified: Finale metatool-style palette keys
     for (int slot = 1; slot <= PALETTE_KEY_SLOT_COUNT; ++slot) {
@@ -174,6 +177,29 @@ muse::Ret PaletteActionsController::applyPaletteKeySlot(int slot)
     }
 
     interaction->applyPaletteElement(cell->element.get(), mu::engraving::KeyboardModifiers());
+    return muse::make_ok();
+}
+
+// Harris Score: apply the most recently used palette item to the current selection.
+muse::Ret PaletteActionsController::addAgain()
+{
+    const notation::INotationInteractionPtr interaction = notationInteraction();
+    if (!interaction) {
+        return muse::make_ret(muse::Ret::Code::NotSupported);
+    }
+
+    mu::engraving::EngravingItem* element = notation::harrisLastAppliedPaletteElement();
+    if (!element) {
+        LOGI() << "Add again: no palette item used yet";
+        return muse::make_ret(muse::Ret::Code::NotAllowed);
+    }
+
+    muse::Ret ret = interaction->canApplyPaletteElement(element);
+    if (!ret) {
+        return ret;
+    }
+
+    interaction->applyPaletteElement(element, mu::engraving::KeyboardModifiers());
     return muse::make_ok();
 }
 

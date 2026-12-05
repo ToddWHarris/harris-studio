@@ -135,6 +135,7 @@
 #include "inotationelements.h"
 
 #include "utilities/scorerangeutilities.h"
+#include "harrisaddagain.h"
 
 using namespace mu::notation;
 using namespace mu::engraving;
@@ -2188,10 +2189,22 @@ Ret NotationInteraction::canApplyPaletteElement(EngravingItem* element) const
     return make_ok();
 }
 
+// Harris Score: "Add again" memory (one per app, like a "last used marking").
+static std::unique_ptr<mu::engraving::EngravingItem> s_harrisLastPaletteElement;
+
+mu::engraving::EngravingItem* mu::notation::harrisLastAppliedPaletteElement()
+{
+    return s_harrisLastPaletteElement.get();
+}
+
 bool NotationInteraction::applyPaletteElement(mu::engraving::EngravingItem* element, engraving::KeyboardModifiers modifiers)
 {
     IF_ASSERT_FAILED(element) {
         return false;
+    }
+
+    if (element != s_harrisLastPaletteElement.get() && score() && !score()->selection().isNone()) {
+        s_harrisLastPaletteElement.reset(element->clone());
     }
 
     mu::engraving::Score* score = this->score();

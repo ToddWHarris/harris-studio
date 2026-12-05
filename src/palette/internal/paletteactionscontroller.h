@@ -70,6 +70,7 @@ private:
 
     notation::INotationInteractionPtr notationInteraction() const;
     muse::Ret applyPaletteKeySlot(int slot); // PROTOTYPE, not verified
+    muse::Ret addAgain(); // Harris Score
 
     muse::ValCh<bool> m_masterPaletteOpened;
 
