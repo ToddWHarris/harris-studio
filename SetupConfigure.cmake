@@ -404,7 +404,7 @@ if (HS_DISABLE_ONLINE_MODULES)
     set(MUSE_MODULE_CLOUD OFF CACHE BOOL "Harris Score: offline build" FORCE)       # MuseScore.com sign-in and upload
     set(MUSE_MODULE_LEARN OFF CACHE BOOL "Harris Score: offline build" FORCE)       # Learn page / playlists / news
     set(MUSE_MODULE_LANGUAGES OFF CACHE BOOL "Harris Score: offline build" FORCE)   # downloadable language updates
-    set(MUSE_MODULE_MEDIA OFF CACHE BOOL "Harris Score: offline build" FORCE)
+    # MUSE_MODULE_MEDIA stays on: it is only local video export, and its stub does not compile upstream
 endif()
 
 if (MUE_GENERAL_APP)
