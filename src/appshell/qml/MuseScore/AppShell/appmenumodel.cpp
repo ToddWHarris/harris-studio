@@ -41,6 +41,7 @@
 #include "playback/playbackcommands.h"
 #include "palette/palettecommands.h"
 #include "notation/harrisclonelyrics.h"
+#include "notation/harrispageview.h"
 #include "dockwindow/dockcommands.h"
 #include "update/updatecommands.h"
 #include "diagnostics/diagnosticscommands.h"
@@ -303,6 +304,13 @@ MenuItem* AppMenuModel::makeViewMenu()
             makeMenuItem(PROJECT_ADD_BOOKMARK_COMMAND),
             makeMenuItem(PROJECT_GO_TO_BOOKMARK_COMMAND),
         }, "menu-bookmarks"),
+        makeMenu(TranslatableString("appshell/menu/view", "&Page view style"), { // Harris Score
+            makeMenuItem(mu::notation::PageViewBookRowCommand::id),
+            makeMenuItem(mu::notation::PageViewBookColumnCommand::id),
+            makeMenuItem(mu::notation::PageViewLooseleafRowCommand::id),
+            makeMenuItem(mu::notation::PageViewLooseleafColumnCommand::id),
+            makeMenuItem(mu::notation::PageViewTiledCommand::id),
+        }, "menu-page-view-style"),
         makeMenu(TranslatableString("appshell/menu/view", "&Show"), {
             makeMenuItem(ShowInvisibleCommand::id),
             makeMenuItem(ShowUnprintableCommand::id),

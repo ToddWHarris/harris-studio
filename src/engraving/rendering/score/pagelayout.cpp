@@ -20,6 +20,7 @@
  * along with this program.  If not, see <https://www.gnu.org/licenses/>.
  */
 #include "pagelayout.h"
+#include "harrispageviewstyle.h"
 
 #include "realfn.h"
 
@@ -100,7 +101,40 @@ void PageLayout::getNextPage(LayoutContext& ctx)
     state.page()->setPageNumber(state.pageIdx());
     double x = 0.0;
     double y = 0.0;
-    if (state.pageIdx()) {
+    const HarrisPageViewStyle hsStyle = harrisPageViewStyle();
+    if (hsStyle != HarrisPageViewStyle::BookRow) {
+        // Harris Score page view styles. Pages are laid out on a grid of page-sized cells.
+        const double w = state.page()->width();
+        const double h = state.page()->height();
+        const double gap = 3.5 * DPMM;
+        const int idx = static_cast<int>(state.pageIdx());
+        int col = 0;
+        int row = 0;
+        switch (hsStyle) {
+        case HarrisPageViewStyle::BookColumn: {
+            const int pageNo = idx + 1 + ctx.conf().pageNumberOffset(); // odd numbers are right-hand pages
+            col = (pageNo & 1) ? 1 : 0;
+            row = pageNo / 2;
+            x = col ? w + MScore::horizontalPageGapEven : 0.0;
+            y = row * (h + 2 * gap);
+            break;
+        }
+        case HarrisPageViewStyle::LooseleafRow:
+            x = idx * (w + gap);
+            break;
+        case HarrisPageViewStyle::LooseleafColumn:
+            y = idx * (h + gap);
+            break;
+        case HarrisPageViewStyle::Tiled:
+            col = idx % 4;
+            row = idx / 4;
+            x = col * (w + gap);
+            y = row * (h + gap);
+            break;
+        default:
+            break;
+        }
+    } else if (state.pageIdx()) {
         const Page* prevPage = dom.pages().at(state.pageIdx() - 1);
         if (MScore::verticalOrientation()) {
             y = prevPage->pos().y() + state.page()->height() + MScore::verticalPageGap;
@@ -963,4 +997,17 @@ void PageLayout::updateSystemDivider(LayoutContext& ctx, System* system, System*
     double yMid = 0.5 * (bottomOfThisSystem + topOfNextSystem);
 
     ldata->setPos(xPos, yInnerPos + yMid);
+}
+
+// Harris Score page view style (set from View > Page view style; stored by the notation module).
+static mu::engraving::HarrisPageViewStyle s_harrisPageViewStyle = mu::engraving::HarrisPageViewStyle::BookRow;
+
+mu::engraving::HarrisPageViewStyle mu::engraving::harrisPageViewStyle()
+{
+    return s_harrisPageViewStyle;
+}
+
+void mu::engraving::setHarrisPageViewStyle(mu::engraving::HarrisPageViewStyle style)
+{
+    s_harrisPageViewStyle = style;
 }

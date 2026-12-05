@@ -25,6 +25,8 @@
 
  #include "../notationcommands.h"
 #include "rcommand/commandtypes.h"
+#include "../harrispageview.h"
+#include "engraving/rendering/score/harrispageviewstyle.h"
 
 using namespace muse;
 using namespace muse::rcommand;
@@ -359,6 +361,11 @@ void NotationCommandsState::init()
         });
     }
 
+    harrisPageViewStyleChanged().onNotify(this, [this]() {
+        updateCommandStates({ PageViewBookRowCommand::id, PageViewBookColumnCommand::id, PageViewLooseleafRowCommand::id,
+                              PageViewLooseleafColumnCommand::id, PageViewTiledCommand::id });
+    });
+
     controller()->selectionChanged().onNotify(this, [this]() {
         updateCommandStates(HAS_SELECTION_REQUIRED_COMMANDS);
         updateCommandStates(ADD_COMMANDS);
@@ -485,6 +492,18 @@ CommandState NotationCommandsState::doCommandState(const Command& command) const
 
     if (muse::contains(NOTE_COMMANDS, command)) {
         return CommandState(controller()->isNoteInputActionAllowed(), false);
+    }
+
+    {
+        // Harris Score: page view style radio items
+        static const std::vector<muse::rcommand::Command> pvCommands { PageViewBookRowCommand::id, PageViewBookColumnCommand::id,
+                                                                       PageViewLooseleafRowCommand::id,
+                                                                       PageViewLooseleafColumnCommand::id, PageViewTiledCommand::id };
+        for (size_t i = 0; i < pvCommands.size(); ++i) {
+            if (command == pvCommands[i]) {
+                return CommandState(true, static_cast<size_t>(mu::engraving::harrisPageViewStyle()) == i);
+            }
+        }
     }
 
     if (muse::contains(TEXT_EDITING_COMMANDS, command)) {

@@ -38,6 +38,9 @@
 #include "engraving/dom/segment.h"
 #include "engraving/dom/factory.h"
 #include "../harrisclonelyrics.h"
+#include "../harrispageview.h"
+#include "engraving/rendering/score/harrispageviewstyle.h"
+#include <QSettings>
 #include "engraving/editing/noteinput.h"
 
 #include "notation/imasternotation.h"
@@ -103,6 +106,17 @@ void NotationActionController::init()
     registerCommand<CopyPasteSwapCommand>(&Controller::copyPasteSwap);
     registerCommand<CopyLyricsCommand>(&Controller::copyLyrics);
     registerCommand<CloneLyricsCommand>(&Controller::cloneLyrics);
+    {
+        // Harris Score: page view styles, remembered between sessions
+        QSettings hs;
+        mu::engraving::setHarrisPageViewStyle(static_cast<mu::engraving::HarrisPageViewStyle>(
+                                                  std::clamp(hs.value("harris/pageViewStyle", 0).toInt(), 0, 4)));
+        registerCommand(PageViewBookRowCommand::id, [this]() { setPageViewStyle(0); });
+        registerCommand(PageViewBookColumnCommand::id, [this]() { setPageViewStyle(1); });
+        registerCommand(PageViewLooseleafRowCommand::id, [this]() { setPageViewStyle(2); });
+        registerCommand(PageViewLooseleafColumnCommand::id, [this]() { setPageViewStyle(3); });
+        registerCommand(PageViewTiledCommand::id, [this]() { setPageViewStyle(4); });
+    }
     registerCommand<CutCommand>(&Controller::cutSelection);
     registerCommand<PasteCommand>(&Controller::pasteSelection);
     registerCommand<DeleteCommand>(&Controller::deleteSelection);
@@ -2002,6 +2016,25 @@ muse::Ret NotationActionController::cloneLyrics()
                                                   "staves need notes on the same beats."));
     }
     return muse::make_ok();
+}
+
+// Harris Score: View > Page view style
+void NotationActionController::setPageViewStyle(int style)
+{
+    using namespace mu::engraving;
+    const HarrisPageViewStyle s = static_cast<HarrisPageViewStyle>(std::clamp(style, 0, 4));
+    setHarrisPageViewStyle(s);
+    QSettings().setValue("harris/pageViewStyle", static_cast<int>(s));
+    configuration()->setCanvasOrientation(harrisPageViewStyleIsVertical(s) ? muse::Orientation::Vertical
+                                          : muse::Orientation::Horizontal);
+
+    INotationPtr notation = currentNotation();
+    INotationElementsPtr elements = currentNotationElements();
+    if (notation && elements && elements->msScore()) {
+        elements->msScore()->doLayout();
+        notation->notationChanged().send(muse::RectF());
+    }
+    harrisPageViewStyleChanged().notify();
 }
 
 muse::Ret NotationActionController::deleteSelection()

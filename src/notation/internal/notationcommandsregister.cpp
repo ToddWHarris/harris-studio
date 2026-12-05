@@ -22,6 +22,7 @@
 
 #include "notationcommandsregister.h"
 #include "../harrisclonelyrics.h"
+#include "../harrispageview.h"
 
 #include "../notationcommands.h"
 #include "rcommand/commandtypes.h"
@@ -50,6 +51,11 @@ static const std::vector<CommandInfo> s_commandInfos = {
     makeCommandInfo<CopyPasteSwapCommand>(),
     makeCommandInfo<CopyLyricsCommand>(),
     makeCommandInfo<CloneLyricsCommand>(),
+    makeCommandInfo<PageViewBookRowCommand>(),
+    makeCommandInfo<PageViewBookColumnCommand>(),
+    makeCommandInfo<PageViewLooseleafRowCommand>(),
+    makeCommandInfo<PageViewLooseleafColumnCommand>(),
+    makeCommandInfo<PageViewTiledCommand>(),
     makeCommandInfo<CutCommand>(),
     makeCommandInfo<PasteCommand>(),
     makeCommandInfo<PasteDefaultCommand>(),
