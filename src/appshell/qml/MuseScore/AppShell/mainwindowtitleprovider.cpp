@@ -112,7 +112,7 @@ void MainWindowTitleProvider::update()
     }
 
     notation::INotationPtr notation = context()->currentNotation();
-    setTitle(notation->projectNameAndPartName() + QStringLiteral(" - ") + QString::fromUtf8(HS_BRAND_NAME));
+    setTitle(notation->projectNameAndPartName().toQString() + QStringLiteral(" - ") + QString::fromUtf8(HS_BRAND_NAME));
 
     setFilePath((project->isNewlyCreated() || project->isCloudProject())
                 ? "" : project->path().toQString());
