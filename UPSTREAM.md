@@ -61,3 +61,8 @@ box read "Harris Score", and the first run makes no network calls
 
 Keep every MuseScore copyright notice. Keep `LICENSE.txt` (GPLv3). Keep the About line
 "Built on MuseScore (musescore.org), GPLv3". Do not use the MuseScore name or logo as the brand.
+
+## Extra muse/ patch for the offline behaviour
+`patches/muse-framework-harris-score-offline.patch` (network always offline, remote-control port off) edits
+`muse/framework/network/internal/networkconfiguration.cpp` and `muse/framework/rcontrol/rcontrolmodule.cpp`.
+Re-apply it after updating the `muse` submodule.
