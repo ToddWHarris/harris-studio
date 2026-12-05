@@ -66,3 +66,16 @@ Keep every MuseScore copyright notice. Keep `LICENSE.txt` (GPLv3). Keep the Abou
 `patches/muse-framework-harris-score-offline.patch` (network always offline, remote-control port off) edits
 `muse/framework/network/internal/networkconfiguration.cpp` and `muse/framework/rcontrol/rcontrolmodule.cpp`.
 Re-apply it after updating the `muse` submodule.
+
+## Extra muse/ patch for SoundFont playback
+`patches/muse-framework-harris-score-soundfont-fallback.patch` edits
+`muse/framework/audio/engine/internal/synthesizers/fluidsynth/fluidresolver.cpp`. MuseScore's default
+"MS Basic" SoundFont is not shipped, so when it is missing the app plays with another installed SoundFont:
+`$HARRIS_SCORE_DEFAULT_SOUNDFONT` if set, else GeneralUser GS, FluidR3, Timbres of Heaven, else the first one found.
+Re-apply it after updating the `muse` submodule.
+
+## Offline handbook
+`branding/handbook/build_handbook.py <musescore-handbook-checkout> <image-cache> <out>` builds the offline
+handbook (adapted MuseScore Studio Handbook, CC BY-SA 4.0, plus Harris Score chapters in `branding/handbook/chapters`).
+Copy `<out>` to `share/mscore-5.0/handbook` in the app folder. Rebuild it after a merge so the shortcut list
+and version page match.
