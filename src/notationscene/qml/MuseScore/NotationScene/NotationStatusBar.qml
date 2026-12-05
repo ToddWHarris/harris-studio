@@ -93,6 +93,45 @@ Item {
             visible: playbackLoadingInfo.visible 
         }
 
+        // PROTOTYPE (modern-look): clear note input / Speedy Entry indicator
+        Rectangle {
+            id: speedyBadge
+
+            Layout.alignment: Qt.AlignVCenter
+            Layout.preferredHeight: 22
+            Layout.preferredWidth: speedyBadgeLabel.implicitWidth + 20
+            radius: height / 2
+
+            visible: model.noteInputActive
+            color: model.speedyEntryActive ? "#E8590C" : ui.theme.accentColor
+
+            StyledTextLabel {
+                id: speedyBadgeLabel
+                anchors.centerIn: parent
+                text: model.speedyEntryActive ? qsTrc("notation", "SPEEDY ENTRY") : qsTrc("notation", "NOTE INPUT")
+                color: "#FFFFFF"
+                font: ui.theme.bodyBoldFont
+            }
+        }
+
+        StyledTextLabel {
+            id: noteInputInfo
+
+            Layout.alignment: Qt.AlignVCenter
+            Layout.leftMargin: 4
+
+            visible: model.noteInputActive && text !== ""
+            text: model.noteInputDuration + (model.noteInputVoice !== "" ? "   \u00B7   " + model.noteInputVoice : "")
+            font: ui.theme.bodyBoldFont
+        }
+
+        SeparatorLine {
+            Layout.leftMargin: 2
+            Layout.rightMargin: 2
+            orientation: Qt.Vertical
+            visible: model.noteInputActive
+        }
+
         StyledTextLabel {
             id: accessibiityInfo
             Layout.alignment: Qt.AlignVCenter

@@ -49,6 +49,11 @@ class NotationStatusBarModel : public QObject, public QQmlParserStatus, public m
     Q_INTERFACES(QQmlParserStatus)
 
     Q_PROPERTY(QString accessibilityInfo READ accessibilityInfo NOTIFY accessibilityInfoChanged)
+    // PROTOTYPE (modern-look): plain note-input status shown in the status bar
+    Q_PROPERTY(bool noteInputActive READ noteInputActive NOTIFY noteInputStatusChanged)
+    Q_PROPERTY(bool speedyEntryActive READ speedyEntryActive NOTIFY noteInputStatusChanged)
+    Q_PROPERTY(QString noteInputDuration READ noteInputDuration NOTIFY noteInputStatusChanged)
+    Q_PROPERTY(QString noteInputVoice READ noteInputVoice NOTIFY noteInputStatusChanged)
     Q_PROPERTY(bool isWorkspaceAvailable READ isWorkspaceAvailable CONSTANT)
     Q_PROPERTY(muse::uicomponents::MenuItem * currentWorkspaceItem READ currentWorkspaceItem CONSTANT)
     Q_PROPERTY(muse::uicomponents::MenuItem * concertPitchItem READ concertPitchItem CONSTANT)
@@ -72,6 +77,10 @@ public:
     explicit NotationStatusBarModel(QObject* parent = nullptr);
 
     QString accessibilityInfo() const;
+    bool noteInputActive() const;
+    bool speedyEntryActive() const;
+    QString noteInputDuration() const;
+    QString noteInputVoice() const;
     bool isWorkspaceAvailable() const;
     muse::uicomponents::MenuItem* currentWorkspaceItem();
     muse::uicomponents::MenuItem* concertPitchItem();
@@ -96,6 +105,7 @@ public slots:
 
 signals:
     void accessibilityInfoChanged();
+    void noteInputStatusChanged();
     void currentWorkspaceActionChanged();
     void concertPitchActionChanged();
     void currentViewModeChanged();

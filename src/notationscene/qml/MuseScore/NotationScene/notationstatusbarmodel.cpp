@@ -38,6 +38,9 @@
 
 #include "notation/inotation.h"
 #include "notation/inotationaccessibility.h"
+#include "notation/inotationinteraction.h"
+#include "notation/inotationnoteinput.h"
+#include "engraving/dom/durationtype.h"
 #include "notation/inotationstyle.h" // IWYU pragma: keep
 #include "notation/inotationundostack.h" // IWYU pragma: keep
 #include "notation/inotationviewstate.h" // IWYU pragma: keep
@@ -121,6 +124,68 @@ void NotationStatusBarModel::init()
 #endif
 
     updateCurrentWorkspaceItem();
+}
+
+static INotationNoteInputPtr noteInputOf(const INotationPtr& notation)
+{
+    return notation && notation->interaction() ? notation->interaction()->noteInput() : nullptr;
+}
+
+bool NotationStatusBarModel::noteInputActive() const
+{
+    INotationNoteInputPtr ni = noteInputOf(m_notation);
+    return ni && ni->isNoteInputMode();
+}
+
+bool NotationStatusBarModel::speedyEntryActive() const
+{
+    INotationNoteInputPtr ni = noteInputOf(m_notation);
+    return ni && ni->isNoteInputMode() && ni->isSpeedyEntry();
+}
+
+QString NotationStatusBarModel::noteInputDuration() const
+{
+    INotationNoteInputPtr ni = noteInputOf(m_notation);
+    if (!ni || !ni->isNoteInputMode()) {
+        return QString();
+    }
+
+    const mu::engraving::TDuration d = ni->state().duration();
+    QString name;
+    switch (d.type()) {
+    case mu::engraving::DurationType::V_LONG: name = qtrc("notation", "Longa"); break;
+    case mu::engraving::DurationType::V_BREVE: name = qtrc("notation", "Double whole"); break;
+    case mu::engraving::DurationType::V_WHOLE: name = qtrc("notation", "Whole"); break;
+    case mu::engraving::DurationType::V_HALF: name = qtrc("notation", "Half"); break;
+    case mu::engraving::DurationType::V_QUARTER: name = qtrc("notation", "Quarter"); break;
+    case mu::engraving::DurationType::V_EIGHTH: name = qtrc("notation", "Eighth"); break;
+    case mu::engraving::DurationType::V_16TH: name = qtrc("notation", "16th"); break;
+    case mu::engraving::DurationType::V_32ND: name = qtrc("notation", "32nd"); break;
+    case mu::engraving::DurationType::V_64TH: name = qtrc("notation", "64th"); break;
+    case mu::engraving::DurationType::V_128TH: name = qtrc("notation", "128th"); break;
+    case mu::engraving::DurationType::V_256TH: name = qtrc("notation", "256th"); break;
+    default: return QString();
+    }
+
+    for (int i = 0; i < d.dots(); ++i) {
+        name += QLatin1Char('.');
+    }
+
+    if (ni->state().rest()) {
+        name += QStringLiteral(" ") + qtrc("notation", "rest");
+    }
+
+    return name;
+}
+
+QString NotationStatusBarModel::noteInputVoice() const
+{
+    INotationNoteInputPtr ni = noteInputOf(m_notation);
+    if (!ni || !ni->isNoteInputMode()) {
+        return QString();
+    }
+
+    return qtrc("notation", "Voice %1").arg(static_cast<int>(ni->state().voice()) + 1);
 }
 
 QString NotationStatusBarModel::accessibilityInfo() const
@@ -268,6 +333,11 @@ void NotationStatusBarModel::setNotation(const INotationPtr& notation)
         m_notation->viewState()->zoomPercentage().ch.disconnect(this);
         m_notation->viewState()->zoomType().ch.disconnect(this);
         m_notation->accessibility()->accessibilityInfo().ch.disconnect(this);
+        if (INotationNoteInputPtr oldInput = noteInputOf(m_notation)) {
+            oldInput->stateChanged().disconnect(this);
+            oldInput->noteInputEnded().disconnect(this);
+            oldInput->noteInputStarted().disconnect(this);
+        }
     }
 
     m_notation = notation;
@@ -301,6 +371,19 @@ void NotationStatusBarModel::setNotation(const INotationPtr& notation)
     });
 
     emit accessibilityInfoChanged();
+    emit noteInputStatusChanged();
+
+    if (INotationNoteInputPtr ni = noteInputOf(notation)) {
+        ni->stateChanged().onNotify(this, [this]() {
+            emit noteInputStatusChanged();
+        });
+        ni->noteInputEnded().onNotify(this, [this]() {
+            emit noteInputStatusChanged();
+        });
+        ni->noteInputStarted().onReceive(this, [this](bool) {
+            emit noteInputStatusChanged();
+        });
+    }
 
     notation->accessibility()->accessibilityInfo().ch.onReceive(this, [this](const std::string&) {
         emit accessibilityInfoChanged();
