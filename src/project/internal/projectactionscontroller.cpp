@@ -502,6 +502,7 @@ void goToMeasure(const INotationPtr& notation, int measureNo)
     if (!m) {
         return;
     }
+    notation->interaction()->clearSelection(); // a range select would otherwise extend the old selection
     notation->interaction()->select({ m }, mu::engraving::SelectType::RANGE, 0);
     notation->interaction()->showItem(m);
 }
