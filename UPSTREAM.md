@@ -86,3 +86,8 @@ and Ubuntu 24.04 often do not have the `libxcb-cursor0` package installed. After
 the portable tree, run `branding/linux-libs/bundle-linux-libs.sh <prefix>`. That copies the
 Ubuntu 24.04 (noble) `libxcb-cursor0` 0.1.4-1build1 library into `<prefix>/lib` (already on
 the launcher `LD_LIBRARY_PATH`) and the MIT/X copyright into `licenses/xcb-util-cursor/`.
+
+## Outline icons (Lucide 1.88.0, ISC)
+The icon font `muse/framework/ui/data/MusescoreIcon.ttf` is replaced by `branding/icons/MusescoreIcon.lucide.ttf`
+(58 Lucide glyphs at MuseScore's own code points, built by `branding/icons/make_icons.py`; see branding/icons/README.md).
+After updating the `muse` submodule, copy it over again (or re-run the script on the new stock font) and rebuild.
