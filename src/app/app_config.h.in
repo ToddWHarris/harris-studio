@@ -59,9 +59,10 @@
 #cmakedefine MUE_ENABLE_CONSOLEAPP 1
 #cmakedefine MUSESCORE_ALLOW_UPDATE_ON_PRERELEASE 1
 
-// Harris Score branding (from branding.cmake)
+// Harris Studio branding (from branding.cmake)
 #define APP_BRAND_NAME "@APP_BRAND_NAME@"
 #define APP_BRAND_SLUG "@APP_BRAND_SLUG@"
+#define APP_BRAND_ID "@APP_BRAND_ID@"
 #define APP_BRAND_ORG "@APP_BRAND_ORG@"
 #define APP_BRAND_ORG_DOMAIN "@APP_BRAND_ORG_DOMAIN@"
 #define APP_BRAND_DESKTOP_ID "@APP_BRAND_DESKTOP_ID@"

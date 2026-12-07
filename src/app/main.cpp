@@ -26,6 +26,10 @@
 #include <QStyleHints>
 #include <QQuickWindow>
 #include <QSslSocket>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
+#include <QStandardPaths>
 
 #include "appfactory.h"
 #include "internal/commandlineparser.h"
@@ -63,6 +67,68 @@ static void crashCallback(int signum)
 }
 
 #endif
+
+// Harris Studio LF-16: the app was called "Harris Score" before. On the first start after the rename, copy the
+// old settings and data folders to the new names (the old folders are left as they are), and point paths
+// inside the settings files at the new names.
+static void harrisCopyTree(const QString& from, const QString& to)
+{
+    QDir src(from);
+    if (!src.exists()) {
+        return;
+    }
+    QDir().mkpath(to);
+    const QFileInfoList entries = src.entryInfoList(QDir::AllEntries | QDir::NoDotAndDotDot | QDir::Hidden | QDir::System);
+    for (const QFileInfo& fi : entries) {
+        QString name = fi.fileName();
+        name.replace(QStringLiteral("HarrisScore"), QStringLiteral(APP_BRAND_ID));
+        const QString target = to + QStringLiteral("/") + name;
+        if (fi.isSymLink()) {
+            QFile::link(fi.symLinkTarget(), target);
+        } else if (fi.isDir()) {
+            harrisCopyTree(fi.absoluteFilePath(), target);
+        } else {
+            const QString suffix = fi.suffix().toLower();
+            const bool isSettingsText = (suffix == "ini" || suffix == "conf" || suffix == "json") && fi.size() < 4 * 1024 * 1024;
+            if (isSettingsText) {
+                QFile in(fi.absoluteFilePath());
+                QFile out(target);
+                if (in.open(QIODevice::ReadOnly) && out.open(QIODevice::WriteOnly)) {
+                    QByteArray data = in.readAll();
+                    data.replace("HarrisScore", APP_BRAND_ID);
+                    out.write(data);
+                }
+            } else {
+                QFile::copy(fi.absoluteFilePath(), target);
+            }
+        }
+    }
+}
+
+static void harrisMigrateOldFolders()
+{
+    if (QStringLiteral(APP_BRAND_ID) == QStringLiteral("HarrisScore")) {
+        return;
+    }
+    const QString home = QDir::homePath();
+    const QString configHome = qEnvironmentVariableIsEmpty("XDG_CONFIG_HOME") ? home + "/.config" : qEnvironmentVariable("XDG_CONFIG_HOME");
+    const QString dataHome = qEnvironmentVariableIsEmpty("XDG_DATA_HOME") ? home + "/.local/share" : qEnvironmentVariable("XDG_DATA_HOME");
+    const QString docs = QStandardPaths::writableLocation(QStandardPaths::DocumentsLocation);
+    const QString appName = QCoreApplication::applicationName();                 // e.g. HarrisStudio5Development
+    QString oldAppName = appName;
+    oldAppName.replace(QStringLiteral(APP_BRAND_ID), QStringLiteral("HarrisScore"));  // e.g. HarrisScore5Development
+
+    const QList<QPair<QString, QString> > pairs = {
+        { configHome + "/HarrisScore", configHome + "/" + APP_BRAND_ORG },
+        { dataHome + "/HarrisScore", dataHome + "/" + APP_BRAND_ORG },
+        { docs + "/" + oldAppName, docs + "/" + appName },
+    };
+    for (const auto& p : pairs) {
+        if (QDir(p.first).exists() && !QDir(p.second).exists()) {
+            harrisCopyTree(p.first, p.second);
+        }
+    }
+}
 
 static void app_init_qrc()
 {
@@ -128,6 +194,10 @@ int main(int argc, char** argv)
     QCoreApplication::setOrganizationName(APP_BRAND_ORG);
     QCoreApplication::setOrganizationDomain(APP_BRAND_ORG_DOMAIN);
     QCoreApplication::setApplicationVersion(MUSE_APP_VERSION);
+
+#if !defined(Q_OS_WIN) && !defined(Q_OS_DARWIN) && !defined(Q_OS_WASM)
+    harrisMigrateOldFolders(); // Harris Studio LF-16
+#endif
 
 #if !defined(Q_OS_WIN) && !defined(Q_OS_DARWIN) && !defined(Q_OS_WASM)
     // Any OS that uses Freedesktop.org Desktop Entry Specification (e.g. Linux, BSD)

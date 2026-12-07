@@ -235,7 +235,7 @@ FocusScope {
                 return null
             }
 
-            return newAndRecentComp  // Harris Score: no MuseScore.com "online scores" tab
+            return newAndRecentComp  // Harris Studio: no MuseScore.com "online scores" tab
         }
     }
 
@@ -302,7 +302,7 @@ FocusScope {
             anchors.leftMargin: prv.sideMargin
             anchors.verticalCenter: parent.verticalCenter
 
-            visible: false // Harris Score: no MuseScore.com score manager
+            visible: false // Harris Studio: no MuseScore.com score manager
             navigation.name: "ScoreManager"
             navigation.panel: navBottomPanel
             navigation.column: 1

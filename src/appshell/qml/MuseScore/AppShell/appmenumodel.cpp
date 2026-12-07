@@ -201,12 +201,12 @@ MenuItem* AppMenuModel::makeFileMenu()
         makeSeparator(),
         makeMenuItem(PROJECT_SAVE_COMMAND),
         makeMenuItem(PROJECT_SAVE_AS_COMMAND),
-        // Harris Score: no "Save to cloud" (MuseScore.com)
+        // Harris Studio: no "Save to cloud" (MuseScore.com)
         makeMenu(TranslatableString("appshell/menu/file", "Save o&ther"), {
             makeMenuItem(PROJECT_SAVE_A_COPY_COMMAND),
             makeMenuItem(PROJECT_SAVE_SELECTION_COMMAND),
         }),
-        // Harris Score: no "Publish online" menu (MuseScore.com / Audio.com)
+        // Harris Studio: no "Publish online" menu (MuseScore.com / Audio.com)
         makeSeparator(),
         makeMenuItem(PROJECT_CONVERT_TO_SCORE_COMMAND),
         makeMenuItem(PROJECT_EXPORT_COMMAND),
@@ -304,8 +304,8 @@ MenuItem* AppMenuModel::makeViewMenu()
             makeMenuItem(PROJECT_ADD_BOOKMARK_COMMAND),
             makeMenuItem(PROJECT_GO_TO_BOOKMARK_COMMAND),
         }, "menu-bookmarks"),
-        makeMenuItem(APP_STUDIO_VIEW_COMMAND), // Harris Score
-        makeMenu(TranslatableString("appshell/menu/view", "&Page view style"), { // Harris Score
+        makeMenuItem(APP_STUDIO_VIEW_COMMAND), // Harris Studio
+        makeMenu(TranslatableString("appshell/menu/view", "&Page view style"), { // Harris Studio
             makeMenuItem(mu::notation::PageViewBookRowCommand::id),
             makeMenuItem(mu::notation::PageViewBookColumnCommand::id),
             makeMenuItem(mu::notation::PageViewLooseleafRowCommand::id),
@@ -446,7 +446,7 @@ MenuItem* AppMenuModel::makeHelpMenu(bool addDiagnosticsSubMenu)
         helpItems << makeSeparator();
     }
 
-    // Harris Score: offline replacements for the online handbook, Learn, "Ask for help" and the update checker
+    // Harris Studio: offline replacements for the online handbook, Learn, "Ask for help" and the update checker
     helpItems << makeMenuItem(APP_ONLINE_HANDBOOK_COMMAND);
     helpItems << makeMenuItem(APP_GETTING_STARTED_COMMAND);
     helpItems << makeMenuItem(APP_KEYBOARD_SHORTCUTS_LIST_COMMAND);

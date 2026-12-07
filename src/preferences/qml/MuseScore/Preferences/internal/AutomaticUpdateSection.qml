@@ -41,7 +41,7 @@ BaseSection {
         id: needCheckEnable
         width: parent.width
 
-        text: qsTrc("preferences", "Check automatically for updates to Harris Score")
+        text: qsTrc("preferences", "Check automatically for updates to Harris Studio")
 
         visible: root.isAppUpdatable
 
@@ -76,7 +76,7 @@ BaseSection {
     StyledTextLabel {
         width: parent.width
 
-        text: qsTrc("preferences", "Checking for updates requires network access. In order to protect your privacy, Harris Score does not store any personal information. See our <a href=\"%1\">privacy policy</a> for more info.").arg(root.museScorePrivacyPolicyUrl).replace("\n", "<br>")
+        text: qsTrc("preferences", "Checking for updates requires network access. In order to protect your privacy, Harris Studio does not store any personal information. See our <a href=\"%1\">privacy policy</a> for more info.").arg(root.museScorePrivacyPolicyUrl).replace("\n", "<br>")
 
         horizontalAlignment: Qt.AlignLeft
         wrapMode: Text.WordWrap

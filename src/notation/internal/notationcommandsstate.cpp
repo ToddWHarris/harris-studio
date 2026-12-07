@@ -495,7 +495,7 @@ CommandState NotationCommandsState::doCommandState(const Command& command) const
     }
 
     {
-        // Harris Score: page view style radio items
+        // Harris Studio: page view style radio items
         static const std::vector<muse::rcommand::Command> pvCommands { PageViewBookRowCommand::id, PageViewBookColumnCommand::id,
                                                                        PageViewLooseleafRowCommand::id,
                                                                        PageViewLooseleafColumnCommand::id, PageViewTiledCommand::id };

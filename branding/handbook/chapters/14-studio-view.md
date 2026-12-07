@@ -1,10 +1,10 @@
 # Studio view
 
-Studio view sets Harris Score up for listening and rehearsal playback in one step: the score becomes one long system, and the playback controls and the mixer open together.
+Studio view sets Harris Studio up for listening and rehearsal playback in one step: the score becomes one long system, and the playback controls and the mixer open together.
 
 ## Opening it
 
-Choose **View > Studio view** or press **Ctrl+Alt+U**. Harris Score then:
+Choose **View > Studio view** or press **Ctrl+Alt+U**. Harris Studio then:
 
 1. switches to Continuous view (one long system that scrolls left and right, with the instrument names always shown),
 2. shows the playback toolbar,

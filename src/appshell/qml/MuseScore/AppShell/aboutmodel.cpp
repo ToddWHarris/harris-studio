@@ -50,10 +50,12 @@ QString AboutModel::creditLine() const
 
 QString AboutModel::museScoreVersion() const
 {
-    QString version = QString::fromStdString(configuration()->museScoreVersion());
+    // Harris Studio LF-16: Harris Studio's own version, then the MuseScore Studio version it is built on
+    const QString base = QString::fromStdString(configuration()->museScoreVersion());
+    const QString version = QStringLiteral(HS_BRAND_VERSION);
     return application()->unstable()
-           ? muse::qtrc("appshell/about", "Unstable prerelease for %1").arg(version)
-           : version;
+           ? muse::qtrc("appshell/about", "%1 prerelease, built on MuseScore Studio %2").arg(version, base)
+           : muse::qtrc("appshell/about", "%1, built on MuseScore Studio %2").arg(version, base);
 }
 
 QString AboutModel::museScoreRevisionLink() const
@@ -128,7 +130,7 @@ void AboutModel::copyRevisionToClipboard() const
         osName += " or later";
     }
 
-    QString forClipboard = QString("OS: %1, Arch.: %2, MuseScore Studio version (%3-bit): %4-%5")
+    QString forClipboard = QString("OS: %1, Arch.: %2, Harris Studio " HS_BRAND_VERSION " on MuseScore Studio version (%3-bit): %4-%5")
                            .arg(osName, QSysInfo::currentCpuArchitecture())
                            .arg(QSysInfo::WordSize)
                            .arg(application()->version().toString(), application()->build());

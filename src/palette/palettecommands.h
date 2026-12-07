@@ -30,7 +30,7 @@ inline static const muse::rcommand::Command TOGGLE_SPECIAL_CHARACTERS_COMMAND("c
 inline static const muse::rcommand::Command OPEN_TIME_SIGNATURE_PROPERTIES_COMMAND("command://palette/open-time-signature-properties");
 inline static const muse::rcommand::Command OPEN_CUSTOMIZE_KIT_COMMAND("command://palette/open-customize-kit");
 
-// Harris Score: apply the last palette item again (Finale-style "Add Again").
+// Harris Studio: apply the last palette item again (Finale-style "Add Again").
 inline static const muse::rcommand::Command PALETTE_ADD_AGAIN_COMMAND("command://palette/add-again");
 
 inline static const muse::rcommand::Command PALETTE_SEARCH_COMMAND("command://palette/search");

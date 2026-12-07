@@ -372,7 +372,7 @@ void AppshellCommandsController::restart()
     });
 }
 
-// Harris Score: Finale-style Studio View. Continuous view (one long system) with the playback toolbar and
+// Harris Studio: Finale-style Studio View. Continuous view (one long system) with the playback toolbar and
 // the mixer (mute, solo, volume, pan and sound for every instrument) opened together.
 void AppshellCommandsController::openStudioView()
 {
@@ -406,12 +406,12 @@ void AppshellCommandsController::openAboutMusicXMLDialog()
     interactive()->open("musescore://about/musicxml");
 }
 
-// Harris Score: help pages are local HTML files bundled with the app (no network).
-// Search order: $HARRIS_SCORE_HANDBOOK_DIR, <bin>/../share/<resources>/handbook, <bin>/../share/handbook.
+// Harris Studio: help pages are local HTML files bundled with the app (no network).
+// Search order: $HARRIS_STUDIO_HANDBOOK_DIR, <bin>/../share/<resources>/handbook, <bin>/../share/handbook.
 void AppshellCommandsController::openLocalHelpPage(const QString& page)
 {
     QStringList dirs;
-    if (const char* env = std::getenv("HARRIS_SCORE_HANDBOOK_DIR")) {
+    if (const char* env = std::getenv("HARRIS_STUDIO_HANDBOOK_DIR")) {
         dirs << QString::fromLocal8Bit(env);
     }
     const QString binDir = QCoreApplication::applicationDirPath();
@@ -426,7 +426,7 @@ void AppshellCommandsController::openLocalHelpPage(const QString& page)
         }
     }
 
-    LOGE() << "Harris Score: local help page not found: " << page;
+    LOGE() << "Harris Studio: local help page not found: " << page;
     interactive()->warning(muse::trc("appshell", "Help page not found"),
                            muse::trc("appshell", "The offline handbook is missing from this installation."));
 }

@@ -154,7 +154,7 @@ ColumnLayout {
 
         StyledTextLabel {
             id: affectedLabel
-            text: qsTrc("project/migration", "Please note: score layouts will be affected by improvements to Harris Score")
+            text: qsTrc("project/migration", "Please note: score layouts will be affected by improvements to Harris Studio")
         }
 
         FlatButton {

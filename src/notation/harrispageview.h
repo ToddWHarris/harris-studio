@@ -1,5 +1,5 @@
 /*
- * Harris Score: View > Page view style commands.
+ * Harris Studio: View > Page view style commands.
  * SPDX-License-Identifier: GPL-3.0-only
  */
 #pragma once

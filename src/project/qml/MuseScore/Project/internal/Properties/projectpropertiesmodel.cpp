@@ -158,7 +158,16 @@ QString ProjectPropertiesModel::filePath() const
 
 QString ProjectPropertiesModel::version() const
 {
-    return m_projectMetaInfo.musescoreVersion;
+    // Harris Studio LF-16: files saved by Harris Studio carry the MuseScore base version it is built on
+    // (needed for file compatibility). Show Harris Studio's own version for those.
+    const QString saved = m_projectMetaInfo.musescoreVersion;
+    if (saved.isEmpty()) {
+        return muse::qtrc("global", "Unknown");
+    }
+    if (saved == QStringLiteral(HS_BASE_VERSION)) {
+        return QStringLiteral(HS_BRAND_VERSION);
+    }
+    return muse::qtrc("project/properties", "Not saved in Harris Studio yet (last saved with MuseScore Studio %1)").arg(saved);
 }
 
 QString ProjectPropertiesModel::revision() const

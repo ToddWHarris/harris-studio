@@ -1,12 +1,12 @@
 # Source code (SOURCE.md)
 
-Harris Score is free software under the GNU General Public License version 3 (see `LICENSE.txt`,
+Harris Studio is free software under the GNU General Public License version 3 (see `LICENSE.txt`,
 and `licenses/GPL-3.0.txt` in the download).
 
 It is built on **MuseScore Studio** (https://musescore.org), copyright MuseScore Limited and others,
 also GPLv3. All MuseScore copyright notices are kept in the source files.
 
-You are entitled to the complete corresponding source of any Harris Score program you receive.
+You are entitled to the complete corresponding source of any Harris Studio program you receive.
 The source is the git repository this bundle was built from:
 
 * Branch: `todd-app` (the app), based on `modern-look`, based on MuseScore commit

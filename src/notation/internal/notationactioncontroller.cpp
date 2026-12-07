@@ -107,7 +107,7 @@ void NotationActionController::init()
     registerCommand<CopyLyricsCommand>(&Controller::copyLyrics);
     registerCommand<CloneLyricsCommand>(&Controller::cloneLyrics);
     {
-        // Harris Score: page view styles, remembered between sessions
+        // Harris Studio: page view styles, remembered between sessions
         QSettings hs;
         mu::engraving::setHarrisPageViewStyle(static_cast<mu::engraving::HarrisPageViewStyle>(
                                                   std::clamp(hs.value("harris/pageViewStyle", 0).toInt(), 0, 4)));
@@ -1045,7 +1045,9 @@ muse::Ret NotationActionController::toggleDots(uint dots)
         startNoteInput();
     }
 
-    if (!noteInput->isNoteInputMode() || !configuration()->addAccidentalDotsArticulationsToNextNoteEntered()) {
+    // Harris Studio LF-17: in note input a dot only arms the next note (never changes the highlighted note);
+    // outside note input it changes the selection only when the user picked it (not the note left by note input)
+    if (!noteInput->isNoteInputMode() && !noteInput->selectionLeftByNoteInput()) {
         interaction->toggleDotsForSelection(dots);
         return muse::make_ok();
     }
@@ -1945,7 +1947,7 @@ muse::Ret NotationActionController::copyLyrics()
     return muse::make_ok();
 }
 
-// Harris Score: Finale-style "Clone lyrics". The top staff of a range selection is the source; its lyrics are copied
+// Harris Studio: Finale-style "Clone lyrics". The top staff of a range selection is the source; its lyrics are copied
 // to every other selected staff, onto notes (not rests) at the same beat. Verses already there with the same
 // number are replaced, so running it again after editing the source brings the copies up to date.
 muse::Ret NotationActionController::cloneLyrics()
@@ -2018,7 +2020,7 @@ muse::Ret NotationActionController::cloneLyrics()
     return muse::make_ok();
 }
 
-// Harris Score: View > Page view style
+// Harris Studio: View > Page view style
 void NotationActionController::setPageViewStyle(int style)
 {
     using namespace mu::engraving;
@@ -3152,7 +3154,7 @@ muse::Ret NotationActionController::loadStyle()
         if (!notationStyle()->loadStyle(path, false)) {
             auto promise = interactive()->warning(
                 muse::trc("notation",
-                          "Since this style file is from a different version of MuseScore Studio, your score is not guaranteed to display correctly."),
+                          "Since this style file is from a different version of Harris Studio or MuseScore Studio, your score is not guaranteed to display correctly."),
                 muse::trc("notation", "Click OK to load anyway."), { IInteractive::Button::Ok, IInteractive::Button::Cancel },
                 IInteractive::Button::Ok);
 

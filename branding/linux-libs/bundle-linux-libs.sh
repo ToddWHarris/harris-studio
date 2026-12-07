@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Copy bundled Linux libs into a Harris Score install prefix (portable tarball tree).
-# Usage: branding/linux-libs/bundle-linux-libs.sh /path/to/harris-score
+# Copy bundled Linux libs into a Harris Studio install prefix (portable tarball tree).
+# Usage: branding/linux-libs/bundle-linux-libs.sh /path/to/harris-studio
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")" && pwd)"
-DEST="${1:?Usage: $0 <harris-score-prefix>}"
+DEST="${1:?Usage: $0 <harris-studio-prefix>}"
 if [ ! -d "$DEST" ]; then
   echo "Destination does not exist: $DEST" >&2
   exit 1

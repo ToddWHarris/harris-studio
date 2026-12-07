@@ -39,7 +39,7 @@ static std::vector<QVariantMap> welcomeDialogData()
                          "https://www.musehub.com/muse-sounds/musesounds-pro?utm_medium=Referral&utm_source=MSS&utm_campaign=MH_WW_REF_MSS_APP_ALL_040826_crosslink&utm_content=welcome_screen");
 
     QVariantMap whatsNew;
-    whatsNew.insert("title", muse::qtrc("appshell/welcome", "What’s new in MuseScore Studio"));
+    whatsNew.insert("title", muse::qtrc("appshell/welcome", "What’s new in Harris Studio"));
     whatsNew.insert("imageUrl", "qrc:/resources/welcomedialog/WhatsNew.png");
     whatsNew.insert("description", muse::qtrc("appshell/welcome",
                                               "Includes essential new engraving tools, major improvements to playback, video export, dive notation for guitar, and features to speed up your workflow."));

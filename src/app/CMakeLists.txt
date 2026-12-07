@@ -22,7 +22,7 @@
 # Setup main application
 ###########################################
 
-set(EXECUTABLE_NAME ${APP_BRAND_SLUG})  # Harris Score: was mscore
+set(EXECUTABLE_NAME ${APP_BRAND_SLUG})  # Harris Studio: was mscore
 
 ###########################################
 # Platform specific
@@ -376,13 +376,13 @@ if (OS_IS_WIN)
 # Linux
 ###########################################
 elseif(OS_IS_LIN)
-    # Harris Score: no "musescore" symlink aliases, so we never shadow a stock MuseScore install
+    # Harris Studio: no "musescore" symlink aliases, so we never shadow a stock MuseScore install
 
 ###########################################
 # FreeBSD
 ###########################################
 elseif(OS_IS_FBSD)
-    # Harris Score: no "musescore" symlink aliases, so we never shadow a stock MuseScore install
+    # Harris Studio: no "musescore" symlink aliases, so we never shadow a stock MuseScore install
 
 ###########################################
 # macOS

@@ -57,16 +57,18 @@ PreferencesPage {
             }
         }
 
-        SeparatorLine { }
+        SeparatorLine { visible: false } // Harris Studio: no cloud saving or MuseScore.com publishing
 
         SaveToCloudSection {
+            visible: false
             navigation.section: root.navigationSection
             navigation.order: root.navigationOrderStart + 2
         }
 
-        SeparatorLine { }
+        SeparatorLine { visible: false }
 
         PublishMuseScoreComSection {
+            visible: false
             alsoShareAudioCom: preferencesModel.alsoShareAudioCom
 
             navigation.section: root.navigationSection

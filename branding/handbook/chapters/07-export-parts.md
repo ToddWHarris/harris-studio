@@ -1,10 +1,10 @@
 # Export one file per part
 
-Save each part as its own Harris Score file (`.mscz`), ready to send to players or edit on its own.
+Save each part as its own Harris Studio file (`.mscz`), ready to send to players or edit on its own.
 
 1. Choose **File > Export…**
 2. Tick the parts you want, and the main score if you want it too.
-3. Set **Format** to **MuseScore file (one per part)**. That is the `.mscz` format Harris Score uses.
+3. Set **Format** to **MuseScore file (one per part)**. That is the `.mscz` format Harris Studio uses.
 4. Keep **Each part to a separate file** selected and click **Export…**
 5. Pick a name. You get one file per part, for example `song-Alto.mscz` and `song-Bass.mscz`.
 

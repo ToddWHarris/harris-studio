@@ -4,7 +4,7 @@ Choose how pages are arranged on screen in Page view. This only changes the scre
 
 ## Choosing a style
 
-Open **View > Page view style** and pick one. The tick shows the current style, and Harris Score remembers it next time.
+Open **View > Page view style** and pick one. The tick shows the current style, and Harris Studio remembers it next time.
 
 | Style | What you see |
 |---|---|

@@ -40,7 +40,7 @@ BaseSection {
 
         width: parent.width
 
-        text: qsTrc("preferences", "Show welcome screen when Harris Score launches")
+        text: qsTrc("preferences", "Show welcome screen when Harris Studio launches")
         checked: root.model.showWelcomeDialog
 
         navigation.name: checkbox.text

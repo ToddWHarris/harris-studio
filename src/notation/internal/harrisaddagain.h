@@ -1,5 +1,5 @@
 /*
- * Harris Score: "Add again". Remembers the last palette item applied to the score
+ * Harris Studio: "Add again". Remembers the last palette item applied to the score
  * so it can be applied again to a new selection with one command.
  * SPDX-License-Identifier: GPL-3.0-only
  */

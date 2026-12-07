@@ -1,5 +1,5 @@
 /*
- * Harris Score: "Clone lyrics" (Finale-style). Copies the lyrics of the top staff of a range selection
+ * Harris Studio: "Clone lyrics" (Finale-style). Copies the lyrics of the top staff of a range selection
  * to the other selected staves, on notes that fall on the same beats.
  * SPDX-License-Identifier: GPL-3.0-only
  */

@@ -1,6 +1,6 @@
 # Speedy Entry (round 2 keys)
 
-Speedy Entry is a fast way to enter notes with a MIDI keyboard and the number keys. Hold the pitches on the MIDI keyboard, then press a duration key. Harris Score adds the note or chord, clears the held keys, and moves on.
+Speedy Entry is a fast way to enter notes with a MIDI keyboard and the number keys. Hold the pitches on the MIDI keyboard, then press a duration key. Harris Studio adds the note or chord, clears the held keys, and moves on.
 
 ## Turning it on
 
@@ -14,6 +14,13 @@ Click the **Speedy Entry** button. It is the first button of the note input tool
 | **0** | Rest |
 | **.** | Dot |
 | **Up** / **Down** | Move the pitch (also a way to enter notes without a MIDI keyboard) |
+
+### One key press, one note
+
+Each duration key enters one note or rest. The rest of the measure is still filled with rests behind the scenes,
+because every measure in a score must add up. While Speedy Entry is on, those placeholder rests after the cursor
+are not drawn in the measure you are working on, so a quarter rest at the start of a measure looks like one quarter
+rest, not two. They show again when you move on or leave Speedy Entry, and they always print.
 
 ## Round 2 keys
 
@@ -36,8 +43,8 @@ These keys only work while the Speedy Entry button is on. They are lowercase. Sh
 
 Finale's Speedy Entry tool works in a similar way. Here are the differences, in our own words:
 
-- Finale changes a chord with plain Enter. Harris Score uses Enter to add notes and Shift+Enter to replace them.
-- Finale also ties to the previous note with Ctrl+=. Harris Score keeps Ctrl+= for Zoom in and uses Shift+T.
+- Finale changes a chord with plain Enter. Harris Studio uses Enter to add notes and Shift+Enter to replace them.
+- Finale also ties to the previous note with Ctrl+=. Harris Studio keeps Ctrl+= for Zoom in and uses Shift+T.
 - In Speedy Entry the letter **g** makes a grace note. To enter the pitch G, use the MIDI keyboard, Up/Down or Shift+G.
 
 ## Known limits

@@ -1,5 +1,5 @@
 /*
- * Harris Score: Page View styles (Finale-style book and looseleaf layouts of pages on screen).
+ * Harris Studio: Page View styles (Finale-style book and looseleaf layouts of pages on screen).
  * SPDX-License-Identifier: GPL-3.0-only
  */
 #pragma once

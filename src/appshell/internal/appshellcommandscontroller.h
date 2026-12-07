@@ -73,7 +73,7 @@ class AppshellCommandsController : public QObject, public IAppshellCommandsContr
     muse::ContextInject<muse::update::IAppUpdateService> appUpdateService = { this };
     muse::ContextInject<muse::audio::ISoundFontInstallScenario> soundFontInstallScenario = { this };
     muse::ContextInject<IStartupScenario> startupScenario = { this };
-    muse::ContextInject<muse::dock::IDockWindowProvider> dockWindowProvider = { this }; // Harris Score
+    muse::ContextInject<muse::dock::IDockWindowProvider> dockWindowProvider = { this }; // Harris Studio
     muse::ContextInject<project::IProjectSession> projectSession = { this };
     muse::ContextInject<playback::IPlaybackState> playbackState = { this };
 
@@ -123,7 +123,7 @@ private:
     void restart();
 
     void toggleFullScreen();
-    void openStudioView(); // Harris Score
+    void openStudioView(); // Harris Studio
     void openAboutDialog();
     void openAboutQtDialog();
     void openAboutMusicXMLDialog();

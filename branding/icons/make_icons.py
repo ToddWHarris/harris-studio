@@ -10,7 +10,7 @@ MAP = {  # MuseScore IconCode -> Lucide icon name
  0xEF2A:'plus', 0xEF13:'ellipsis', 0xEF14:'x', 0xEF63:'pencil', 0xF46B:'layout-dashboard',
  0xF3A5:'file-stack', 0xEF27:'sliders-vertical', 0xF45C:'chart-spline', 0xEF2C:'trash-2',
  0xF3A2:'grip-vertical',
- # v2 (Harris Score): palettes, Properties and Home
+ # v2 (Harris Studio): palettes, Properties and Home
  0xEF11:'chevron-right', 0xEF12:'chevron-down', 0xEF37:'arrow-up', 0xEF36:'arrow-down',
  0xEF5D:'lock-open', 0xEF5C:'lock', 0xEF42:'bold', 0xEF40:'italic', 0xEF41:'underline',
  0xF424:'strikethrough', 0xEF4D:'superscript', 0xEF4C:'subscript', 0xEF3D:'text-align-start',

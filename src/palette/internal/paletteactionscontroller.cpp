@@ -180,7 +180,7 @@ muse::Ret PaletteActionsController::applyPaletteKeySlot(int slot)
     return muse::make_ok();
 }
 
-// Harris Score: apply the most recently used palette item to the current selection.
+// Harris Studio: apply the most recently used palette item to the current selection.
 muse::Ret PaletteActionsController::addAgain()
 {
     const notation::INotationInteractionPtr interaction = notationInteraction();

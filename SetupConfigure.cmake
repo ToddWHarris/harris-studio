@@ -398,12 +398,12 @@ if (NOT MUSE_ENABLE_UNIT_TESTS)
 
 endif()
 
-# Harris Score: switch off every module that talks to MuseScore's servers (see branding.cmake)
+# Harris Studio: switch off every module that talks to MuseScore's servers (see branding.cmake)
 if (HS_DISABLE_ONLINE_MODULES)
-    set(MUSE_MODULE_UPDATE OFF CACHE BOOL "Harris Score: offline build" FORCE)      # update checker, "what's new"
-    set(MUSE_MODULE_CLOUD OFF CACHE BOOL "Harris Score: offline build" FORCE)       # MuseScore.com sign-in and upload
-    set(MUSE_MODULE_LEARN OFF CACHE BOOL "Harris Score: offline build" FORCE)       # Learn page / playlists / news
-    set(MUSE_MODULE_LANGUAGES OFF CACHE BOOL "Harris Score: offline build" FORCE)   # downloadable language updates
+    set(MUSE_MODULE_UPDATE OFF CACHE BOOL "Harris Studio: offline build" FORCE)      # update checker, "what's new"
+    set(MUSE_MODULE_CLOUD OFF CACHE BOOL "Harris Studio: offline build" FORCE)       # MuseScore.com sign-in and upload
+    set(MUSE_MODULE_LEARN OFF CACHE BOOL "Harris Studio: offline build" FORCE)       # Learn page / playlists / news
+    set(MUSE_MODULE_LANGUAGES OFF CACHE BOOL "Harris Studio: offline build" FORCE)   # downloadable language updates
     # MUSE_MODULE_MEDIA stays on: it is only local video export, and its stub does not compile upstream
 endif()
 
@@ -417,7 +417,7 @@ endif()
 
 add_compile_definitions(KORS_PROFILER_ENABLED)
 
-# Harris Score branding for every module (see branding.cmake)
-add_compile_definitions("HS_BRAND_NAME=\"${APP_BRAND_NAME}\"" "HS_BRAND_CREDIT=\"${APP_BRAND_CREDIT}\"" "HS_BRAND_TAGLINE=\"${APP_BRAND_TAGLINE}\"")
+# Harris Studio branding for every module (see branding.cmake)
+add_compile_definitions("HS_BRAND_NAME=\"${APP_BRAND_NAME}\"" "HS_BRAND_CREDIT=\"${APP_BRAND_CREDIT}\"" "HS_BRAND_TAGLINE=\"${APP_BRAND_TAGLINE}\"" "HS_BRAND_VERSION=\"${APP_BRAND_VERSION}\"" "HS_BASE_VERSION=\"${MUSE_APP_VERSION}\"")
 
 configure_file(${CMAKE_CURRENT_LIST_DIR}/src/app/app_config.h.in app_config.h )

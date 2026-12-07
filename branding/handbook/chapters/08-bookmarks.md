@@ -12,4 +12,4 @@ Bookmarks are saved in the score file, are shared by the score and its parts, an
 
 A bookmark remembers a measure number. If you insert or delete measures before it, it points at a different measure, which matches how Finale treats bookmarks.
 
-Why not Ctrl+B? In Harris Score Ctrl+B appends a measure (and makes text bold while editing text), so bookmarks use Ctrl+Alt+K and Ctrl+Alt+J.
+Why not Ctrl+B? In Harris Studio Ctrl+B appends a measure (and makes text bold while editing text), so bookmarks use Ctrl+Alt+K and Ctrl+Alt+J.

@@ -103,7 +103,7 @@ void PageLayout::getNextPage(LayoutContext& ctx)
     double y = 0.0;
     const HarrisPageViewStyle hsStyle = harrisPageViewStyle();
     if (hsStyle != HarrisPageViewStyle::BookRow) {
-        // Harris Score page view styles. Pages are laid out on a grid of page-sized cells.
+        // Harris Studio page view styles. Pages are laid out on a grid of page-sized cells.
         const double w = state.page()->width();
         const double h = state.page()->height();
         const double gap = 3.5 * DPMM;
@@ -999,7 +999,7 @@ void PageLayout::updateSystemDivider(LayoutContext& ctx, System* system, System*
     ldata->setPos(xPos, yInnerPos + yMid);
 }
 
-// Harris Score page view style (set from View > Page view style; stored by the notation module).
+// Harris Studio page view style (set from View > Page view style; stored by the notation module).
 static mu::engraving::HarrisPageViewStyle s_harrisPageViewStyle = mu::engraving::HarrisPageViewStyle::BookRow;
 
 mu::engraving::HarrisPageViewStyle mu::engraving::harrisPageViewStyle()

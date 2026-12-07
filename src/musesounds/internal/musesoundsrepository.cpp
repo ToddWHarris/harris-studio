@@ -80,8 +80,8 @@ void MuseSoundsRepository::init()
 {
     TRACEFUNC;
 
-    // Harris Score: do not download the Muse Sounds catalogue from musehub.com
-    if (!std::getenv("HARRIS_SCORE_ALLOW_NETWORK")) {
+    // Harris Studio: do not download the Muse Sounds catalogue from musehub.com
+    if (!std::getenv("HARRIS_STUDIO_ALLOW_NETWORK")) {
         return;
     }
 

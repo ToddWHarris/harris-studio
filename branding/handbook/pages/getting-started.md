@@ -1,4 +1,4 @@
-# Getting started with Harris Score
+# Getting started with Harris Studio
 
 Welcome! This page replaces MuseScore's online Learn page and welcome tour. Everything here works offline.
 
@@ -18,7 +18,11 @@ Welcome! This page replaces MuseScore's online Learn page and welcome tour. Ever
 
 ## Learn more
 
-- The full [Harris Score Handbook](index.html) (Help > Handbook, or **F1**)
+- The full [Harris Studio Handbook](index.html) (Help > Handbook, or **F1**)
 - [Keyboard shortcuts list](keyboard-shortcuts.html)
 - [Create your first score](introduction/create-your-first-score.html) (detailed walkthrough)
 - [Entering notes and rests](basics/entering-notes-and-rests.html)
+
+## Duration buttons and the selection
+
+While you are entering notes, the duration and rest buttons (and the dot) only set what the next note will be. They do not change a note that is still highlighted from the note you just entered. To change an existing note's length, click that note with the mouse first, then pick the new duration. Speedy Entry's number keys still enter notes and rests as usual.

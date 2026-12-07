@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the offline Harris Score Handbook (HTML) from:
+"""Build the offline Harris Studio Handbook (HTML) from:
   * a local copy of the MuseScore Studio Handbook (Markdown, CC BY-SA 4.0, MuseScore Limited and contributors)
-  * the Harris Score chapters in branding/handbook/chapters and pages in branding/handbook/pages
+  * the Harris Studio chapters in branding/handbook/chapters and pages in branding/handbook/pages
 usage: build_handbook.py <musescore-handbook-dir> <image-cache-dir> <out-dir>
 The image cache maps sha1(url)[:16] -> file (see fetch notes in UPSTREAM.md). Missing images are left out.
 """
@@ -19,7 +19,7 @@ def cmake_var(name):
             return m.group(1)
     return ''
 
-BRAND = cmake_var('APP_BRAND_NAME') or 'Harris Score'
+BRAND = cmake_var('APP_BRAND_NAME') or 'Harris Studio'
 CREDIT = cmake_var('APP_BRAND_CREDIT') or 'Built on MuseScore (musescore.org), GPLv3'
 SRC_HOST = 'https://handbook.musescore.org/'
 
@@ -221,7 +221,7 @@ class Builder:
             body = self.fix_links(body, path)
             self.write_page(path, title, body, self.adapted_footer(path), section)
 
-        # Harris Score chapters and pages
+        # Harris Studio chapters and pages
         hs_titles = []
         for stem, outname in HS_CHAPTERS:
             md = open(os.path.join(HERE, 'chapters', stem + '.md')).read()
@@ -293,7 +293,7 @@ newer MuseScore Studio releases. Nothing on this page used the network.</div>
 <h2>How to get a newer version</h2>
 <ol><li>Ask Lyra for an update. She merges the newer MuseScore release (see <code>UPSTREAM.md</code> in the app folder), re-runs the tests,
 and makes a new bundle with a checksum.</li>
-<li>Unpack the new bundle next to the old one. Your settings in <code>~/.config/HarrisScore</code> carry over.</li></ol>
+<li>Unpack the new bundle next to the old one. Your settings in <code>~/.config/HarrisStudio</code> carry over.</li></ol>
 <p>The exact version and build date of the running app are in <b>Help &gt; About {BRAND}</b>.</p>'''
         self.write_page('version-and-updates', 'Version and updates', body, self.own_footer('version-and-updates'))
 
@@ -331,7 +331,7 @@ icons are from Lucide (ISC license).</p>'''
                '<a class="card" href="keyboard-shortcuts.html"><b>Keyboard shortcuts</b><span>Every default key</span></a>'
                '<a class="card" href="ask-for-help.html"><b>Ask for help</b><span>Ask Lyra</span></a>'
                '<a class="card" href="version-and-updates.html"><b>Version and updates</b><span>What you are running</span></a></div>',
-               f'<h2 id="harris-score-features">{BRAND} features</h2><ul class="toc">']
+               f'<h2 id="harris-studio-features">{BRAND} features</h2><ul class="toc">']
         for o, t in hs_titles:
             out.append(f'<li><a href="{o}.html">{html.escape(t)}</a></li>')
         out.append('</ul>')

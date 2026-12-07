@@ -2189,7 +2189,7 @@ Ret NotationInteraction::canApplyPaletteElement(EngravingItem* element) const
     return make_ok();
 }
 
-// Harris Score: "Add again" memory (one per app, like a "last used marking").
+// Harris Studio: "Add again" memory (one per app, like a "last used marking").
 static std::unique_ptr<mu::engraving::EngravingItem> s_harrisLastPaletteElement;
 
 mu::engraving::EngravingItem* mu::notation::harrisLastAppliedPaletteElement()

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generates Harris Score's ORIGINAL placeholder logo, app icons and splash background (no MuseScore or Finale artwork).
+"""Generates Harris Studio's ORIGINAL placeholder logo, app icons and splash background (no MuseScore or Finale artwork).
 Mark: a stylised fermata (arc over a dot) in amber on deep navy. Run from the repo root: python3 branding/make_brand_assets.py
 Needs Pillow. Outputs: share/icons/AppIcon/HS_AppIcon_<N>x<N>.png, src/appshell/qml/MuseScore/AppShell/resources/app_logo.svg,
 src/appshell/resources/LoadingScreen.svg"""

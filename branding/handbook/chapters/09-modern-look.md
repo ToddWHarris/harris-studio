@@ -1,6 +1,6 @@
 # The modern look
 
-Harris Score has a calmer, more modern look than its MuseScore base.
+Harris Studio has a calmer, more modern look than its MuseScore base.
 
 - **Outline icons**: toolbar and panel icons use the Lucide outline set (ISC license), 58 in all. That covers playback and the toolbars, the palette expand arrows, the Properties panel (arrows, locks, bold, italic, underline, strikethrough, superscript, subscript, text alignment, save, show) and the Home page (Scores, Plugins, update, open file, list and grid views). Musical symbols (note values, rests, accidentals, articulations) keep their familiar shapes.
 - **Boxed toolbars**: each group of the note input toolbar sits in its own rounded box. Speedy Entry has a warm orange box. On the playback toolbar the transport buttons are one box and the time readout is another.

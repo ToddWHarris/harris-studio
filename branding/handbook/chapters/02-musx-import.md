@@ -1,16 +1,16 @@
 # Opening Finale files (.musx)
 
-Harris Score can open Finale `.musx` files (and `.enigmaxml`) directly, without exporting MusicXML from Finale first.
+Harris Studio can open Finale `.musx` files (and `.enigmaxml`) directly, without exporting MusicXML from Finale first.
 
 ## How to open one
 
 1. Choose **File > Open** (Ctrl+O).
 2. Pick a `.musx` file. If you don't see it, choose **Finale files [experimental]** in the file type list.
-3. The score opens as a new, untitled Harris Score score. Save it as `.mscz` to keep your edits.
+3. The score opens as a new, untitled Harris Studio score. Save it as `.mscz` to keep your edits.
 
 From a terminal you can also convert in one step:
 
-    harris-score -o score.pdf song.musx
+    harris-studio -o score.pdf song.musx
 
 ## What to expect
 

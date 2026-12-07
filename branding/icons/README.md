@@ -1,4 +1,4 @@
-# Harris Score outline icons
+# Harris Studio outline icons
 
 `make_icons.py` (fontforge) copies 58 outline icons from Lucide 1.88.0 (lucide-static npm package, `font/lucide.ttf`
 and `font/codepoints.json`, ISC license, see LICENSE-Lucide-ISC.txt) into MuseScore's own icon font at the same

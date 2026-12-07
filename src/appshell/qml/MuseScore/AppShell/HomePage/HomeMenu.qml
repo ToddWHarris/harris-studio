@@ -62,7 +62,7 @@ Item {
         spacing: 0
 
         AccountInfoButton {
-            visible: false // Harris Score: no MuseScore.com account
+            visible: false // Harris Studio: no MuseScore.com account
             Layout.fillWidth: true
             Layout.preferredHeight: 60
             Layout.topMargin: 20
@@ -91,7 +91,7 @@ Item {
             model: [
                 { "name": "scores", "title": qsTrc("appshell", "Scores"), "iconCode": IconCode.MUSIC_NOTES },
                 { "name": "extensions", "title": qsTrc("appshell", "Plugins"), "iconCode":  IconCode.PLUGIN }
-                // Harris Score: no MuseSounds (MuseHub) and no Learn (musescore.com) pages
+                // Harris Studio: no MuseSounds (MuseHub) and no Learn (musescore.com) pages
             ]
 
             currentIndex: 0
