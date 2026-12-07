@@ -92,6 +92,9 @@ public:
     // PROTOTYPE, not verified: a Speedy tie that waits for the next entered note
     virtual bool speedyPendingTie() const = 0;
     virtual void setSpeedyPendingTie(bool on) = 0;
+    // Harris Studio LF-17: the selection is the one note input left behind (no click since), so duration,
+    // dot and rest picks only arm the value for the next note instead of changing that note
+    virtual bool selectionLeftByNoteInput() const = 0;
     virtual void setAccidental(engraving::AccidentalType accidentalType) = 0;
     virtual void setArticulation(engraving::SymId articulationSymbolId) = 0;
     virtual void setDrumNote(int note) = 0;

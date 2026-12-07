@@ -38,6 +38,9 @@
 #include "engraving/dom/segment.h"
 
 #include "notation/inotationinteraction.h"
+#include "notation/inotationnoteinput.h"
+#include "engraving/dom/chord.h"
+#include "engraving/dom/note.h"
 #include "notation/inotationselection.h"
 #include "notation/inotationundostack.h"
 #include "notation/internal/notation.h"
@@ -377,4 +380,49 @@ TEST_F(Notation_NotationInteractionTests, SwapSelection_PasteChangesTheSelection
     ASSERT_TRUE(swapped.hasFormat(originalType));
     EXPECT_EQ(swapped.data(originalType), originalData);
     EXPECT_EQ(swapped.formats().size(), 1u);
+}
+
+// Harris Studio LF-17: a duration pick after leaving note input must not change the leftover selection.
+TEST_F(Notation_NotationInteractionTests, DurationPick_AfterNoteInput_DoesNotChangeLeftoverSelection)
+{
+    selectFirstChordRest();
+    EngravingItem* first = score()->selection().element();
+    ASSERT_TRUE(first && first->isChord());
+    Chord* chord = toChord(first);
+    const TDuration before = chord->durationType();
+
+    INotationNoteInputPtr noteInput = m_notation->interaction()->noteInput();
+    noteInput->startNoteInput(NoteInputMethod::BY_NOTE_NAME);
+    ASSERT_TRUE(noteInput->isNoteInputMode());
+    noteInput->endNoteInput();
+    ASSERT_FALSE(noteInput->isNoteInputMode());
+    ASSERT_TRUE(noteInput->selectionLeftByNoteInput());
+    ASSERT_TRUE(score()->selection().element());
+
+    noteInput->setDuration(DurationType::V_EIGHTH);
+
+    EXPECT_EQ(chord->durationType().type(), before.type());
+    EXPECT_EQ(score()->inputState().duration().type(), DurationType::V_EIGHTH);
+
+    // a deliberate click (new selection) then a duration pick still changes the note
+    Segment* next = score()->firstMeasure()->first(SegmentType::ChordRest)->next(SegmentType::ChordRest);
+    ASSERT_TRUE(next && next->element(0) && next->element(0)->isChord());
+    Chord* second = toChord(next->element(0));
+    const TDuration secondBefore = second->durationType();
+    m_notation->interaction()->select({ second->upNote() }, SelectType::SINGLE);
+    EXPECT_FALSE(noteInput->selectionLeftByNoteInput());
+    noteInput->setDuration(DurationType::V_HALF);
+    EXPECT_EQ(second->durationType().type(), DurationType::V_HALF);
+    EXPECT_NE(second->durationType().type(), secondBefore.type());
+}
+
+TEST_F(Notation_NotationInteractionTests, DurationPick_ArmedValue_UsedWhenNoteInputRestarts)
+{
+    selectFirstChordRest();
+    INotationNoteInputPtr noteInput = m_notation->interaction()->noteInput();
+    noteInput->startNoteInput(NoteInputMethod::BY_NOTE_NAME);
+    noteInput->endNoteInput();
+    noteInput->setDuration(DurationType::V_16TH);
+    noteInput->startNoteInput(NoteInputMethod::BY_NOTE_NAME);
+    EXPECT_EQ(score()->inputState().duration().type(), DurationType::V_16TH);
 }

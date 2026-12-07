@@ -96,6 +96,7 @@ NotationNoteInput::NotationNoteInput(const IGetScore* getScore, INotationInterac
     : muse::Contextable(iocCtx), m_getScore(getScore), m_interaction(interaction), m_undoStack(undoStack)
 {
     m_interaction->selectionChanged().onNotify(this, [this]() {
+        m_selectionLeftByNoteInput = false; // Harris Studio LF-17: a new (deliberate) selection
         if (!isNoteInputMode()) {
             updateInputState();
         } else if (shouldSetupInputNote()) {
@@ -160,6 +161,15 @@ void NotationNoteInput::startNoteInput(NoteInputMethod method, bool focusNotatio
     is.setAccidentalType(AccidentalType::NONE);
 
     is.setRest(false);
+    // Harris Studio LF-17: a value picked after leaving note input is used for the next note
+    if (m_armedDuration) {
+        is.setDuration(*m_armedDuration);
+    }
+    if (m_armedRest) {
+        is.setRest(*m_armedRest);
+    }
+    m_armedDuration.reset();
+    m_armedRest.reset();
     is.setNoteEntryMode(true);
 
     const Staff* staff = score()->staff(is.track() / VOICES);
@@ -453,7 +463,21 @@ void NotationNoteInput::endNoteInput(bool resetState)
 
     notifyAboutNoteInputEnded();
     updateInputState();
+    // Harris Studio LF-17: the note still highlighted now was not clicked by the user
+    m_selectionLeftByNoteInput = !score()->selection().isNone();
+    m_armedDuration.reset();
+    m_armedRest.reset();
     announce(TranslatableString("noteInputMethod", "Normal mode").translated());
+}
+
+bool NotationNoteInput::selectionLeftByNoteInput() const
+{
+    return m_selectionLeftByNoteInput && !isNoteInputMode() && !score()->selection().isNone();
+}
+
+bool NotationNoteInput::armInsteadOfChanging() const
+{
+    return selectionLeftByNoteInput();
 }
 
 Channel</*focusNotation*/ bool> NotationNoteInput::noteInputStarted() const
@@ -573,6 +597,18 @@ void NotationNoteInput::setDuration(DurationType duration)
     // The buffer change happens inside the same transaction as the commit, so undo/redo restore it.
     const bool speedy = m_speedyEntry && isNoteInputMode() && usingNoteInputMethod(NoteInputMethod::BY_DURATION);
 
+    // Harris Studio LF-17: outside note input, the note left selected by note input is not changed;
+    // the duration is kept for the next note entered
+    if (armInsteadOfChanging()) {
+        mu::engraving::TDuration d(duration);
+        m_armedDuration = d;
+        score()->inputState().setDuration(d);
+        notifyAboutStateChanged();
+        return;
+    }
+    m_armedDuration.reset();
+    m_armedRest.reset();
+
     applyNoteValueChange(muse::TranslatableString("undoableAction", "Set duration"),
                          [this, duration, speedy](mu::engraving::Transaction& tx) {
         NoteInputState& is = score()->inputState();
@@ -600,6 +636,14 @@ void NotationNoteInput::setDuration(DurationType duration)
 
 void NotationNoteInput::toggleRest()
 {
+    if (armInsteadOfChanging()) { // Harris Studio LF-17
+        m_armedRest = !m_armedRest.value_or(false);
+        score()->inputState().setRest(*m_armedRest);
+        notifyAboutStateChanged();
+        return;
+    }
+    m_armedDuration.reset();
+    m_armedRest.reset();
     applyNoteValueChange(muse::TranslatableString("undoableAction", "Toggle rest"), [this](mu::engraving::Transaction& tx) {
         NoteInput::toggleRest(tx, score());
     });
@@ -607,6 +651,16 @@ void NotationNoteInput::toggleRest()
 
 void NotationNoteInput::toggleDots(int dots)
 {
+    if (armInsteadOfChanging()) { // Harris Studio LF-17
+        mu::engraving::TDuration d = m_armedDuration.value_or(score()->inputState().duration());
+        d.setDots(d.dots() == dots ? 0 : dots);
+        m_armedDuration = d;
+        score()->inputState().setDuration(d);
+        notifyAboutStateChanged();
+        return;
+    }
+    m_armedDuration.reset();
+    m_armedRest.reset();
     applyNoteValueChange(muse::TranslatableString("undoableAction", "Toggle dots"), [this, dots](mu::engraving::Transaction& tx) {
         NoteInput::toggleDots(tx, score(), dots);
     });
@@ -1003,7 +1057,9 @@ void NotationNoteInput::cancelPendingTupletIfMoved()
 void NotationNoteInput::announce(const String& announcement)
 {
 #ifndef ENGRAVING_NO_ACCESSIBILITY
-    accessibilityController()->announce(announcement);
+    if (auto a11y = accessibilityController()) { // Harris Studio: absent in unit tests
+        a11y->announce(announcement);
+    }
 #else
     (void)announcement;
 #endif

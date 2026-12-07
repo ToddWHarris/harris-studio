@@ -35,6 +35,9 @@
 #endif
 #include "draw/types/geometry.h"
 
+#include <optional>
+#include "engraving/dom/durationtype.h"
+
 namespace mu::engraving {
 class Score;
 class Transaction;
@@ -105,6 +108,7 @@ public:
     void setSpeedyEntry(bool on) override;
     bool speedyPendingTie() const override; // PROTOTYPE, not verified
     void setSpeedyPendingTie(bool on) override; // PROTOTYPE, not verified
+    bool selectionLeftByNoteInput() const override; // Harris Studio LF-17
     void setAccidental(AccidentalType accidentalType) override;
     void setArticulation(SymbolId articulationSymbolId) override;
     void setDrumNote(int note) override;
@@ -158,6 +162,12 @@ private:
     bool m_tupletWasPending = false;
     bool m_speedyEntry = false; // PROTOTYPE, not verified
     bool m_speedyPendingTie = false; // PROTOTYPE, not verified
+
+    // Harris Studio LF-17: values picked outside note input while the left-over selection is still there
+    bool m_selectionLeftByNoteInput = false;
+    std::optional<mu::engraving::TDuration> m_armedDuration;
+    std::optional<bool> m_armedRest;
+    bool armInsteadOfChanging() const;
 };
 }
 
