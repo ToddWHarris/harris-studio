@@ -24,9 +24,11 @@
 #include <cassert>
 
 #include "engraving/dom/score.h"
+#include "engraving/editing/speedyfiller.h"
 
 #include "notation.h"
 #include "notationinteraction.h"
+#include "../inotationnoteinput.h"
 
 #include "log.h"
 
@@ -214,6 +216,23 @@ void NotationPainting::paintView(Painter* painter, const ViewOptions& viewOpt)
             defaultColor.setAlpha(defaultColor.alpha() * 0.4f);
             return defaultColor;
         };
+    }
+
+    // Harris Studio LF-15: while Speedy Entry is on, the automatic rests after the input position in the
+    // measure being entered are not drawn on screen, so one key press shows one note or rest.
+    INotationNoteInputPtr noteInput = m_notation->interaction() ? m_notation->interaction()->noteInput() : nullptr;
+    if (!viewOpt.isPrinting && score() && noteInput && noteInput->isNoteInputMode() && noteInput->isSpeedyEntry()) {
+        const mu::engraving::SpeedyFillerRange range = mu::engraving::speedyFillerRange(score()->inputState());
+        if (range.active) {
+            auto previous = opt.overrideItemColor;
+            opt.overrideItemColor = [range, previous](const EngravingItem* item, Color defaultColor) {
+                if (mu::engraving::isSpeedyFillerRest(item, range)) {
+                    defaultColor.setAlpha(0);
+                    return defaultColor;
+                }
+                return previous ? previous(item, defaultColor) : defaultColor;
+            };
+        }
     }
 
     doPaint(painter, opt, viewOpt.pageWallpaper);

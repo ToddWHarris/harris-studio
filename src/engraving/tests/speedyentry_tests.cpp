@@ -36,6 +36,8 @@
 #include "engraving/editing/editbeam.h"
 #include "engraving/editing/editnote.h"
 #include "engraving/editing/edittie.h"
+#include "engraving/editing/noteinput.h"
+#include "engraving/editing/speedyfiller.h"
 #include "engraving/dom/rest.h"
 #include "engraving/dom/tie.h"
 #include "engraving/editing/transaction/transaction.h"
@@ -98,6 +100,15 @@ protected:
         Segment* seg = m_measure->findSegment(SegmentType::ChordRest, m_measure->tick() + len * index);
         EngravingItem* e = seg ? seg->element(0) : nullptr;
         return e && e->isChord() ? toChord(e) : nullptr;
+    }
+
+    // Harris Studio LF-15: a one-staff score whose measures hold only rests
+    void useEmptyScore()
+    {
+        delete m_score;
+        m_score = ScoreRW::readScore(u"note_data/empty.mscx");
+        ASSERT_TRUE(m_score);
+        m_measure = m_score->firstMeasure();
     }
 
     MasterScore* m_score = nullptr;
@@ -397,4 +408,122 @@ TEST_F(Engraving_SpeedyEntryTests, SpeedyHeld_TurnsRestIntoChord)
     EXPECT_TRUE(chordAt(1, quarter)->findNote(69));
     // the rest of the measure is untouched
     EXPECT_EQ(chordAt(2, quarter)->upNote()->pitch(), 62);
+}
+
+// Harris Studio LF-15: one duration key press in Speedy Entry enters exactly one note or rest.
+// Same steps as NotationNoteInput::setDuration in Speedy Entry: nothing held means a rest, then the
+// held-pitch buffer is cleared after the commit.
+namespace {
+void speedyPress(MasterScore* score, DurationType duration)
+{
+    MScore::setError(MsError::MS_NO_ERROR);
+    score->transactionManager()->transaction(TranslatableString::untranslatable("Speedy press"), [&](Transaction& tx) {
+        InputState& is = score->inputState();
+        is.setRest(is.notes().empty());
+        NoteInput::setDuration(tx, score, duration);
+        is.setNotes({});
+        is.setRest(false);
+    });
+}
+
+void startSpeedy(MasterScore* score)
+{
+    InputState& is = score->inputState();
+    is.setTrack(0);
+    is.setSegment(score->tick2segment(Fraction(0, 1), false, SegmentType::ChordRest));
+    is.setDuration(DurationType::V_QUARTER);
+    is.setNotes({});
+    is.setNoteEntryMode(true);
+    is.setNoteEntryMethod(NoteEntryMethod::BY_DURATION);
+}
+
+// the chord/rests of track 0 in the first measure, as (tick, length, isRest)
+struct Entry {
+    Fraction tick;
+    Fraction len;
+    bool rest;
+};
+std::vector<Entry> entries(Measure* m)
+{
+    std::vector<Entry> out;
+    for (Segment* s = m->first(SegmentType::ChordRest); s; s = s->next(SegmentType::ChordRest)) {
+        EngravingItem* e = s->element(0);
+        if (e && e->isChordRest()) {
+            out.push_back({ s->tick(), toChordRest(e)->ticks(), e->isRest() });
+        }
+    }
+    return out;
+}
+}
+
+TEST_F(Engraving_SpeedyEntryTests, OnePress_QuarterRest_EntersOne)
+{
+    useEmptyScore();
+    startSpeedy(m_score);
+    speedyPress(m_score, DurationType::V_QUARTER);
+
+    InputState& is = m_score->inputState();
+    // the input position moved by exactly one quarter
+    EXPECT_EQ(is.tick(), Fraction(1, 4));
+
+    // one quarter rest at beat 1; the rest of the measure is the automatic filler (quarter + half)
+    std::vector<Entry> e = entries(m_measure);
+    ASSERT_EQ(e.size(), 3u);
+    EXPECT_EQ(e[0].tick, Fraction(0, 1));
+    EXPECT_EQ(e[0].len, Fraction(1, 4));
+    EXPECT_TRUE(e[0].rest);
+
+    // only the automatic rests after the input position count as filler, not the entered one
+    const SpeedyFillerRange range = speedyFillerRange(is);
+    ASSERT_TRUE(range.active);
+    int filler = 0;
+    for (Segment* s = m_measure->first(SegmentType::ChordRest); s; s = s->next(SegmentType::ChordRest)) {
+        EngravingItem* item = s->element(0);
+        if (isSpeedyFillerRest(item, range)) {
+            ++filler;
+            EXPECT_GE(s->tick(), Fraction(1, 4));
+        }
+    }
+    EXPECT_EQ(filler, 2);
+    m_score->deselectAll();
+    Segment* first = m_measure->first(SegmentType::ChordRest);
+    EXPECT_FALSE(isSpeedyFillerRest(first->element(0), range));
+}
+
+TEST_F(Engraving_SpeedyEntryTests, OnePress_EighthNote_EntersOne)
+{
+    useEmptyScore();
+    startSpeedy(m_score);
+    InputState& is = m_score->inputState();
+    is.setNotes({ NoteVal(72) });
+    speedyPress(m_score, DurationType::V_EIGHTH);
+
+    EXPECT_EQ(is.tick(), Fraction(1, 8));
+    std::vector<Entry> e = entries(m_measure);
+    ASSERT_GE(e.size(), 2u);
+    EXPECT_FALSE(e[0].rest);
+    EXPECT_EQ(e[0].len, Fraction(1, 8));
+    // exactly one chord in the measure; everything after it is rest
+    int chords = 0;
+    for (const Entry& x : e) {
+        chords += x.rest ? 0 : 1;
+    }
+    EXPECT_EQ(chords, 1);
+    EXPECT_TRUE(is.notes().empty());
+
+    // a second press enters a second item, not two
+    speedyPress(m_score, DurationType::V_EIGHTH);
+    EXPECT_EQ(is.tick(), Fraction(2, 8));
+    e = entries(m_measure);
+    EXPECT_EQ(e[1].tick, Fraction(1, 8));
+    EXPECT_TRUE(e[1].rest);
+    EXPECT_EQ(e[1].len, Fraction(1, 8));
+}
+
+TEST_F(Engraving_SpeedyEntryTests, FillerRange_InactiveAtMeasureStart)
+{
+    useEmptyScore();
+    startSpeedy(m_score);
+    // nothing entered in the measure yet: its rest stays visible
+    EXPECT_FALSE(speedyFillerRange(m_score->inputState()).active);
 }
