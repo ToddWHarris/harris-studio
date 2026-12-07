@@ -1,0 +1,15 @@
+Third-party notices: SoundFonts
+===============================
+
+GeneralUser GS v2.0.3 (included, default SoundFont)
+  Author: S. Christian Collins. https://schristiancollins.com/generaluser.php
+  License: free to use and redistribute, see SoundFonts/GeneralUser-GS-LICENSE.txt.
+
+Timbres of Heaven 4.00(G) (NOT included)
+  Author: Don Allen. Official page: https://midkar.com/SoundFonts/TOH.html
+  License: the official page says the SoundFont "may not be distributed on any site without the express written
+  permission of Don Allen, or Wayne Knazek" (All Rights Reserved). The file's own info field says "GNU-GPL 2.0" and
+  "Contains few Arachno samples". Because the official page does not allow redistribution, Harris Studio does not
+  ship it. You can download it yourself from the official page and put it in the SoundFonts folder for your own use.
+
+MuseScore General is not included.
