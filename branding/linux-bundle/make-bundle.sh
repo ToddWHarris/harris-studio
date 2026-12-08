@@ -56,12 +56,15 @@ Offline:   no update checker, no MuseScore.com sign-in/upload/score manager, no 
            and turn on the local remote-control port with HARRIS_STUDIO_REMOTE_CONTROL=1.
 Handbook:  Help > Handbook (F1) opens the offline handbook (folder Handbook/). Adapted from the MuseScore Studio
            Handbook (CC BY-SA 4.0); see Handbook/license.html.
-Sound:     GeneralUser GS is bundled in SoundFonts/ and is the default. Timbres of Heaven is not bundled (its
-           author does not allow redistribution); see SoundFonts/README-SoundFonts.txt to add it for your own use.
+Sound:     GeneralUser GS is bundled in SoundFonts/ and is the default. MuseScore General is bundled too.
+           Timbres of Heaven is not bundled (its author does not allow redistribution); see
+           SoundFonts/README-SoundFonts.txt to add it for your own use. Mixer > Sound > Get more sounds lists
+           free SoundFonts and can add a SoundFont file from your computer.
            Muse Sounds are not available (they need MuseHub, an online account and the official MuseScore app).
 Saving:    scores are saved on this computer only (no cloud).
-Speedy:    in Speedy Entry, each duration key enters one note or rest; the placeholder rests after the cursor are
-           hidden on screen in the measure you are entering.
+Speedy:    in Speedy Entry, each duration key enters one note or rest.
+Entry:     in any note input mode, the filler rests after the input position are hidden on screen in the measure
+           you are entering. They show once the cursor moves to a later measure, or when note input ends.
 
 Rename it: edit branding.cmake in the source (one file) and rebuild. See UPSTREAM.md and SOURCE.md.
 Licence:   LICENSE.txt (GPLv3 plus MuseScore's font exception), licenses/ (GPL-3.0.txt and the libraries).
