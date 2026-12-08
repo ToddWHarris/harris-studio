@@ -49,6 +49,8 @@ qt_add_qml_module(playback_qml
         playbacktoolbarmodel.h
         soundflagsettingsmodel.cpp
         soundflagsettingsmodel.h
+        getmoresoundsmodel.cpp
+        getmoresoundsmodel.h
         soundprofilesmodel.cpp
         soundprofilesmodel.h
     QML_FILES
@@ -81,6 +83,7 @@ qt_add_qml_module(playback_qml
         PlaybackToolBar.qml
         SoundFlagPopup.qml
         SoundProfilesDialog.qml
+        GetMoreSoundsDialog.qml
     IMPORTS
         TARGET muse_ui_qml
         TARGET muse_uicomponents_qml

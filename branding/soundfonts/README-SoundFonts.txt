@@ -9,6 +9,9 @@ Included
 --------
 GeneralUser-GS.sf2   GeneralUser GS v2.0.3 by S. Christian Collins (about 31 MB). Free to use and redistribute,
                      see GeneralUser-GS-LICENSE.txt. https://schristiancollins.com/generaluser.php
+MuseScore_General.sf3  MuseScore General v0.2.0 by S. Christian Collins (about 38 MB, the official compressed SF3,
+                     from https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/). MIT license, see
+                     MuseScore_General-LICENSE.md.
 
 Not included (add the file here yourself, it is picked up automatically)
 -----------------------------------------------------------------------

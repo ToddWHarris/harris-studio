@@ -12,4 +12,9 @@ Timbres of Heaven 4.00(G) (NOT included)
   "Contains few Arachno samples". Because the official page does not allow redistribution, Harris Studio does not
   ship it. You can download it yourself from the official page and put it in the SoundFonts folder for your own use.
 
-MuseScore General is not included.
+MuseScore General v0.2.0 (included as MuseScore_General.sf3, not the default)
+  Author: S. Christian Collins, based on FluidR3 by Frank Wen (mono conversion by Michael Cowgill).
+  Official source: https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/ (OSUOSL mirror of MuseScore's
+  download server).
+  License: MIT. The license file asks that the acknowledgements and copyright notices be included, see
+  SoundFonts/MuseScore_General-LICENSE.md.

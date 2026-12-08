@@ -49,6 +49,8 @@ target_sources(playback PRIVATE
     internal/drumsetloader.h
     internal/knownaudiopluginsconfigurator.cpp
     internal/knownaudiopluginsconfigurator.h
+    internal/harrisgetmoresoundscatalog.cpp
+    internal/harrisgetmoresoundscatalog.h
 )
 
 if (MUE_BUILD_PLAYBACK_TESTS)

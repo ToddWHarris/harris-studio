@@ -32,6 +32,7 @@
 
 #include "global/iglobalconfiguration.h"
 #include "interactive/iplatforminteractive.h"
+#include "interactive/iinteractive.h"
 
 #include "audio/main/iplayback.h"
 #include "audio/common/audiotypes.h"
@@ -46,6 +47,7 @@ class InputResourceItem : public AbstractAudioResourceItem
 
     muse::GlobalInject<muse::IGlobalConfiguration> globalConfiguration;
     muse::GlobalInject<muse::IPlatformInteractive> platformInteractive;
+    muse::ContextInject<muse::IInteractive> interactive = { this }; // Harris Studio (LF-18)
     muse::ContextInject<muse::audio::IPlayback> playback = { this };
 
     QML_ELEMENT;

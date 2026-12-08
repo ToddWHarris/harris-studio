@@ -132,9 +132,8 @@ void InputResourceItem::requestAvailableResources()
 void InputResourceItem::handleMenuItem(const QString& menuItemId)
 {
     if (menuItemId == GET_MORE_SOUNDS_ID) {
-        const QString url = QString::fromStdString(globalConfiguration()->museHubWebUrl());
-        const QString urlParams("muse-sounds?utm_source=mss-mixer&utm_medium=mh&utm_campaign=mss-mixer-ms-mainpage");
-        platformInteractive()->openUrl(url + urlParams);
+        // Harris Studio (LF-18): open our own "Get more sounds" page instead of the MuseScore website
+        interactive()->open("musescore://playback/getmoresounds");
         return;
     }
 
