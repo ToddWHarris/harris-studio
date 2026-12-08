@@ -62,7 +62,8 @@ inline bool isSpeedyFillerRest(const EngravingItem* item, const SpeedyFillerRang
     if (e->isNoteDot() && e->parent() && e->parent()->isRest()) {
         e = toRest(e->parent());
     }
-    if (!e->isRest() || e->selected() || e->track() != r.track) {
+    // Note input selects the chord/rest at the input position, so a selected rest is hidden as well.
+    if (!e->isRest() || e->track() != r.track) {
         return false;
     }
     const Fraction t = toRest(e)->tick();

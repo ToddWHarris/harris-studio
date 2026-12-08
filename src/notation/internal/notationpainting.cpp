@@ -218,10 +218,13 @@ void NotationPainting::paintView(Painter* painter, const ViewOptions& viewOpt)
         };
     }
 
-    // Harris Studio LF-15: while Speedy Entry is on, the automatic rests after the input position in the
-    // measure being entered are not drawn on screen, so one key press shows one note or rest.
+    // Harris Studio LF-15: in any note input mode (regular or Speedy Entry), the automatic rests after the
+    // input position in the measure being entered are not drawn on screen, so the app does not seem to
+    // anticipate the entry. When the input position moves on to a later measure, the rests it skipped in the
+    // measure it left are drawn again, and when note input ends everything is drawn normally.
+    // Printing, PDF and the score itself are not affected.
     INotationNoteInputPtr noteInput = m_notation->interaction() ? m_notation->interaction()->noteInput() : nullptr;
-    if (!viewOpt.isPrinting && score() && noteInput && noteInput->isNoteInputMode() && noteInput->isSpeedyEntry()) {
+    if (!viewOpt.isPrinting && score() && noteInput && noteInput->isNoteInputMode()) {
         const mu::engraving::SpeedyFillerRange range = mu::engraving::speedyFillerRange(score()->inputState());
         if (range.active) {
             auto previous = opt.overrideItemColor;

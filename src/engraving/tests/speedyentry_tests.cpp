@@ -527,3 +527,39 @@ TEST_F(Engraving_SpeedyEntryTests, FillerRange_InactiveAtMeasureStart)
     // nothing entered in the measure yet: its rest stays visible
     EXPECT_FALSE(speedyFillerRange(m_score->inputState()).active);
 }
+
+// Harris Studio LF-15 (all note input modes): the filler range covers only the rests after the input
+// position in the measure being entered. When the input position is at the start of a later measure,
+// the rests left in the earlier measure are not in the range, so they are drawn.
+TEST_F(Engraving_SpeedyEntryTests, FillerRange_EarlierMeasureRestsAreDrawnWhenCursorMovesOn)
+{
+    useEmptyScore();
+    startSpeedy(m_score);
+    InputState& is = m_score->inputState();
+    is.setNotes({ NoteVal(72) });
+    speedyPress(m_score, DurationType::V_QUARTER);
+    ASSERT_EQ(is.tick(), Fraction(1, 4));
+
+    // move the input position to the start of the second measure (as if the user clicked there)
+    Measure* second = m_measure->nextMeasure();
+    ASSERT_TRUE(second);
+    is.setSegment(second->first(SegmentType::ChordRest));
+    EXPECT_EQ(is.tick(), second->tick());
+    EXPECT_FALSE(speedyFillerRange(is).active);
+
+    // the automatic rests in the first measure after the entered quarter are not filler any more
+    const SpeedyFillerRange range = speedyFillerRange(is);
+    int filler = 0;
+    int rests = 0;
+    for (Segment* s = m_measure->first(SegmentType::ChordRest); s; s = s->next(SegmentType::ChordRest)) {
+        EngravingItem* item = s->element(0);
+        if (item && item->isRest()) {
+            ++rests;
+        }
+        if (isSpeedyFillerRest(item, range)) {
+            ++filler;
+        }
+    }
+    EXPECT_GT(rests, 0);
+    EXPECT_EQ(filler, 0);
+}
