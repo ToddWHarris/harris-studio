@@ -1,0 +1,8 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M82 20H332L430 118V492H82Z" fill="#0E1A33"/>
+<path d="M332 20V118H430Z" fill="#788CB4"/>
+<line x1="123" x2="389" y1="307" y2="307" stroke="#788CB4" stroke-width="6"/><line x1="123" x2="389" y1="327" y2="327" stroke="#788CB4" stroke-width="6"/><line x1="123" x2="389" y1="347" y2="347" stroke="#788CB4" stroke-width="6"/><line x1="123" x2="389" y1="367" y2="367" stroke="#788CB4" stroke-width="6"/><line x1="123" x2="389" y1="387" y2="387" stroke="#788CB4" stroke-width="6"/>
+<path d="M 154 287 A 102 97 0 0 1 358 287" fill="none" stroke="#F5A524" stroke-width="30" stroke-linecap="round"/>
+<circle cx="256" cy="256" r="23" fill="#F5A524"/>
+<text x="256" y="455" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold" font-size="46" fill="#F5A524">MSCX</text>
+</svg>

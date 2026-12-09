@@ -1,0 +1,61 @@
+#!/bin/bash
+
+if [ -z "$test_dir" ]
+then
+    echo "Error: please set \$test_dir to the folder that contains the test files"
+    exit 1
+fi
+
+cp $test_dir/voices.mscx voices-ref.mscx
+
+cp $test_dir/part-all-appendmeasures.mscx      part-all-appendmeasures.mscx
+
+cp $test_dir/part-all-insertmeasures.mscx      part-all-insertmeasures.mscx
+
+cp $test_dir/partStyle-score-test.mscx         partStyle-score-ref.mscx
+cp $test_dir/partStyle-score-reload-test.mscx  partStyle-score-reload-ref.mscx
+
+#cp $test_dir/partStyle-part-default-test.mscx  partStyle-part-default-ref.mscx
+#cp $test_dir/partStyle-score-default-test.mscx partStyle-score-default-ref.mscx
+
+cp $test_dir/part-empty-1.mscx     part-empty.mscx
+cp $test_dir/part-empty-parts.mscx part-empty-parts.mscx
+
+cp $test_dir/part-all-1.mscx     part-all.mscx
+cp $test_dir/part-all-parts.mscx part-all-parts.mscx
+
+cp $test_dir/part-54346-1.mscx     part-54346.mscx
+cp $test_dir/part-54346-parts.mscx part-54346-parts.mscx
+
+cp $test_dir/part-breath-1.mscx     part-breath.mscx
+cp $test_dir/part-breath-parts.mscx part-breath-parts.mscx
+cp $test_dir/part-breath-add.mscx   part-breath-add.mscx
+cp $test_dir/part-breath-del.mscx   part-breath-del.mscx
+
+cp $test_dir/part-fingering-1.mscx     part-fingering.mscx
+cp $test_dir/part-fingering-parts.mscx part-fingering-parts.mscx
+cp $test_dir/part-fingering-add.mscx   part-fingering-add.mscx
+cp $test_dir/part-fingering-del.mscx   part-fingering-del.mscx
+
+cp $test_dir/part-symbol-1.mscx     part-symbol.mscx
+cp $test_dir/part-symbol-parts.mscx part-symbol-parts.mscx
+cp $test_dir/part-symbol-add.mscx   part-symbol-add.mscx
+cp $test_dir/part-symbol-del.mscx   part-symbol-del.mscx
+
+cp $test_dir/part-chordline-1.mscx     part-chordline.mscx
+cp $test_dir/part-chordline-parts.mscx part-chordline-parts.mscx
+cp $test_dir/part-chordline-add.mscx   part-chordline-add.mscx
+cp $test_dir/part-chordline-del.mscx   part-chordline-del.mscx
+
+cp $test_dir/part-measure-repeat-1.mscx     part-measure-repeat.mscx
+cp $test_dir/part-measure-repeat-parts.mscx part-measure-repeat-parts.mscx
+cp $test_dir/part-measure-repeat-add.mscx   part-measure-repeat-add.mscx
+cp $test_dir/part-measure-repeat-del.mscx   part-measure-repeat-del.mscx
+
+cp $test_dir/part-image-1.mscx     part-image.mscx
+cp $test_dir/part-image-parts.mscx part-image-parts.mscx
+cp $test_dir/part-image-add.mscx   part-image-add.mscx
+cp $test_dir/part-image-del.mscx   part-image-del.mscx
+
+cp $test_dir/part-stemless-1.mscx     part-stemless.mscx
+cp $test_dir/part-stemless-parts.mscx part-stemless-parts.mscx

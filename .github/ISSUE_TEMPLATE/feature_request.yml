@@ -1,0 +1,16 @@
+name: Feature request
+description: Suggest an idea or an improvement for Harris Studio.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Harris Studio to do?
+      description: Describe the problem you want to solve and how you imagine it working.
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Examples, screenshots or how other notation programs handle it.

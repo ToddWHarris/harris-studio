@@ -1,0 +1,38 @@
+name: Bug report
+description: Report a crash or something that does not work in Harris Studio.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Harris Studio is an early release built on MuseScore Studio. It is not affiliated with MuseScore or
+        Muse Group, so please report Harris Studio problems here and not to the MuseScore project.
+  - type: textarea
+    id: steps
+    attributes:
+      label: What happened, and how can we reproduce it?
+      description: The steps to reproduce it, what you expected, and what happened instead.
+      placeholder: |
+        1. Open a score
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Harris Studio version
+      description: Shown in Help > About Harris Studio.
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Linux distribution and version
+      placeholder: e.g. Linux Mint 22
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else
+      description: Screenshots, a small score that shows the problem (zip it first), or other details.

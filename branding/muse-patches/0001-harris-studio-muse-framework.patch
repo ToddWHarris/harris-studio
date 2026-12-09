@@ -1,0 +1,335 @@
+diff --git a/framework/audio/driver/platform/jack/jackaudiodriver.cpp b/framework/audio/driver/platform/jack/jackaudiodriver.cpp
+index e99806e..a087f77 100644
+--- a/framework/audio/driver/platform/jack/jackaudiodriver.cpp
++++ b/framework/audio/driver/platform/jack/jackaudiodriver.cpp
+@@ -130,7 +130,7 @@ bool JackAudioDriver::open(const Spec& spec, Spec* activeSpec)
+     //  const char *clientName =
+     //      outputDevice().c_str() == "default" ? "MuseScore" :
+     //      outputDevice().c_str();
+-    const char* clientName = "MuseScore";
++    const char* clientName = "Harris Studio";
+     LOGI() << "clientName: " << clientName;
+ 
+     jack_status_t status;
+diff --git a/framework/audio/driver/platform/lin/pwaudiodriver.cpp b/framework/audio/driver/platform/lin/pwaudiodriver.cpp
+index d01b321..e41790e 100644
+--- a/framework/audio/driver/platform/lin/pwaudiodriver.cpp
++++ b/framework/audio/driver/platform/lin/pwaudiodriver.cpp
+@@ -460,7 +460,7 @@ PwStream::PwStream(pw_core* core, const IAudioDriver::Spec& spec, const std::str
+     auto builder = SPA_POD_BUILDER_INIT(buf, sizeof(buf));
+     const spa_pod* param = spa_format_audio_raw_build(&builder, SPA_PARAM_EnumFormat, &formatInfo);
+ 
+-    m_stream = pw_stream_new(m_core, "MuseScore", props);
++    m_stream = pw_stream_new(m_core, "Harris Studio", props);
+ 
+     pw_stream_add_listener(m_stream, &m_hook, &m_events, this);
+ 
+diff --git a/framework/audio/engine/internal/synthesizers/fluidsynth/fluidresolver.cpp b/framework/audio/engine/internal/synthesizers/fluidsynth/fluidresolver.cpp
+index ffef692..f61f265 100644
+--- a/framework/audio/engine/internal/synthesizers/fluidsynth/fluidresolver.cpp
++++ b/framework/audio/engine/internal/synthesizers/fluidsynth/fluidresolver.cpp
+@@ -22,6 +22,10 @@
+ 
+ #include "fluidresolver.h"
+ 
++#include <cstdlib>
++#include <string>
++#include <vector>
++
+ #include "audio/common/audiosanitizer.h"
+ 
+ #include "audio/engine/internal/codecs/vorbisdecoder.h"
+@@ -58,8 +62,39 @@ ISynthesizerPtr FluidResolver::resolveSynth(const TrackId /*trackId*/, const Aud
+ 
+     auto search = m_resourcesCache.find(params.resourceMeta.id);
+     if (search == m_resourcesCache.end()) {
+-        LOGE() << "Not found: " << params.resourceMeta.id;
+-        return nullptr;
++        // Harris Studio: MuseScore's "MS Basic" SoundFont is not bundled. Instead of playing nothing, fall back to a
++        // SoundFont that is installed: $HARRIS_STUDIO_DEFAULT_SOUNDFONT, else GeneralUser GS, FluidR3, Timbres of Heaven,
++        // else the first one (by name).
++        std::vector<std::string> prefs;
++        if (const char* env = std::getenv("HARRIS_STUDIO_DEFAULT_SOUNDFONT")) {
++            prefs.push_back(env);
++        }
++        prefs.insert(prefs.end(), { "GeneralUser", "FluidR3", "Timbres" });
++        auto best = m_resourcesCache.end();
++        for (const std::string& pref : prefs) {
++            for (auto it = m_resourcesCache.begin(); it != m_resourcesCache.end(); ++it) {
++                if (!it->second.preset && it->first.find(pref) != std::string::npos) {
++                    best = it;
++                    break;
++                }
++            }
++            if (best != m_resourcesCache.end()) {
++                break;
++            }
++        }
++        if (best == m_resourcesCache.end()) {
++            for (auto it = m_resourcesCache.begin(); it != m_resourcesCache.end(); ++it) {
++                if (!it->second.preset && (best == m_resourcesCache.end() || it->first < best->first)) {
++                    best = it;
++                }
++            }
++        }
++        if (best == m_resourcesCache.end()) {
++            LOGE() << "Not found: " << params.resourceMeta.id << " (and no SoundFont installed)";
++            return nullptr;
++        }
++        LOGI() << "Harris Studio: " << params.resourceMeta.id << " not installed, using SoundFont: " << best->first;
++        search = best;
+     }
+ 
+     FluidSynthPtr synth = std::make_shared<FluidSynth>(params);
+diff --git a/framework/midi/internal/platform/lin/alsamidiinport.cpp b/framework/midi/internal/platform/lin/alsamidiinport.cpp
+index 4c1120e..cf5021e 100644
+--- a/framework/midi/internal/platform/lin/alsamidiinport.cpp
++++ b/framework/midi/internal/platform/lin/alsamidiinport.cpp
+@@ -165,9 +165,9 @@ Ret AlsaMidiInPort::connect(const MidiDeviceID& deviceID)
+             return make_ret(Err::MidiFailedConnect, "failed open seq, err: " + std::string(snd_strerror(err)));
+         }
+ 
+-        snd_seq_set_client_name(m_alsa->midiIn, "MuseScore");
++        snd_seq_set_client_name(m_alsa->midiIn, "Harris Studio");
+         int port
+-            = snd_seq_create_simple_port(m_alsa->midiIn, "MuseScore Input Port", SND_SEQ_PORT_CAP_WRITE, SND_SEQ_PORT_TYPE_MIDI_GENERIC);
++            = snd_seq_create_simple_port(m_alsa->midiIn, "Harris Studio Input Port", SND_SEQ_PORT_CAP_WRITE, SND_SEQ_PORT_TYPE_MIDI_GENERIC);
+         if (port < 0) {
+             return make_ret(Err::MidiFailedConnect, "failed create port");
+         }
+diff --git a/framework/midi/internal/platform/lin/alsamidioutport.cpp b/framework/midi/internal/platform/lin/alsamidioutport.cpp
+index f508770..6fe8a6e 100644
+--- a/framework/midi/internal/platform/lin/alsamidioutport.cpp
++++ b/framework/midi/internal/platform/lin/alsamidioutport.cpp
+@@ -164,9 +164,9 @@ Ret AlsaMidiOutPort::connect(const MidiDeviceID& deviceID)
+         if (err < 0) {
+             return make_ret(Err::MidiFailedConnect, "failed open seq, err: " + std::string(snd_strerror(err)));
+         }
+-        snd_seq_set_client_name(m_alsa->midiOut, "MuseScore");
++        snd_seq_set_client_name(m_alsa->midiOut, "Harris Studio");
+ 
+-        int port = snd_seq_create_simple_port(m_alsa->midiOut, "MuseScore Port-0", SND_SEQ_PORT_CAP_READ, SND_SEQ_PORT_TYPE_MIDI_GENERIC);
++        int port = snd_seq_create_simple_port(m_alsa->midiOut, "Harris Studio Port-0", SND_SEQ_PORT_CAP_READ, SND_SEQ_PORT_TYPE_MIDI_GENERIC);
+         if (port < 0) {
+             return make_ret(Err::MidiFailedConnect, "failed create port");
+         }
+diff --git a/framework/network/internal/networkconfiguration.cpp b/framework/network/internal/networkconfiguration.cpp
+index 63eee54..a4c655e 100644
+--- a/framework/network/internal/networkconfiguration.cpp
++++ b/framework/network/internal/networkconfiguration.cpp
+@@ -21,6 +21,9 @@
+  */
+ #include "networkconfiguration.h"
+ 
++#include <cstdlib>
++#include <string>
++
+ #include "global/configreader.h"
+ 
+ using namespace muse;
+@@ -42,6 +45,13 @@ RequestHeaders NetworkConfiguration::defaultHeaders(const std::string& userAgent
+ 
+ bool NetworkConfiguration::isOffline() const
+ {
++    // Harris Studio: always offline (every request to a remote host is blocked) unless
++    // HARRIS_STUDIO_ALLOW_NETWORK=1 is set. This is the safety net behind the disabled modules.
++    const char* allow = std::getenv("HARRIS_STUDIO_ALLOW_NETWORK");
++    if (!allow || std::string(allow) != "1") {
++        return true;
++    }
++
+     return m_offline;
+ }
+ 
+diff --git a/framework/rcontrol/rcontrolmodule.cpp b/framework/rcontrol/rcontrolmodule.cpp
+index cf6b790..1b2396f 100644
+--- a/framework/rcontrol/rcontrolmodule.cpp
++++ b/framework/rcontrol/rcontrolmodule.cpp
+@@ -19,6 +19,9 @@
+ 
+ #include "rcontrolmodule.h"
+ 
++#include <cstdlib>
++#include <string>
++
+ #include "mcp/mcpcontroller.h"
+ 
+ using namespace muse;
+@@ -47,6 +50,13 @@ void RControlContext::onInit(const IApplication::RunMode& mode)
+         return;
+     }
+ 
++    // Harris Studio: the remote-control (MCP) server is off by default so the app opens no
++    // network port. Start it only when HARRIS_STUDIO_REMOTE_CONTROL=1 is set (developers/tests).
++    const char* remoteControl = std::getenv("HARRIS_STUDIO_REMOTE_CONTROL");
++    if (!remoteControl || std::string(remoteControl) != "1") {
++        return;
++    }
++
+     m_mcpController->init();
+ }
+ 
+diff --git a/framework/shortcuts_v2/qml/Muse/Shortcuts/shortcutsmodel.cpp b/framework/shortcuts_v2/qml/Muse/Shortcuts/shortcutsmodel.cpp
+index 9bde8aa..eb51466 100644
+--- a/framework/shortcuts_v2/qml/Muse/Shortcuts/shortcutsmodel.cpp
++++ b/framework/shortcuts_v2/qml/Muse/Shortcuts/shortcutsmodel.cpp
+@@ -37,7 +37,7 @@ using namespace muse::rcommand;
+ 
+ static std::vector<std::string> shortcutsFileFilter()
+ {
+-    return { muse::trc("shortcuts", "MuseScore Studio shortcuts file") + " (*.xml)" };
++    return { muse::trc("shortcuts", "Harris Studio shortcuts file") + " (*.xml)" };
+ }
+ 
+ ShortcutsModel::ShortcutsModel(QObject* parent)
+diff --git a/framework/ui/internal/uiconfiguration.cpp b/framework/ui/internal/uiconfiguration.cpp
+index e004ebc..ebb0d5a 100644
+--- a/framework/ui/internal/uiconfiguration.cpp
++++ b/framework/ui/internal/uiconfiguration.cpp
+@@ -672,7 +672,7 @@ std::string UiConfiguration::defaultFontFamily() const
+ 
+ int UiConfiguration::defaultFontSize() const
+ {
+-    return 12;
++    return 13; // modern-look prototype: was 12
+ }
+ 
+ void UiConfiguration::resetFonts()
+diff --git a/framework/uicomponents/qml/Muse/UiComponents/FlatButton.qml b/framework/uicomponents/qml/Muse/UiComponents/FlatButton.qml
+index 7c3959c..13b5314 100644
+--- a/framework/uicomponents/qml/Muse/UiComponents/FlatButton.qml
++++ b/framework/uicomponents/qml/Muse/UiComponents/FlatButton.qml
+@@ -83,7 +83,7 @@ FocusScope {
+     property real margins: isNarrow ? 12 : 16
+     property real minWidth: isNarrow ? 24 : 132
+ 
+-    property real backgroundRadius: 3
++    property real backgroundRadius: 6
+ 
+     property bool drawFocusBorderInsideRect: false
+ 
+diff --git a/framework/uicomponents/qml/Muse/UiComponents/FlatRadioButton.qml b/framework/uicomponents/qml/Muse/UiComponents/FlatRadioButton.qml
+index 745a8b9..367cf12 100644
+--- a/framework/uicomponents/qml/Muse/UiComponents/FlatRadioButton.qml
++++ b/framework/uicomponents/qml/Muse/UiComponents/FlatRadioButton.qml
+@@ -119,7 +119,7 @@ RadioDelegate {
+ 
+         border.width: ui.theme.borderWidth
+         border.color: ui.theme.strokeColor
+-        radius: 2
++        radius: 4
+ 
+         states: [
+             State {
+diff --git a/framework/uicomponents/qml/Muse/UiComponents/GridViewSectional.qml b/framework/uicomponents/qml/Muse/UiComponents/GridViewSectional.qml
+index af74269..82d52de 100644
+--- a/framework/uicomponents/qml/Muse/UiComponents/GridViewSectional.qml
++++ b/framework/uicomponents/qml/Muse/UiComponents/GridViewSectional.qml
+@@ -50,6 +50,13 @@ Item {
+     property int columns: noLimit
+     property int columnSpacing: 2
+ 
++    // modern-look prototype: optional rounded, tinted box behind each section
++    property color sectionBackgroundColor: "transparent"
++    property color firstSectionBackgroundColor: "transparent"
++    property color sectionBackgroundBorderColor: "transparent"
++    property real sectionBackgroundRadius: 0
++    property real sectionBackgroundPadding: 0
++
+     QtObject {
+         id: privateProperties
+ 
+@@ -117,6 +124,11 @@ Item {
+                         sectionRole: root.sectionRole
+                         sectionValue: delegateRow.modelData
+ 
++                        backgroundColor: (delegateRow.index === 0 && root.firstSectionBackgroundColor.a > 0) ? root.firstSectionBackgroundColor : root.sectionBackgroundColor
++                        backgroundBorderColor: root.sectionBackgroundBorderColor
++                        backgroundRadius: root.sectionBackgroundRadius
++                        backgroundPadding: root.sectionBackgroundPadding
++
+                         cellWidth: root.cellWidth
+                         cellHeight: root.cellHeight
+ 
+@@ -169,6 +181,11 @@ Item {
+                         sectionRole: root.sectionRole
+                         sectionValue: delegateColumn.modelData
+ 
++                        backgroundColor: (delegateColumn.index === 0 && root.firstSectionBackgroundColor.a > 0) ? root.firstSectionBackgroundColor : root.sectionBackgroundColor
++                        backgroundBorderColor: root.sectionBackgroundBorderColor
++                        backgroundRadius: root.sectionBackgroundRadius
++                        backgroundPadding: root.sectionBackgroundPadding
++
+                         cellWidth: root.cellWidth
+                         cellHeight: root.cellHeight
+ 
+diff --git a/framework/uicomponents/qml/Muse/UiComponents/StyledDropdown.qml b/framework/uicomponents/qml/Muse/UiComponents/StyledDropdown.qml
+index 7cdc06b..6d0bfb5 100644
+--- a/framework/uicomponents/qml/Muse/UiComponents/StyledDropdown.qml
++++ b/framework/uicomponents/qml/Muse/UiComponents/StyledDropdown.qml
+@@ -149,7 +149,7 @@ Item {
+             border.width: ui.theme.borderWidth
+             border.color: ui.theme.strokeColor
+             color: ui.theme.buttonColor
+-            radius: 3
++            radius: 6
+             opacity: 0.7
+ 
+             NavigationFocusBorder { navigationCtrl: navCtrl }
+diff --git a/framework/uicomponents/qml/Muse/UiComponents/StyledGroupBox.qml b/framework/uicomponents/qml/Muse/UiComponents/StyledGroupBox.qml
+index aee7113..2ae1690 100644
+--- a/framework/uicomponents/qml/Muse/UiComponents/StyledGroupBox.qml
++++ b/framework/uicomponents/qml/Muse/UiComponents/StyledGroupBox.qml
+@@ -43,7 +43,7 @@ GroupBox {
+ 
+         color: ui.theme.backgroundPrimaryColor
+         border.color: ui.theme.strokeColor
+-        radius: 3
++        radius: 6
+     }
+ 
+     label: StyledTextLabel {
+diff --git a/framework/uicomponents/qml/Muse/UiComponents/TextInputField.qml b/framework/uicomponents/qml/Muse/UiComponents/TextInputField.qml
+index ff76055..58a6fca 100644
+--- a/framework/uicomponents/qml/Muse/UiComponents/TextInputField.qml
++++ b/framework/uicomponents/qml/Muse/UiComponents/TextInputField.qml
+@@ -138,7 +138,7 @@ FocusScope {
+         color: ui.theme.textFieldColor
+         border.color: ui.theme.strokeColor
+         border.width: Math.max(ui.theme.borderWidth, 1)
+-        radius: 3
++        radius: 6
+     }
+ 
+     RowLayout {
+diff --git a/framework/uicomponents/qml/Muse/UiComponents/internal/GridViewDelegate.qml b/framework/uicomponents/qml/Muse/UiComponents/internal/GridViewDelegate.qml
+index 0074cd3..65f9b59 100644
+--- a/framework/uicomponents/qml/Muse/UiComponents/internal/GridViewDelegate.qml
++++ b/framework/uicomponents/qml/Muse/UiComponents/internal/GridViewDelegate.qml
+@@ -43,9 +43,26 @@ Item {
+     property int columns: 0
+     property int columnSpacing: 2
+ 
++    // modern-look prototype: optional rounded, tinted box behind the section
++    property color backgroundColor: "transparent"
++    property color backgroundBorderColor: "transparent"
++    property real backgroundRadius: 0
++    property real backgroundPadding: 0
++
+     width: gridView.columns * gridView.cellWidth - root.columnSpacing
+     height: gridView.rows * gridView.cellHeight - root.rowSpacing
+ 
++    Rectangle {
++        anchors.fill: parent
++        anchors.margins: -root.backgroundPadding
++        z: -1
++        visible: root.backgroundColor.a > 0 || root.backgroundBorderColor.a > 0
++        color: root.backgroundColor
++        border.width: root.backgroundBorderColor.a > 0 ? 1 : 0
++        border.color: root.backgroundBorderColor
++        radius: root.backgroundRadius
++    }
++
+     SortFilterProxyModel {
+         id: filterModel
+ 
