@@ -109,7 +109,8 @@ void ProjectConfiguration::init()
         m_autoSaveEnabledChanged.send(val.toBool());
     });
 
-    settings()->setDefaultValue(AUTOSAVE_INTERVAL_KEY, Val(5));
+    // Harris Studio: autosave every 2 minutes (MuseScore uses 5), so less work is lost if the app closes unexpectedly
+    settings()->setDefaultValue(AUTOSAVE_INTERVAL_KEY, Val(2));
     settings()->valueChanged(AUTOSAVE_INTERVAL_KEY).onReceive(nullptr, [this](const Val& val) {
         m_autoSaveIntervalChanged.send(val.toInt());
     });

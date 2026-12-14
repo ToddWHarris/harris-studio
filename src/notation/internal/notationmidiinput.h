@@ -68,6 +68,7 @@ private:
     void startNoteInputIfNeed();
 
     void addNoteEventsToInputState();
+    void releaseSpeedyThruKeys(); // Harris Studio (LF-38)
     void addNoteEventsToInputStateSpeedy(); // PROTOTYPE, not verified
     Note* addNoteToScore(const muse::midi::Event& e);
     Note* makePreviewNote(const muse::midi::Event& e);
@@ -107,6 +108,8 @@ private:
 
     std::vector<int> m_activeMidiPitches; // pitches of MIDI keys currently being held down
     std::vector<std::pair<int, int> > m_heldInputKeys; // PROTOTYPE, not verified: held raw MIDI keys (note, velocity) in Speedy Entry, press order
+
+    engraving::staff_idx_t m_thruStaffIdx = muse::nidx; // Harris Studio (LF-38): staff that Speedy Entry MIDI thru plays on
 
     std::unique_ptr<muse::Timer> m_realtimeTimer;
     std::unique_ptr<muse::Timer> m_extendNoteTimer; // single shot

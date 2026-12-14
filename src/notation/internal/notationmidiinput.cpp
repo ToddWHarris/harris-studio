@@ -185,6 +185,10 @@ void NotationMidiInput::doProcessEvents()
     bool isNoteInput = isNoteInputMode();
     bool isSoundPreview = !isNoteInput;
 
+    if (!isNoteInput || !isInputByDuration()) {
+        releaseSpeedyThruKeys(); // Harris Studio (LF-38): Speedy Entry was left while keys were held
+    }
+
     if (isNoteInput && isInputByDuration()) {
         addNoteEventsToInputState();
         return;
@@ -268,14 +272,21 @@ void NotationMidiInput::startNoteInputIfNeed()
 // are physically down: a NoteOn adds the key, a NoteOff removes only that key. When no key is held the buffer
 // is empty, which makes a duration key enter a rest (see NotationNoteInput::setDuration).
 // Keys are tracked by raw MIDI note number, because NoteInput::noteVal may transpose the pitch.
+//
+// Harris Studio (LF-38): MIDI thru. While Speedy Entry is on, every key on the MIDI keyboard sounds with the
+// instrument of the staff at the input cursor, like playing the instrument itself: the note starts when the
+// key goes down (with its velocity) and stops when the key comes up, and the sustain pedal and pitch bend are
+// passed on. Before, the sound depended on two preferences ("Play notes when editing" and "Play notes when
+// entering by duration") and was a short fixed-length blip, so with either preference off the keyboard was
+// silent. Playing keys only fills the held-pitch buffer; it never changes the score.
 void NotationMidiInput::addNoteEventsToInputStateSpeedy()
 {
     INotationNoteInputPtr noteInput = m_notationInteraction->noteInput();
     const NoteInputState& state = noteInput->state();
     const staff_idx_t staffIdx = state.staffIdx();
     const bool useWrittenPitch = configuration()->midiUseWrittenPitch().val;
-    const bool playPreviewNotes = configuration()->isPlayPreviewNotesInInputByDuration();
-    const bool useVelocityAndDuration = playPreviewNotes && configuration()->useMidiVelocityAndDurationDuringNoteInput();
+    const bool playPreviewNotes = true; // Harris Studio (LF-38): MIDI thru is always on in Speedy Entry
+    const bool useVelocityAndDuration = true; // sound lasts as long as the key is held
 
     NoteValList pressed;
     NoteValList released;
@@ -313,7 +324,9 @@ void NotationMidiInput::addNoteEventsToInputStateSpeedy()
     }
 
     if (!released.empty()) {
-        playbackController()->playNotes(released, staffIdx, state.segment(), makeNoteOffParams());
+        mu::playback::IPlaybackController::PlayParams off = makeNoteOffParams();
+        off.midiThru = true;
+        playbackController()->playNotes(released, staffIdx, state.segment(), off);
     }
 
     NoteValList held;
@@ -329,8 +342,44 @@ void NotationMidiInput::addNoteEventsToInputStateSpeedy()
         noteInput->setInputNotes(held);
     }
 
-    if (!pressed.empty() && playPreviewNotes) {
-        playbackController()->playNotes(pressed, staffIdx, state.segment(), makeNoteOnParams(useVelocityAndDuration));
+    if (!pressed.empty() && playPreviewNotes && state.segment()) {
+        mu::playback::IPlaybackController::PlayParams on = makeNoteOnParams(useVelocityAndDuration);
+        on.midiThru = true;
+        // one line per key press, so a silent keyboard can be traced in the log (did the keys arrive?)
+        LOGI() << "Speedy Entry MIDI thru: " << pressed.size() << " key(s) on staff " << staffIdx;
+        playbackController()->playNotes(pressed, staffIdx, state.segment(), on);
+        m_thruStaffIdx = staffIdx;
+    }
+}
+
+// Harris Studio (LF-38): keys still sounding from Speedy Entry MIDI thru are stopped when Speedy Entry is left
+// while they are held, so no note keeps ringing.
+void NotationMidiInput::releaseSpeedyThruKeys()
+{
+    if (m_heldInputKeys.empty()) {
+        return;
+    }
+
+    Score* sc = score();
+    // the input position may have moved or gone; any chord/rest segment of the score will do for a note off
+    const Segment* seg = sc ? sc->inputState().segment() : nullptr;
+    if (!seg && sc) {
+        seg = sc->firstSegment(SegmentType::ChordRest);
+    }
+    NoteValList off;
+    if (sc && seg && m_thruStaffIdx != muse::nidx && m_thruStaffIdx < sc->nstaves()) {
+        const bool useWrittenPitch = configuration()->midiUseWrittenPitch().val;
+        for (const auto& [key, velocity] : m_heldInputKeys) {
+            UNUSED(velocity);
+            off.push_back(NoteInput::noteVal(score(), key, m_thruStaffIdx, useWrittenPitch));
+        }
+    }
+    m_heldInputKeys.clear();
+
+    if (!off.empty()) {
+        mu::playback::IPlaybackController::PlayParams params = makeNoteOffParams();
+        params.midiThru = true;
+        playbackController()->playNotes(off, m_thruStaffIdx, seg, params);
     }
 }
 
@@ -343,7 +392,7 @@ void NotationMidiInput::addNoteEventsToInputState()
         addNoteEventsToInputStateSpeedy();
         return;
     }
-    m_heldInputKeys.clear();
+    releaseSpeedyThruKeys(); // Harris Studio (LF-38)
 
     const NoteInputState& state = noteInput->state();
     const staff_idx_t staffIdx = state.staffIdx();

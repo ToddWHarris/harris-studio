@@ -306,11 +306,13 @@ void PlaybackModel::triggerEventsForItems(const std::vector<const EngravingItem*
 
     InstrumentTrackId trackId = idKey(items);
     if (!trackId.isValid()) {
+        LOGW() << "Harris Studio: nothing played, the notes have no instrument track";
         return;
     }
 
     auto trackPlaybackDataIt = m_playbackDataMap.find(trackId);
     if (trackPlaybackDataIt == m_playbackDataMap.cend()) {
+        LOGW() << "Harris Studio: nothing played, no sound is loaded for this instrument yet";
         return;
     }
 

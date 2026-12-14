@@ -513,6 +513,10 @@ void AbstractNotationPaintView::updateTextCursorBlinking()
 
 void AbstractNotationPaintView::onUnloadNotation(INotationPtr)
 {
+    stopScrub(); // Harris Studio: no sound left ringing from a score that is closing
+    m_scrubSwallowSpace = false;
+    m_scrubMouseDown = false;
+
     m_textCursorBlinkTicker.stop();
 
     m_pageCache.clear();
@@ -1950,6 +1954,7 @@ void AbstractNotationPaintView::startScrub()
     m_scrubSwallowSpace = true;
     m_scrubLastTick = -1;
     m_scrubLastStaff = -2;
+    m_scrubStruck.clear();
 
     setAcceptHoverEvents(true);
     QQuickItem::setCursor(Qt::PointingHandCursor);
@@ -1972,23 +1977,29 @@ void AbstractNotationPaintView::stopScrub()
     INotationElementsPtr elements = m_notation ? m_notation->elements() : nullptr;
     Score* score = elements ? elements->msScore() : nullptr;
     INotationPlaybackPtr playback = (m_notation && m_notation->masterNotation()) ? m_notation->masterNotation()->playback() : nullptr;
-    if (score && playback && m_scrubLastTick >= 0) {
+    if (score && playback && !m_scrubStruck.empty()) {
+        // Every track struck since the scrub began is cut off, also an instrument that rests at the final
+        // pointer position (its long note would otherwise ring on after the keys are released).
         std::vector<std::pair<InstrumentTrackId, std::vector<const EngravingItem*> > > stopGroups;
-        for (track_idx_t track = 0; track < score->ntracks(); ++track) {
-            const ChordRest* cr = score->findCR(Fraction::fromTicks(m_scrubLastTick), track);
-            if (!cr || !cr->isChord()) {
+        for (const auto& [tick, track] : m_scrubStruck) {
+            if (track >= score->ntracks()) {
                 continue;
             }
-            for (const Note* note : toChord(cr)->notes()) {
-                const InstrumentTrackId id = makeInstrumentTrackId(note);
-                if (!id.isValid()) {
-                    continue;
-                }
-                auto it = std::find_if(stopGroups.begin(), stopGroups.end(), [&id](const auto& g) { return g.first == id; });
-                if (it == stopGroups.end()) {
-                    stopGroups.push_back({ id, {} });
-                    it = stopGroups.end() - 1;
-                }
+            const ChordRest* cr = score->findCR(Fraction::fromTicks(tick), track);
+            if (!cr || !cr->isChord() || toChord(cr)->notes().empty()) {
+                continue;
+            }
+            const Note* note = toChord(cr)->notes().front();
+            const InstrumentTrackId id = makeInstrumentTrackId(note);
+            if (!id.isValid()) {
+                continue;
+            }
+            auto it = std::find_if(stopGroups.begin(), stopGroups.end(), [&id](const auto& g) { return g.first == id; });
+            if (it == stopGroups.end()) {
+                stopGroups.push_back({ id, {} });
+                it = stopGroups.end() - 1;
+            }
+            if (it->second.empty()) {
                 it->second.push_back(note);
             }
         }
@@ -2000,6 +2011,7 @@ void AbstractNotationPaintView::stopScrub()
     m_scrubActive = false;
     m_scrubLastTick = -1;
     m_scrubLastStaff = -2;
+    m_scrubStruck.clear();
 
     setAcceptHoverEvents(isNoteEnterMode());
     QQuickItem::setCursor(QCursor());
@@ -2138,5 +2150,14 @@ void AbstractNotationPaintView::scrubAt(const QPointF& viewPos)
     // stream, so the calls sound together. Only a fresh start flushes what was ringing before.
     for (const Group& g : groups) {
         playback->triggerEventsForItems(g.notes, g.duration, /*flushSound*/ fresh);
+        for (const EngravingItem* e : g.notes) {
+            const std::pair<int, size_t> struck { e->tick().ticks(), e->track() };
+            auto it = std::find_if(m_scrubStruck.begin(), m_scrubStruck.end(), [&struck](const auto& s) { return s.second == struck.second; });
+            if (it == m_scrubStruck.end()) {
+                m_scrubStruck.push_back(struck);
+            } else {
+                it->first = struck.first;
+            }
+        }
     }
 }

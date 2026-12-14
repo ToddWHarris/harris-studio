@@ -366,6 +366,22 @@ index 9bde8aa..eb51466 100644
  }
  
  ShortcutsModel::ShortcutsModel(QObject* parent)
+diff --git a/framework/ui/internal/guiapplication.cpp b/framework/ui/internal/guiapplication.cpp
+--- a/framework/ui/internal/guiapplication.cpp
++++ b/framework/ui/internal/guiapplication.cpp
+@@ -218,6 +218,12 @@
+         window->setVisible(false);
+         m_windows.erase(wit);
+         delete window;
++
++        // Harris Studio (LF-40): Qt deletes the window's score view and panels a moment later
++        // (deleteLater). Finish deleting them now, while this window's services still exist.
++        // Before this, closing one of two windows crashed the whole app because those views
++        // were deleted after their services were already gone.
++        QCoreApplication::sendPostedEvents(nullptr, QEvent::DeferredDelete);
+     }
+ 
+     // Engine quit
 diff --git a/framework/ui/internal/uiconfiguration.cpp b/framework/ui/internal/uiconfiguration.cpp
 index e004ebc..ebb0d5a 100644
 --- a/framework/ui/internal/uiconfiguration.cpp
@@ -486,6 +502,22 @@ index ff76055..58a6fca 100644
      }
  
      RowLayout {
+diff --git a/framework/uicomponents/qml/Muse/UiComponents/abstracttoolbarmodel.cpp b/framework/uicomponents/qml/Muse/UiComponents/abstracttoolbarmodel.cpp
+--- a/framework/uicomponents/qml/Muse/UiComponents/abstracttoolbarmodel.cpp
++++ b/framework/uicomponents/qml/Muse/UiComponents/abstracttoolbarmodel.cpp
+@@ -96,6 +96,12 @@
+ 
+ void AbstractToolBarModel::load()
+ {
++    // Harris Studio (LF-40): a toolbar from a window that was just closed can still be asked to reload
++    // (for example when another window opens). Its window's services are gone, so do nothing then.
++    if (!commandsState()) {
++        return;
++    }
++
+     commandsState()->commandStateChanged().onReceive(this, [this](const rcommand::Command& command, const rcommand::CommandState& state) {
+         onCommandStateChanged(command, state);
+     }, async::Asyncable::Mode::SetReplace);
 diff --git a/framework/uicomponents/qml/Muse/UiComponents/internal/GridViewDelegate.qml b/framework/uicomponents/qml/Muse/UiComponents/internal/GridViewDelegate.qml
 index 0074cd3..65f9b59 100644
 --- a/framework/uicomponents/qml/Muse/UiComponents/internal/GridViewDelegate.qml

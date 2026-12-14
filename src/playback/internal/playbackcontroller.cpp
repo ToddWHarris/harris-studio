@@ -402,7 +402,8 @@ void PlaybackController::playElements(const std::vector<const notation::Engravin
         return;
     }
 
-    if ((!configuration()->playNotesWhenEditing()) || (isMidi && !configuration()->playNotesOnMidiInput())) {
+    if (!params.midiThru // Harris Studio (LF-38): the MIDI keyboard always sounds in Speedy Entry
+        && ((!configuration()->playNotesWhenEditing()) || (isMidi && !configuration()->playNotesOnMidiInput()))) {
         return;
     }
 

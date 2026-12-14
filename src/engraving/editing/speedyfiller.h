@@ -16,11 +16,13 @@
 // find those filler rests so the screen view can leave them out while Speedy Entry is on (like the empty
 // space after the cursor in Finale). Printing, PDF and the saved file are not affected.
 
+#include "engraving/dom/chordrest.h"
 #include "engraving/dom/engravingitem.h"
 #include "engraving/dom/input.h"
 #include "engraving/dom/measure.h"
 #include "engraving/dom/notedot.h"
 #include "engraving/dom/rest.h"
+#include "engraving/dom/score.h"
 #include "engraving/dom/segment.h"
 
 namespace mu::engraving {
@@ -68,5 +70,37 @@ inline bool isSpeedyFillerRest(const EngravingItem* item, const SpeedyFillerRang
     }
     const Fraction t = toRest(e)->tick();
     return t >= r.from && t < r.to;
+}
+
+// Harris Studio (LF-38): Speedy Entry never changes notes that are already in the score. A note or rest
+// entered at the input position would replace (or cut short) whatever sounds there on the input track,
+// so Speedy Entry first asks: is there a note or chord (not a rest) on this track anywhere in
+// [from, from + len)? Rests may be replaced; notes must be deleted by the user first.
+inline bool speedyRangeHasNotes(const Score* score, track_idx_t track, const Fraction& from, const Fraction& len)
+{
+    if (!score || track == muse::nidx || len <= Fraction(0, 1)) {
+        return false;
+    }
+    const Fraction to = from + len;
+    const Measure* m = score->tick2measure(from);
+    if (!m) {
+        return false;
+    }
+    for (const Segment* s = m->first(SegmentType::ChordRest); s; s = s->next1(SegmentType::ChordRest)) {
+        if (s->tick() >= to) {
+            break;
+        }
+        const EngravingItem* e = s->element(track);
+        if (!e || !e->isChord()) {
+            continue;
+        }
+        const ChordRest* cr = toChordRest(e);
+        const Fraction start = s->tick();
+        const Fraction end = start + cr->actualTicks();
+        if (start < to && end > from) {
+            return true;
+        }
+    }
+    return false;
 }
 }

@@ -563,3 +563,70 @@ TEST_F(Engraving_SpeedyEntryTests, FillerRange_EarlierMeasureRestsAreDrawnWhenCu
     EXPECT_GT(rests, 0);
     EXPECT_EQ(filler, 0);
 }
+
+
+// Harris Studio (LF-38): Speedy Entry never overwrites notes already in the score. speedyRangeHasNotes is
+// what NotationNoteInput::setDuration asks before a duration key enters anything in Speedy Entry.
+TEST_F(Engraving_SpeedyEntryTests, NoOverwrite_EmptyMeasureIsFree)
+{
+    useEmptyScore();
+    // only rests in the measure: a duration key may fill them
+    EXPECT_FALSE(speedyRangeHasNotes(m_score, 0, Fraction(0, 1), Fraction(1, 4)));
+    EXPECT_FALSE(speedyRangeHasNotes(m_score, 0, Fraction(0, 1), Fraction(1, 1)));
+}
+
+TEST_F(Engraving_SpeedyEntryTests, NoOverwrite_NoteAtCursorIsProtected)
+{
+    useEmptyScore();
+    startSpeedy(m_score);
+    InputState& is = m_score->inputState();
+    is.setNotes({ NoteVal(72) });
+    speedyPress(m_score, DurationType::V_QUARTER); // C5 quarter on beat 1
+
+    // cursor back on beat 1: a quarter (note or rest) there would replace the C5
+    EXPECT_TRUE(speedyRangeHasNotes(m_score, 0, Fraction(0, 1), Fraction(1, 4)));
+    // an eighth starting on beat 1 would cut it short
+    EXPECT_TRUE(speedyRangeHasNotes(m_score, 0, Fraction(0, 1), Fraction(1, 8)));
+    // after it (beat 2 on) there are only rests
+    EXPECT_FALSE(speedyRangeHasNotes(m_score, 0, Fraction(1, 4), Fraction(3, 4)));
+    // another voice is free
+    EXPECT_FALSE(speedyRangeHasNotes(m_score, 1, Fraction(0, 1), Fraction(1, 4)));
+}
+
+TEST_F(Engraving_SpeedyEntryTests, NoOverwrite_LongValueReachingANoteIsProtected)
+{
+    useEmptyScore();
+    startSpeedy(m_score);
+    InputState& is = m_score->inputState();
+    speedyPress(m_score, DurationType::V_QUARTER); // rest on beat 1
+    is.setNotes({ NoteVal(67) });
+    speedyPress(m_score, DurationType::V_QUARTER); // G4 on beat 2
+
+    // a quarter on beat 1 only fills the rest
+    EXPECT_FALSE(speedyRangeHasNotes(m_score, 0, Fraction(0, 1), Fraction(1, 4)));
+    // a half on beat 1 would run over the G4
+    EXPECT_TRUE(speedyRangeHasNotes(m_score, 0, Fraction(0, 1), Fraction(1, 2)));
+    // starting in the middle of the G4 (beat 2 and a half) would shorten it
+    EXPECT_TRUE(speedyRangeHasNotes(m_score, 0, Fraction(3, 8), Fraction(1, 8)));
+}
+
+TEST_F(Engraving_SpeedyEntryTests, NoOverwrite_DeletedNotesCanBeEnteredAgain)
+{
+    useEmptyScore();
+    startSpeedy(m_score);
+    InputState& is = m_score->inputState();
+    is.setNotes({ NoteVal(72) });
+    speedyPress(m_score, DurationType::V_QUARTER);
+    ASSERT_TRUE(speedyRangeHasNotes(m_score, 0, Fraction(0, 1), Fraction(1, 4)));
+
+    // the user deletes the note (it becomes a rest), then the same place is free again
+    Segment* seg = m_measure->first(SegmentType::ChordRest);
+    ASSERT_TRUE(seg->element(0) && seg->element(0)->isChord());
+    m_score->startCmd(TranslatableString::untranslatable("delete"));
+    m_score->select(toChord(seg->element(0))->upNote(), SelectType::SINGLE, 0);
+    m_score->cmdDeleteSelection();
+    m_score->endCmd();
+    seg = m_measure->first(SegmentType::ChordRest);
+    ASSERT_TRUE(seg->element(0) && seg->element(0)->isRest());
+    EXPECT_FALSE(speedyRangeHasNotes(m_score, 0, Fraction(0, 1), Fraction(1, 4)));
+}

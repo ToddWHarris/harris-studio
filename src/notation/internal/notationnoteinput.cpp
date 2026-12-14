@@ -23,6 +23,7 @@
 
 #include "../notationerrors.h"
 
+#include "engraving/editing/speedyfiller.h"
 #include "engraving/dom/articulation.h"
 #include "engraving/dom/chord.h"
 #include "engraving/dom/drumset.h"
@@ -609,6 +610,13 @@ void NotationNoteInput::setDuration(DurationType duration)
     m_armedDuration.reset();
     m_armedRest.reset();
 
+    // Harris Studio (LF-38): a duration key (with keys held or not) only fills rests. If a note or chord is
+    // already there, nothing changes; delete it first, then enter it again.
+    if (speedy && speedyWouldChangeNotes(duration)) {
+        showSpeedyDeleteFirstMessage();
+        return;
+    }
+
     applyNoteValueChange(muse::TranslatableString("undoableAction", "Set duration"),
                          [this, duration, speedy](mu::engraving::Transaction& tx) {
         NoteInputState& is = score()->inputState();
@@ -871,6 +879,89 @@ void NotationNoteInput::setSpeedyEntry(bool on)
     }
 
     notifyAboutStateChanged();
+}
+
+// Harris Studio (LF-38): true when entering a note or rest of this duration at the Speedy Entry cursor would
+// replace or shorten a note or chord that is already in the score (on the input track).
+bool NotationNoteInput::speedyWouldChangeNotes(DurationType duration) const
+{
+    const InputState& is = score()->inputState();
+    if (!is.isValid() || is.beyondScore() || !is.segment()) {
+        return false; // a new measure is added; nothing is overwritten
+    }
+
+    TDuration d(duration);
+    const int dots = is.duration().dots(); // NoteInput::setDuration keeps the dots of the previous duration
+    if (dots > 0 && dots <= 4) {
+        d.setDots(dots);
+    }
+    Fraction len = d.fraction();
+    if (const ChordRest* cr = is.cr()) {
+        if (const Tuplet* t = cr->tuplet()) {
+            len = len / t->ratio();
+        }
+    }
+
+    return mu::engraving::speedyRangeHasNotes(score(), is.track(), is.tick(), len);
+}
+
+void NotationNoteInput::showSpeedyDeleteFirstMessage()
+{
+    const String text = muse::mtrc("notation", "Speedy Entry does not change notes that are already in the score. "
+                                               "To change them, select them and press Delete, then enter them again.");
+    announce(text);
+
+    static const std::string KEY = "HARRIS_SPEEDY_DELETE_FIRST";
+    if (m_speedyMessageOpen || !configuration()->needToShowMScoreError(KEY)) {
+        return;
+    }
+    auto inter = interactive();
+    if (!inter) {
+        return;
+    }
+    m_speedyMessageOpen = true;
+    inter->info(muse::trc("notation", "Delete the notes first"), text.toStdString(), {}, 0,
+                muse::IInteractive::Option::WithIcon | muse::IInteractive::Option::WithDontShowAgainCheckBox)
+    .onResolve(this, [this](const muse::IInteractive::Result& res) {
+        if (!res.showAgain()) {
+            configuration()->setNeedToShowMScoreError(KEY, false);
+        }
+        m_speedyMessageOpen = false;
+    });
+}
+
+// Harris Studio (LF-26): in Speedy Entry a click (or right-click) in the score never enters a note or rest. It
+// moves the input cursor to the chord or rest under the pointer, on the clicked staff, and selects it there.
+bool NotationNoteInput::moveInputPositionTo(const PointF& pos)
+{
+    Score* sc = score();
+    if (!sc || !isNoteInputMode()) {
+        return false;
+    }
+
+    InputState& is = sc->inputState();
+    mu::engraving::Position p;
+    if (!sc->getPosition(&p, pos, is.voice()) || !p.segment || p.beyondScore || p.staffIdx == muse::nidx) {
+        return false;
+    }
+
+    const track_idx_t track = p.staffIdx * VOICES + is.voice();
+    ChordRest* cr = p.segment->cr(track);
+    if (!cr) {
+        cr = sc->findCR(p.segment->tick(), track);
+    }
+    if (!cr) {
+        return false;
+    }
+
+    EngravingItem* target = cr;
+    if (cr->isChord()) {
+        target = toChord(cr)->upNote();
+    }
+
+    m_interaction->select({ target }, SelectType::SINGLE, p.staffIdx);
+    notifyAboutStateChanged();
+    return true;
 }
 
 void NotationNoteInput::setAccidental(AccidentalType accidentalType)

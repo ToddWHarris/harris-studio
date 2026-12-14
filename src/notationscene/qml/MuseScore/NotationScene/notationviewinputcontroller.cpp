@@ -100,8 +100,12 @@ void NotationViewInputController::init()
 
 void NotationViewInputController::deinit()
 {
-    if (commandsController()->viewController() == this) {
-        commandsController()->setViewController(nullptr);
+    // Harris Studio (LF-40): when one of two windows is closed, that window's services are removed
+    // before Qt deletes its score view, so the commands controller can already be gone here.
+    // Calling it without this check crashed the whole app (both windows) on Dec 13.
+    const std::shared_ptr<INotationCommandsController>& controller = commandsController();
+    if (controller && controller->viewController() == this) {
+        controller->setViewController(nullptr);
     }
 }
 
@@ -666,6 +670,20 @@ void NotationViewInputController::mousePressEvent(const PointerEvent& event)
 
     // note enter mode
     if (m_view->isNoteEnterMode()) {
+        // Harris Studio (LF-26): in Speedy Entry a click never adds a note or rest. Left or right click only moves
+        // the input cursor to the chord or rest under the pointer (and selects it). Notes come from the MIDI
+        // keyboard and the number keys only.
+        INotationNoteInputPtr noteInput = viewInteraction()->noteInput();
+        if (noteInput && noteInput->isSpeedyEntry()) {
+            if (button == engraving::RightButton) {
+                m_ignoreNextMouseContextMenuEvent = true;
+            }
+            if (button == engraving::LeftButton || button == engraving::RightButton) {
+                noteInput->moveInputPositionTo(logicPos);
+            }
+            return;
+        }
+
         handleClickInNoteInputMode(event);
         return;
     }
@@ -1406,6 +1424,12 @@ void NotationViewInputController::hoverMoveEvent(const HoverEvent& event)
     }
 
     if (oldPos == pos) {
+        return;
+    }
+
+    // Harris Studio (LF-26): no "click here to add a note" shadow note in Speedy Entry, because clicks don't add notes
+    if (INotationNoteInputPtr noteInput = viewInteraction()->noteInput(); noteInput && noteInput->isSpeedyEntry()) {
+        viewInteraction()->hideShadowNote();
         return;
     }
 

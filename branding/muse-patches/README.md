@@ -5,7 +5,7 @@
 Harris Studio needs a few edits inside it. They are kept here as a patch so the published source is
 complete and a fresh clone builds the same app.
 
-What the patch changes (19 files):
+What the patch changes (21 files):
 
 * Network is always off unless you set `HARRIS_STUDIO_ALLOW_NETWORK=1` (`framework/network`).
 * The remote control (MCP) server on 127.0.0.1:2212 is off by default. It follows the Preferences switch
@@ -19,6 +19,10 @@ What the patch changes (19 files):
   installed SoundFont (`framework/audio/engine/.../fluidresolver.cpp`).
 * Audio and MIDI client names read "Harris Studio" (ALSA, JACK, PipeWire) and the shortcuts file filter
   (`framework/audio`, `framework/midi`, `framework/shortcuts_v2`).
+* Closing one of two windows no longer crashes the app: when a window closes, its score view and panels are
+  deleted before that window's services are removed, and a toolbar left over from a closed window does nothing
+  when it is asked to reload (`framework/ui/internal/guiapplication.cpp`,
+  `framework/uicomponents/.../abstracttoolbarmodel.cpp`, LF-40).
 * The modern look: boxed toolbar groups and softer controls (`framework/uicomponents`, `framework/ui`).
 
 One more change is a file copy, not a patch: the icon font

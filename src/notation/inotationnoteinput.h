@@ -89,6 +89,8 @@ public:
     // PROTOTYPE, not verified: Speedy Entry mode (Input by duration with held-pitch semantics)
     virtual bool isSpeedyEntry() const = 0;
     virtual void setSpeedyEntry(bool on) = 0;
+    // Harris Studio (LF-26): in Speedy Entry a click only moves the input cursor (and selects there); returns false if nothing was hit
+    virtual bool moveInputPositionTo(const muse::PointF& pos) = 0;
     // PROTOTYPE, not verified: a Speedy tie that waits for the next entered note
     virtual bool speedyPendingTie() const = 0;
     virtual void setSpeedyPendingTie(bool on) = 0;

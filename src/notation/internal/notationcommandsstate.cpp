@@ -528,6 +528,7 @@ CommandState NotationCommandsState::doCommandState(const Command& command) const
         if (muse::contains(NOTE_INPUT_METHODS, command)) {
             return CommandState(controller()->isNoteInputAllowed(),
                                 controller()->isNoteInputMode()
+                                && !controller()->isSpeedyEntryMode() // Harris Studio (LF-26): only the Speedy button is lit
                                 && controller()->noteInputMethod() == NOTE_INPUT_METHODS.at(command));
         } else {
             return CommandState(controller()->isNoteInputAllowed(), false);

@@ -32,6 +32,7 @@
 
 #ifndef ENGRAVING_NO_ACCESSIBILITY
 #include "framework/accessibility/iaccessibilitycontroller.h"
+#include "interactive/iinteractive.h"
 #endif
 #include "draw/types/geometry.h"
 
@@ -50,6 +51,7 @@ class NotationNoteInput : public INotationNoteInput, public muse::Contextable, p
 #ifndef ENGRAVING_NO_ACCESSIBILITY
     muse::ContextInject<muse::accessibility::IAccessibilityController> accessibilityController = { this };
 #endif
+    muse::ContextInject<muse::IInteractive> interactive = { this }; // Harris Studio (LF-38)
 
 public:
     NotationNoteInput(const IGetScore* getScore, INotationInteraction* interaction, INotationUndoStackPtr undoStack,
@@ -106,6 +108,7 @@ public:
     // PROTOTYPE, not verified
     bool isSpeedyEntry() const override;
     void setSpeedyEntry(bool on) override;
+    bool moveInputPositionTo(const muse::PointF& pos) override; // Harris Studio (LF-26)
     bool speedyPendingTie() const override; // PROTOTYPE, not verified
     void setSpeedyPendingTie(bool on) override; // PROTOTYPE, not verified
     bool selectionLeftByNoteInput() const override; // Harris Studio
@@ -123,6 +126,11 @@ public:
     void setGetViewRectFunc(const std::function<muse::RectF()>& func);
 
 private:
+    // Harris Studio (LF-38): Speedy Entry never overwrites notes already in the score
+    bool speedyWouldChangeNotes(mu::engraving::DurationType duration) const;
+    void showSpeedyDeleteFirstMessage();
+    bool m_speedyMessageOpen = false;
+
     mu::engraving::Score* score() const;
 
     void applyNoteValueChange(const muse::TranslatableString& actionName, const std::function<void(mu::engraving::Transaction&)>& change);

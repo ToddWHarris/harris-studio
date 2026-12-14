@@ -6,6 +6,32 @@ Speedy Entry is a fast way to enter notes with a MIDI keyboard and the number ke
 
 Click the **Speedy Entry** button. It is the first button of the note input toolbar, in its own orange box. The status bar then shows an orange **SPEEDY ENTRY** badge with the current duration and voice. Press **Esc** to leave note input.
 
+While Speedy Entry is on, only the Speedy Entry button is lit. The blue **By duration** button is not, because clicking in the score does not enter notes (see below). Clicking **By duration** while Speedy Entry is on switches to ordinary By duration note input, where a click enters a note again.
+
+## Hearing the MIDI keyboard
+
+While Speedy Entry is on, every key you play on the MIDI keyboard (for example the KeyLab) sounds with the instrument of the staff the cursor is on. Move the cursor to another staff and the keyboard plays that instrument. A note sounds as long as you hold the key, at the strength you play it, and the sustain pedal works too.
+
+This works even when **Hear playback when adding, editing, and selecting notes**, **Play MIDI input** or **Play when setting pitch** are turned off in **Preferences > Note input > Note preview**, so you can turn those off to keep clicks quiet and still hear the keyboard. Playing keys never changes the score. The keys you hold are only entered when you press a duration number.
+
+The MIDI keyboard has to be chosen as the **MIDI input** device in **Preferences > Audio & MIDI**, and **Enable MIDI input** has to be on in **Preferences > Note input**.
+
+## Clicking in the score
+
+In Speedy Entry, a click never adds a note or a rest. Clicking (or right-clicking) on a note, a rest or an empty spot in a measure moves the cursor there, on the staff you clicked, and selects what is there. The gray "ghost" note that follows the mouse in ordinary note input is not shown, because a click does not enter anything.
+
+## Notes already in the score are safe
+
+Speedy Entry only fills rests. It never changes a note or chord that is already in the score:
+
+- If the cursor is on a note or chord, pressing a duration number does nothing, with or without keys held. A message **Delete the notes first** explains why. You can tick **Don't show this again**.
+- If the value you pick is long enough to run into a note further on, nothing is entered either. Pick a shorter value, or delete that note first.
+- Holding keys, pressing **0** (rest), **.** (dot), or picking a duration on the toolbar only gets the next entry ready. They do not change notes in the score.
+
+To change notes that are there: select them and press **Delete** (they become rests), put the cursor on the first rest, then hold the new note or chord on the MIDI keyboard and press the duration number.
+
+The Speedy editing keys in the next table are the exception. They are meant to change the note they work on: **t**, **=** and **Shift+T** (ties), **s**, **f**, **n**, **x**, **v** (accidentals), **Enter** and **Shift+Enter** with keys held (add to or replace the chord), **/** (beams), **g**, **;** and the backtick (grace notes). Undo (**Ctrl+Z**) takes back any of them.
+
 ## Entering notes
 
 | Key | What it does |
@@ -49,5 +75,5 @@ Finale's Speedy Entry tool works in a similar way. Here are the differences, in 
 
 ## Known limits
 
-- Not yet tested with a real MIDI keyboard. Holding keys was simulated in testing.
+- Hearing the keyboard, clicks that only move the cursor, and the "notes already in the score are safe" rule were tested on the build computer with a virtual MIDI keyboard and automatic tests, not yet with a real KeyLab. Please report anything that sounds or behaves differently on your keyboard.
 - If you saved a custom note input toolbar before, reset it (Customize toolbar > Reset) to see the Speedy Entry button.

@@ -761,6 +761,9 @@ muse::Ret NotationActionController::toggleNoteInput(NoteInputMethod method)
 
     if (!noteInput->isNoteInputMode()) {
         noteInput->startNoteInput(method);
+    } else if (noteInput->isSpeedyEntry() && method == NoteInputMethod::BY_DURATION) {
+        // Harris Studio (LF-26): from Speedy Entry, the By duration button switches to plain By duration input
+        noteInput->setSpeedyEntry(false);
     } else if (noteInput->usingNoteInputMethod(method)) {
         noteInput->endNoteInput();
     } else {
@@ -1449,6 +1452,13 @@ muse::Ret NotationActionController::putNote(const muse::rcommand::Params& params
 
     float posX = params.at("pos_x").toFloat();
     float posY = params.at("pos_y").toFloat();
+
+    // Harris Studio (LF-26): Speedy Entry never puts a note or rest where the score is clicked; it only moves the cursor
+    if (isSpeedyEntryMode()) {
+        noteInput->moveInputPositionTo(PointF(posX, posY));
+        return muse::make_ok();
+    }
+
     bool replace = params.at("replace", Val(false)).toBool();
     bool insert = params.at("insert", Val(false)).toBool();
 
@@ -1492,6 +1502,12 @@ muse::Ret NotationActionController::removeNote(const muse::rcommand::Params& par
     float posY = params.at("pos_y").toFloat();
 
     PointF pos = PointF(posX, posY);
+
+    // Harris Studio (LF-26): a right-click in Speedy Entry only moves the cursor; delete notes with the Delete key
+    if (isSpeedyEntryMode()) {
+        noteInput->moveInputPositionTo(pos);
+        return muse::make_ok();
+    }
 
     auto removeNote = [this, noteInput, pos]() {
         noteInput->removeNote(pos);

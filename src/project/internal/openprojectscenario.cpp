@@ -22,7 +22,9 @@
 
 #include "openprojectscenario.h"
 
+#include <QDateTime>
 #include <QFile>
+#include <QFileInfo>
 #include <QTimer>
 #include <QUrlQuery>
 
@@ -348,6 +350,24 @@ Promise<Ret> OpenProjectScenario::openProject(const muse::io::path_t& givenPath,
     });
 }
 
+//! Harris Studio: the autosave of a score is read in the format it is really stored in on disk.
+//! A score kept as an unpacked folder named "Name.mscz" gets a zipped autosave "Name.mscz.autosave",
+//! but it used to be read back as a folder, so it always failed as an "empty document" and the
+//! unsaved edits in it could not be recovered.
+static std::string autoSaveFormatOnDisk(const muse::io::path_t& autoSavePath, const std::string& projectFormat)
+{
+    const QFileInfo info(autoSavePath.toQString());
+    if (info.isDir()) {
+        return mu::engraving::MSCX;
+    }
+
+    if (projectFormat == mu::engraving::MSCS) {
+        return projectFormat;
+    }
+
+    return mu::engraving::MSCZ;
+}
+
 Promise<RetVal<INotationProjectPtr> > OpenProjectScenario::loadProject(const muse::io::path_t& filePath)
 {
     TRACEFUNC;
@@ -358,21 +378,67 @@ Promise<RetVal<INotationProjectPtr> > OpenProjectScenario::loadProject(const mus
     }
 
     const bool hasUnsavedChanges = projectAutoSaver()->projectHasUnsavedChanges(filePath);
-
-    const muse::io::path_t loadPath = hasUnsavedChanges ? projectAutoSaver()->projectAutoSavePath(filePath) : filePath;
     const std::string format = io::suffix(filePath);
 
-    return loadWithFallback(project, loadPath, format)
-           .then<RetVal<INotationProjectPtr> >(this, [this, project, filePath, hasUnsavedChanges](const Ret& result, auto resolve) {
-        if (!result) {
-            return resolve(RetVal<INotationProjectPtr>(result));
-        }
+    if (hasUnsavedChanges) {
+        const muse::io::path_t autoSavePath = projectAutoSaver()->projectAutoSavePath(filePath);
+        const std::string autoSaveFormat = autoSaveFormatOnDisk(autoSavePath, format);
 
-        if (hasUnsavedChanges) {
+        Ret autoSaveRet = project->load(autoSavePath, OpenParams(), autoSaveFormat);
+        if (autoSaveRet) {
             //! NOTE: redirect the project to the original file path
             project->setPath(filePath);
 
             project->markAsUnsaved();
+
+            if (projectAutoSaver()->isAutosaveOfNewlyCreatedProject(filePath)) {
+                project->markAsNewlyCreated();
+            }
+
+            return resolvedPromise(RetVal<INotationProjectPtr>::make_ok(project));
+        }
+
+        //! Harris Studio: an autosave that cannot be read must never stop the score from opening.
+        //! Keep the autosave under a new name (nothing is deleted), open the last saved version
+        //! of the score instead, and tell the user where the autosave was kept.
+        LOGE() << "[autosave] could not read the autosave " << autoSavePath << ", err: " << autoSaveRet.toString()
+               << "; opening the saved score instead";
+
+        const muse::io::path_t keptPath = autoSavePath.toQString() + "-unreadable-"
+                                          + QDateTime::currentDateTime().toString("yyyyMMdd-HHmmss");
+        const Ret moveRet = fileSystem()->move(autoSavePath, keptPath, false);
+        if (!moveRet) {
+            LOGE() << "[autosave] could not keep the unreadable autosave as " << keptPath << ", err: " << moveRet.toString();
+        }
+        const muse::io::path_t shownPath = moveRet ? keptPath : autoSavePath;
+
+        return loadWithFallback(project, filePath, format)
+               .then<RetVal<INotationProjectPtr> >(this, [this, project, filePath, shownPath](const Ret& result, auto resolve) {
+            if (!result) {
+                return resolve(RetVal<INotationProjectPtr>(result));
+            }
+
+            if (projectAutoSaver()->isAutosaveOfNewlyCreatedProject(filePath)) {
+                project->markAsNewlyCreated();
+            }
+
+            IInteractive::Text text;
+            text.text = muse::qtrc("project", "Harris Studio found an automatic backup of unsaved changes for this score "
+                                              "but could not read it, so it opened the last saved version. "
+                                              "Your score file was not changed. The backup was kept here:\n%1")
+                        .arg(io::toNativeSeparators(shownPath).toQString()).toStdString();
+            (void)interactive()->warning(muse::trc("project", "Unsaved changes could not be recovered"), text,
+                                   { interactive()->buttonData(IInteractive::Button::Ok) },
+                                   int(IInteractive::Button::Ok));
+
+            return resolve(RetVal<INotationProjectPtr>::make_ok(project));
+        });
+    }
+
+    return loadWithFallback(project, filePath, format)
+           .then<RetVal<INotationProjectPtr> >(this, [this, project, filePath](const Ret& result, auto resolve) {
+        if (!result) {
+            return resolve(RetVal<INotationProjectPtr>(result));
         }
 
         if (projectAutoSaver()->isAutosaveOfNewlyCreatedProject(filePath)) {
@@ -921,19 +987,12 @@ void OpenProjectScenario::warnProjectCriticallyCorrupted(const String& projectNa
 {
     std::string title = muse::mtrc("project", "File “%1” is corrupted and cannot be opened").arg(projectName).toStdString();
     IInteractive::Text text;
-    text.text = muse::trc("project", "Get help for this issue on MuseScore.org.");
+    //! Harris Studio: no "Get help" link to MuseScore.org here. Help stays offline, and this dialog
+    //! no longer starts a web browser.
+    text.text = muse::trc("project", "Your file was not changed. Show details tells what could not be read.");
     text.detailedText = errorText;
 
-    IInteractive::ButtonData getHelpBtn(IInteractive::Button::CustomButton, muse::trc("project", "Get help"), true /*accent*/);
-
-    interactive()->error(title, text, {
-        interactive()->buttonData(IInteractive::Button::Cancel),
-        getHelpBtn
-    }, getHelpBtn.btn).onResolve(this, [this, getHelpBtn](const IInteractive::Result& res) {
-        if (res.isButton(getHelpBtn.btn)) {
-            platformInteractive()->openUrl(configuration()->supportForumUrl());
-        }
-    });
+    interactive()->error(title, text, { interactive()->buttonData(IInteractive::Button::Ok) }, int(IInteractive::Button::Ok));
 }
 
 void OpenProjectScenario::warnProjectCannotBeOpened(const Ret& ret, const muse::io::path_t& filepath)

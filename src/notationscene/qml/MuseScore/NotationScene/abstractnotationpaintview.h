@@ -25,6 +25,8 @@
 #include <QPointer>
 #include <QTimer>
 #include <QElapsedTimer>
+#include <utility>
+#include <vector>
 #include <qqmlintegration.h>
 
 #include "uicomponents/qml/Muse/UiComponents/quickpaintedview.h"
@@ -336,6 +338,9 @@ private:
     bool m_scrubMouseDown = false;
     int m_scrubLastTick = -1;
     int m_scrubLastStaff = -2;
+    // Harris Studio: every track struck during this scrub, with the tick it was last struck at (tick, track),
+    // so stopping can cut off all of them, not only the ones sounding at the final pointer position
+    std::vector<std::pair<int, size_t> > m_scrubStruck;
 
     QPointer<QDrag> m_outgoingDrag;
     bool m_isMainView = false;

@@ -126,6 +126,7 @@ public:
 
         std::optional<muse::mpe::duration_t> duration; // no duration -> use default
         bool flushSound = true;
+        bool midiThru = false; // Harris Studio (LF-38): Speedy Entry MIDI thru plays even when "Play notes when editing" is off
     };
 
     virtual void playElements(const std::vector<const engraving::EngravingItem*>& elements,
