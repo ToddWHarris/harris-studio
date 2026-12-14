@@ -236,7 +236,9 @@ bool OpenProjectScenario::isFileSupported(const muse::io::path_t& path) const
 Promise<Ret> OpenProjectScenario::openProject(const muse::rcommand::Params& params)
 {
     const QString url = params.at("url").toQString();
-    const QString displayNameOverride = params.at("display_name").toQString();
+    // Harris Studio: display_name is optional (remote control clients often leave it out)
+    const auto displayNameIt = params.find("display_name");
+    const QString displayNameOverride = displayNameIt != params.end() ? displayNameIt->second.toQString() : QString();
 
     return openProject(ProjectFile(QUrl(url), displayNameOverride))
            .then<Ret>(this, [](const Ret& ret, auto resolve) {

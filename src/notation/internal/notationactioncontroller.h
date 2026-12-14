@@ -178,6 +178,9 @@ private:
     muse::Ret putRestToSelection();
 
     muse::RetVal<RequestNoteInputStateCommand::Output> requestNoteInputState() const;
+    muse::RetVal<ReadScoreSummaryCommand::Output> readScoreSummary() const;
+    muse::RetVal<ReadMeasuresCommand::Output> readMeasures(const ReadMeasuresCommand& command) const;
+    muse::RetVal<ReadSelectionCommand::Output> readSelection(const ReadSelectionCommand& command) const;
 
     muse::Ret addNote(const AddNoteCommand& command);
     muse::Ret addNote(NoteName noteName, NoteAddingMode addingMode);

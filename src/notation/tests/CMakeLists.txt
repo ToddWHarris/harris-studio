@@ -31,6 +31,7 @@ set(MODULE_TEST_SRC
     ${CMAKE_CURRENT_LIST_DIR}/viewtransform_tests.cpp
     ${CMAKE_CURRENT_LIST_DIR}/viewtypes_tests.cpp
     ${CMAKE_CURRENT_LIST_DIR}/scorebookmarks_tests.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/scorereader_tests.cpp
 
     ${CMAKE_CURRENT_LIST_DIR}/mocks/clipboardmock.h
     ${CMAKE_CURRENT_LIST_DIR}/mocks/notationconfigurationmock.h

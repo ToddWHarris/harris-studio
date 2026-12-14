@@ -21,6 +21,10 @@
  */
 #include "generalpreferencesmodel.h"
 
+#include <cstdlib>
+
+#include "settings.h"
+
 #include "languages/languageserrors.h"
 
 #include "log.h"
@@ -29,6 +33,11 @@
 using namespace mu::preferences;
 using namespace muse;
 using namespace muse::languages;
+
+// Harris Studio: the same key is read by muse/framework/rcontrol (rcontrolmodule.cpp), which starts and
+// stops the local MCP server when it changes. Off by default.
+static const Settings::Key REMOTE_CONTROL_ENABLED("rcontrol", "rcontrol/remoteControlEnabled");
+static const char* REMOTE_CONTROL_URL = "http://127.0.0.1:2212/mcp";
 
 GeneralPreferencesModel::GeneralPreferencesModel(QObject* parent)
     : QObject(parent), muse::Contextable(muse::iocCtxForQmlObject(this))
@@ -56,6 +65,10 @@ void GeneralPreferencesModel::load()
 
     configuration()->welcomeDialogShowOnStartupChanged().onNotify(this, [this]() {
         emit showWelcomeDialogChanged();
+    });
+
+    settings()->valueChanged(REMOTE_CONTROL_ENABLED).onReceive(this, [this](const Val&) {
+        emit remoteControlEnabledChanged();
     });
 
     updateConfiguration()->needCheckForUpdateChanged().onNotify(this, [this]() {
@@ -261,6 +274,35 @@ void GeneralPreferencesModel::setShowWelcomeDialog(bool show)
     }
 
     configuration()->setWelcomeDialogShowOnStartup(show);
+}
+
+bool GeneralPreferencesModel::remoteControlEnabled() const
+{
+    return settings()->value(REMOTE_CONTROL_ENABLED).toBool();
+}
+
+void GeneralPreferencesModel::setRemoteControlEnabled(bool enabled)
+{
+    if (remoteControlEnabled() == enabled) {
+        return;
+    }
+
+    settings()->setSharedValue(REMOTE_CONTROL_ENABLED, Val(enabled));
+}
+
+QString GeneralPreferencesModel::remoteControlUrl() const
+{
+    return QString::fromLatin1(REMOTE_CONTROL_URL);
+}
+
+QString GeneralPreferencesModel::remoteControlEnvOverride() const
+{
+    // "1" or "0" when HARRIS_STUDIO_REMOTE_CONTROL overrides the switch for this session, else empty
+    const char* env = std::getenv("HARRIS_STUDIO_REMOTE_CONTROL");
+    if (env && (std::string(env) == "1" || std::string(env) == "0")) {
+        return QString::fromLatin1(env);
+    }
+    return QString();
 }
 
 bool GeneralPreferencesModel::isAppUpdatable() const

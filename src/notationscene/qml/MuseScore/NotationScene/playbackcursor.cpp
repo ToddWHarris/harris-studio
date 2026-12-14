@@ -22,6 +22,8 @@
 
 #include "playbackcursor.h"
 
+#include <algorithm>
+
 #include "draw/painter.h"
 
 #include "engraving/dom/measure.h"
@@ -117,6 +119,17 @@ muse::RectF PlaybackCursor::resolveCursorRectByTick(int _tick) const
                ? segmentStartX + (segmentEndX - segmentStartX) * double(tick - startTick) / double(durationTicks)
                : segmentStartX;
     };
+
+    // Harris Studio: some layouts replace every System without sending a score change. Saving
+    // does this: the thumbnail is drawn by switching a continuous view to page view and back.
+    // Drop the cache when its system is gone; a stale pointer here crashed Play right after Save.
+    if (m_cache.system) {
+        const std::vector<System*>& systems = score->systems();
+        if (std::find(systems.cbegin(), systems.cend(), m_cache.system) == systems.cend()
+            || (m_cache.measure && m_cache.measure->system() != m_cache.system)) {
+            m_cache.clear();
+        }
+    }
 
     const Fraction tick = Fraction::fromTicks(_tick);
 

@@ -22,6 +22,9 @@
 
 #include "notationactioncontroller.h"
 
+#include "scorereader.h"
+#include "project/inotationproject.h"
+
 #include "global/containers.h"
 #include "global/io/file.h"
 #include "global/translation.h"
@@ -141,6 +144,9 @@ void NotationActionController::init()
     registerCommand<ToggleRestCommand>([this]() { return toggleRest(); });
 
     registerRequestCommand<RequestNoteInputStateCommand>(&Controller::requestNoteInputState);
+    registerRequestCommand<ReadScoreSummaryCommand>(&Controller::readScoreSummary);
+    registerRequestCommand<ReadMeasuresCommand>(&Controller::readMeasures);
+    registerRequestCommand<ReadSelectionCommand>(&Controller::readSelection);
 
     registerCommand<AddNoteCommand>(&Controller::addNote);
 
@@ -818,6 +824,64 @@ muse::RetVal<RequestNoteInputStateCommand::Output> NotationActionController::req
     }
 
     return muse::RetVal<RequestNoteInputStateCommand::Output>::make_ok(output);
+}
+
+// Harris Studio: read-back commands for the remote control. These only read the score: no edit, no undo
+// step, and the saved/unsaved state does not change.
+muse::RetVal<ReadScoreSummaryCommand::Output> NotationActionController::readScoreSummary() const
+{
+    const mu::engraving::Score* score = currentNotationScore();
+    if (!score) {
+        return muse::RetVal<ReadScoreSummaryCommand::Output>::make_ret(Ret::Code::InternalError);
+    }
+
+    ScoreReader::ProjectInfo info;
+    if (project::INotationProjectPtr project = projectSession()->project()) {
+        info.path = project->path().toStdString();
+        info.displayName = project->displayName().toStdString();
+        info.dirty = project->isNeedSave();
+    }
+
+    ReadScoreSummaryCommand::Output output;
+    output.score = ScoreReader::summary(score->masterScore(), info);
+    return muse::RetVal<ReadScoreSummaryCommand::Output>::make_ok(output);
+}
+
+muse::RetVal<ReadMeasuresCommand::Output> NotationActionController::readMeasures(const ReadMeasuresCommand& command) const
+{
+    const mu::engraving::Score* score = currentNotationScore();
+    if (!score) {
+        return muse::RetVal<ReadMeasuresCommand::Output>::make_ret(Ret::Code::InternalError);
+    }
+
+    ScoreReader::MeasuresOptions o;
+    o.from = command.from;
+    o.to = command.to;
+    o.part = command.part;
+    o.staff = command.staff;
+    o.voice = command.voice;
+    o.maxEvents = command.max_events;
+    o.pitchMode = ScoreReader::pitchModeFromString(command.pitch);
+    o.text = command.format == "text";
+
+    ReadMeasuresCommand::Output output;
+    output.result = ScoreReader::measures(score, o);
+    return muse::RetVal<ReadMeasuresCommand::Output>::make_ok(output);
+}
+
+muse::RetVal<ReadSelectionCommand::Output> NotationActionController::readSelection(const ReadSelectionCommand& command) const
+{
+    const mu::engraving::Score* score = currentNotationScore();
+    if (!score) {
+        return muse::RetVal<ReadSelectionCommand::Output>::make_ret(Ret::Code::InternalError);
+    }
+
+    INotationNoteInputPtr noteInput = currentNotationNoteInput();
+    const bool inputMode = noteInput && noteInput->isNoteInputMode();
+
+    ReadSelectionCommand::Output output;
+    output.selection = ScoreReader::selection(score, inputMode, ScoreReader::pitchModeFromString(command.pitch), command.max_events);
+    return muse::RetVal<ReadSelectionCommand::Output>::make_ok(output);
 }
 
 muse::Ret NotationActionController::flipSelection()

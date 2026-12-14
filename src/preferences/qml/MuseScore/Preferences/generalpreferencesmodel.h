@@ -62,6 +62,11 @@ class GeneralPreferencesModel : public QObject, public muse::Contextable, public
 
     Q_PROPERTY(bool showWelcomeDialog READ showWelcomeDialog WRITE setShowWelcomeDialog NOTIFY showWelcomeDialogChanged)
 
+    // Harris Studio: local remote control (MCP server) for AI assistants and scripts
+    Q_PROPERTY(bool remoteControlEnabled READ remoteControlEnabled WRITE setRemoteControlEnabled NOTIFY remoteControlEnabledChanged)
+    Q_PROPERTY(QString remoteControlUrl READ remoteControlUrl CONSTANT)
+    Q_PROPERTY(QString remoteControlEnvOverride READ remoteControlEnvOverride CONSTANT)
+
     Q_PROPERTY(
         bool needCheckForNewAppVersion READ needCheckForNewAppVersion WRITE setNeedCheckForNewAppVersion NOTIFY needCheckForNewAppVersionChanged)
     Q_PROPERTY(
@@ -98,6 +103,11 @@ public:
     bool showWelcomeDialog() const;
     void setShowWelcomeDialog(bool show);
 
+    bool remoteControlEnabled() const;
+    void setRemoteControlEnabled(bool enabled);
+    QString remoteControlUrl() const;
+    QString remoteControlEnvOverride() const;
+
     bool needCheckForNewAppVersion() const;
     bool autoUpdateNewAppVersion() const;
     Q_INVOKABLE bool isAppUpdatable() const;
@@ -128,6 +138,7 @@ signals:
     void startupScorePathChanged();
 
     void showWelcomeDialogChanged();
+    void remoteControlEnabledChanged();
 
     void needCheckForNewAppVersionChanged(bool value);
     void autoUpdateNewAppVersionChanged(bool value);

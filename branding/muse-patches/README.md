@@ -5,10 +5,16 @@
 Harris Studio needs a few edits inside it. They are kept here as a patch so the published source is
 complete and a fresh clone builds the same app.
 
-What the patch changes (16 files):
+What the patch changes (19 files):
 
-* Network is always off unless you set `HARRIS_STUDIO_ALLOW_NETWORK=1`, and the remote control port is off
-  unless you set `HARRIS_STUDIO_REMOTE_CONTROL=1` (`framework/network`, `framework/rcontrol`).
+* Network is always off unless you set `HARRIS_STUDIO_ALLOW_NETWORK=1` (`framework/network`).
+* The remote control (MCP) server on 127.0.0.1:2212 is off by default. It follows the Preferences switch
+  "Allow AI assistants and scripts to control Harris Studio (this computer only)" (settings key
+  `rcontrol/remoteControlEnabled`) and starts and stops live; `HARRIS_STUDIO_REMOTE_CONTROL=1` or `=0` overrides
+  it for one session. MCP tool titles drop the menu "&" mnemonics, and tools for online services (publish, save to
+  cloud, share audio, online sounds, MuseSampler) are left out of the tool list and refused (`framework/rcontrol`).
+* Typed commands: list and map fields (`ValList`, `ValMap`) now get the right MCP schema type ("array", "object")
+  instead of falling through to the wrong type (`framework/rcommand/typedcommand.h`).
 * SoundFont fallback: when MuseScore's default "MS Basic" SoundFont is not installed, play with another
   installed SoundFont (`framework/audio/engine/.../fluidresolver.cpp`).
 * Audio and MIDI client names read "Harris Studio" (ALSA, JACK, PipeWire) and the shortcuts file filter

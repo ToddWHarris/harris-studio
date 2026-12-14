@@ -45,7 +45,7 @@ static const std::vector<CommandInfo> s_commandInfos = {
         TranslatableString("project", "Open a project"),
         InputSchema({
             { "url", Arg(DataType::String, u"URL of the project to open (optional)") },
-            { "display_name", Arg(DataType::String, u"Display name of the project (optional)") },
+            { "display_name", Arg(DataType::String, "Display name of the project (optional)", Presence::Optional) },
         }),
         Decoration(IconCode::Code::OPEN_FILE)
     },

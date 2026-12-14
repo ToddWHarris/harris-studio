@@ -83,6 +83,15 @@ PreferencesPage {
             navigation.order: root.navigationOrderStart + 3
         }
 
+        SeparatorLine { }
+
+        RemoteControlMcpSection {
+            model: preferencesModel
+
+            navigation.section: root.navigationSection
+            navigation.order: root.navigationOrderStart + 5
+        }
+
         /*
          * TODO: https://github.com/musescore/MuseScore/issues/9807
         KeyboardLayoutsSection {
@@ -120,9 +129,11 @@ PreferencesPage {
             }
         }*/
 
-        SeparatorLine { }
+        // Harris Studio: no update checker (offline), so the section is hidden when it has nothing to offer
+        SeparatorLine { visible: preferencesModel.isAppUpdatable() }
 
         AutomaticUpdateSection {
+            visible: preferencesModel.isAppUpdatable()
             isAppUpdatable: preferencesModel.isAppUpdatable()
             needCheckForNewAppVersion: preferencesModel.needCheckForNewAppVersion
             autoUpdateNewAppVersion: preferencesModel.autoUpdateNewAppVersion

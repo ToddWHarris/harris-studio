@@ -77,9 +77,31 @@ Keep every MuseScore copyright notice. Keep `LICENSE.txt` (GPLv3). Keep the Abou
 ## The muse/ patch (all framework edits)
 All of our edits inside `muse/` are in `branding/muse-patches/0001-harris-studio-muse-framework.patch`
 (see `branding/muse-patches/README.md`). Apply it with `buildscripts/harris-studio/apply-muse-patches.sh`
-before you configure the build. It covers the offline behaviour (network always offline, remote-control
-port off, `framework/network/internal/networkconfiguration.cpp` and `framework/rcontrol/rcontrolmodule.cpp`),
-the SoundFont fallback below, the audio and MIDI client names, and the modern look QML.
+before you configure the build. It covers the offline behaviour (network always offline,
+`framework/network/internal/networkconfiguration.cpp`), the remote-control switch below
+(`framework/rcontrol`), the SoundFont fallback below, the audio and MIDI client names, and the modern look QML.
+
+## Plugins, command line and remote control (Dec 10, 2026)
+All three come from MuseScore and stay on in the release build; the handbook chapter
+`branding/handbook/chapters/16-plugins-command-line-remote-control.md` explains them for users.
+* Plugins: Extensions menu and the Home > Plugins page, no online store. The bundle ships the example
+  `branding/plugins/count-notes.qml` in `share/mscore-5.0/plugins/count-notes/`.
+* Command line: `-o`, `-j` and the other converter options. `-platform <name>` (for example `offscreen`) is now
+  left to Qt instead of being read as a score file (`src/app/internal/commandlineparser.cpp`, `src/app/main.cpp`).
+* Remote control: the MCP server (`muse/framework/rcontrol`, streamable HTTP on `http://127.0.0.1:2212/mcp`,
+  localhost only, Origin checked) follows Preferences > General > "Allow AI assistants and scripts to control
+  Harris Studio (this computer only)", settings key `rcontrol/remoteControlEnabled`, off by default. It starts and
+  stops live. `HARRIS_STUDIO_REMOTE_CONTROL=1` forces it on and `=0` forces it off for one session. Every
+  rcommand command with MCP availability becomes a tool (317 with the example plugin enabled), and enabled
+  plugins appear as `extension.plugin.v1.<path>.main` tools.
+* Remote control, reading a score: `notation.read-score-summary`, `notation.read-measures` and
+  `notation.read-selection` (`src/notation/notationcommands.h`, handlers in `notationactioncontroller.cpp`, the
+  reader in `src/notation/internal/scorereader.cpp`, tests in `src/notation/tests/scorereader_tests.cpp`). They only
+  read the score (no undo step, no change to the unsaved state). Measures are counted from 1 including a pickup;
+  pitches are concert pitch with the written pitch added on transposing staves; answers page by whole measures.
+  `project.open` no longer needs `display_name`. Tools for online services are hidden (see the muse/ patch).
+  Known limits: tools that open a dialog (for example `notation.open-staff-properties`) wait for a person;
+  with a second score window open, the server stays with the first window.
 
 ## SoundFont playback fallback (part of the muse/ patch)
 The muse/ patch edits

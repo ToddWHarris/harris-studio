@@ -18,6 +18,8 @@ cp "$SRC/branding/soundfonts/README-SoundFonts.txt" "$T/share/mscore-5.0/sound/"
 cp "$SRC/branding/soundfonts/MuseScore_General.sf3" "$SRC/branding/soundfonts/MuseScore_General-LICENSE.md" "$T/share/mscore-5.0/sound/"
 cp "$SRC/branding/soundfonts/THIRD-PARTY-SoundFonts.txt" "$T/licenses/"
 cp -a "$HB" "$T/share/mscore-5.0/handbook"
+mkdir -p "$T/share/mscore-5.0/plugins/count-notes"
+cp "$SRC/branding/plugins/count-notes.qml" "$T/share/mscore-5.0/plugins/count-notes/"
 ln -s share/mscore-5.0/handbook "$T/Handbook"
 ln -s share/mscore-5.0/sound "$T/SoundFonts"
 install -m 755 "$B/src/app/$SLUG" "$T/bin/$SLUG"; strip "$T/bin/$SLUG"
@@ -47,13 +49,19 @@ Music notation software built on MuseScore Studio (musescore.org), GPLv3. It use
 It is its own app: own name, icon, settings and data folders. It is not made or endorsed by MuseScore Limited.
 
 Run it:    ./$SLUG              (or ./$SLUG some-score.mscz)
-Settings:  ~/.config/$ID/   data: ~/.local/share/$ID/   documents: ~/Documents/${ID}5Development/
+Settings:  ~/.config/$ID/   data: ~/.local/share/$ID/   documents: ~/Documents/${ID}5/
            On the first start, settings from the old Harris Score folders are copied over (the old folders stay).
            MuseScore's own folders are never read or written.
 Opens:     .mscz .mscx MusicXML (.musicxml .mxl .xml) MIDI.
 Offline:   no update checker, no MuseScore.com sign-in/upload/score manager, no news, no Muse Sounds downloads,
-           no telemetry, and no open network port. Developers can allow network with HARRIS_STUDIO_ALLOW_NETWORK=1
-           and turn on the local remote-control port with HARRIS_STUDIO_REMOTE_CONTROL=1.
+           no telemetry, and no open network port. Developers can allow network with HARRIS_STUDIO_ALLOW_NETWORK=1.
+Plugins:   Extensions > Manage extensions. Put .qml plugins in ~/Documents/${ID}5/Plugins. The example
+           "Count notes" plugin is included. No online plugin store.
+Commands:  ./$SLUG -platform offscreen -o song.pdf song.mscz   (also .musicxml .mp3 .wav .png .mid ...)
+           ./$SLUG -platform offscreen -j jobs.json            (batch job, see the handbook)
+Remote:    Preferences > General > "Allow AI assistants and scripts to control $NAME (this computer only)"
+           starts an MCP server at http://127.0.0.1:2212/mcp (off by default, this computer only).
+           HARRIS_STUDIO_REMOTE_CONTROL=1 forces it on for one session, =0 forces it off.
 Handbook:  Help > Handbook (F1) opens the offline handbook (folder Handbook/). Adapted from the MuseScore Studio
            Handbook (CC BY-SA 4.0); see Handbook/license.html.
 Sound:     GeneralUser GS is bundled in SoundFonts/ and is the default. MuseScore General is bundled too.

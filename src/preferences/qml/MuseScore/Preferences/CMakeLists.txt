@@ -120,6 +120,7 @@ qt_add_qml_module(preferences_qml
         internal/ProgramStartSection.qml
         internal/PublishMuseScoreComSection.qml
         internal/RemoteControlSection.qml
+        internal/RemoteControlMcpSection.qml
         internal/SaveToCloudSection.qml
         internal/ScrollPagesSection.qml
         internal/ThemeAdditionalOptionsSection.qml

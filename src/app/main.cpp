@@ -21,6 +21,7 @@
  */
 
 #include <csignal>
+#include <string>
 
 #include <QApplication>
 #include <QStyleHints>
@@ -252,6 +253,16 @@ int main(int argc, char** argv)
     }
 
 #ifdef Q_OS_LINUX
+    // Harris Studio: "-platform <name>" on the command line (for example "-platform offscreen" for
+    // headless conversion on a computer without a display) counts like MU_QT_QPA_PLATFORM=<name>.
+    for (int i = 1; i + 1 < argc; ++i) {
+        const std::string a = argv[i];
+        if ((a == "-platform" || a == "--platform") && qEnvironmentVariable("MU_QT_QPA_PLATFORM").isEmpty()) {
+            qputenv("MU_QT_QPA_PLATFORM", argv[i + 1]);
+            break;
+        }
+    }
+
     if (qEnvironmentVariable("MU_QT_QPA_PLATFORM") != "offscreen") {
         qputenv("QT_QPA_PLATFORMTHEME", "gtk3");
     }

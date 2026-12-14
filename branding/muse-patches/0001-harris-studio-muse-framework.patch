@@ -141,34 +141,218 @@ index 63eee54..a4c655e 100644
      return m_offline;
  }
  
+diff --git a/framework/rcommand/typedcommand.h b/framework/rcommand/typedcommand.h
+index 5fd2e7d..a42ad92 100644
+--- a/framework/rcommand/typedcommand.h
++++ b/framework/rcommand/typedcommand.h
+@@ -226,9 +226,11 @@ DataType dataType()
+         return DataType::String;
+     } else if constexpr (std::is_enum<T>::value) {
+         return DataType::Enum;
+-    } else if constexpr (std::is_same<T, std::vector<T> >::value) {
++    } else if constexpr (std::is_same<T, ValList>::value) {
++        // Harris Studio: the old checks (T == std::vector<T>) could never be true, so list and map
++        // fields did not compile. Lists and maps of Val are what MCP read-back commands return.
+         return DataType::List;
+-    } else if constexpr (std::is_same<T, std::map<std::string, T> >::value) {
++    } else if constexpr (std::is_same<T, ValMap>::value) {
+         return DataType::Map;
+     } else {
+         static_assert(std::is_same<T, void>::value, "Unsupported type");
+diff --git a/framework/rcontrol/mcp/mcpcontroller.cpp b/framework/rcontrol/mcp/mcpcontroller.cpp
+index 1d22b9e..fdf5ac1 100644
+--- a/framework/rcontrol/mcp/mcpcontroller.cpp
++++ b/framework/rcontrol/mcp/mcpcontroller.cpp
+@@ -21,6 +21,8 @@
+ 
+ #include "mcpserver.h"
+ 
++#include <set>
++
+ #include "log.h"
+ 
+ using namespace muse::rcontrol;
+@@ -68,6 +70,36 @@ McpController::~McpController()
+     deinit();
+ }
+ 
++// Harris Studio: menu titles carry "&" mnemonics ("&Save"); tools get the plain title ("Save").
++static std::string removeMnemonic(const std::string& title)
++{
++    std::string result;
++    result.reserve(title.size());
++    for (size_t i = 0; i < title.size(); ++i) {
++        if (title[i] == '&') {
++            if (i + 1 < title.size() && title[i + 1] == '&') {
++                result += '&';
++                ++i;
++            }
++            continue;
++        }
++        result += title[i];
++    }
++    return result;
++}
++
++// Harris Studio: commands that need MuseScore.com, Audio.com, Muse Sounds or MuseHub. The app is offline,
++// so they are left out of tools/list and refused by tools/call.
++static bool isOnlineOnlyCommand(const std::string& path)
++{
++    static const std::set<std::string> ONLINE_ONLY = {
++        "project/publish", "project/save-to-cloud", "project/share-audio",
++        "playback/process-onlinesounds", "playback/clear-onlinesounds-cache",
++        "musesampler/check", "musesampler/reload",
++    };
++    return ONLINE_ONLY.count(path) > 0;
++}
++
+ //! NOTE The tool name must be in the format: group_name
+ static std::string commandToToolName(const Command& command)
+ {
+@@ -98,6 +130,14 @@ void McpController::init()
+     {
+         LOGDA() << "Tools call: " << name;
+ 
++        if (isOnlineOnlyCommand(toolNameToCommand(name).path())) {
++            ToolResult result;
++            result.ret = muse::make_ret(muse::Ret::Code::NotSupported,
++                                        "Not available: Harris Studio works offline and has no online services");
++            onResult(result);
++            return;
++        }
++
+         async::Promise<Response> promise = commandsDispatcher()->dispatch(toolNameToCommand(name), args);
+         promise.onResolve(this, [onResult](const Response& response) {
+             ToolResult result;
+@@ -127,9 +167,12 @@ std::vector<Tool> McpController::makeToolsList() const
+         if (!info.availabilities.testFlag(Availability::MCP)) {
+             continue;
+         }
++        if (isOnlineOnlyCommand(info.command.path())) {
++            continue;
++        }
+         Tool tool;
+         tool.name = commandToToolName(info.command);
+-        tool.title = info.title.raw().translated().toStdString();
++        tool.title = removeMnemonic(info.title.raw().translated().toStdString());
+         tool.description = info.description.translated().toStdString();
+ 
+         auto propertiesSchema = [](const ArgsSchema& schema) -> PropertiesSchema {
 diff --git a/framework/rcontrol/rcontrolmodule.cpp b/framework/rcontrol/rcontrolmodule.cpp
-index cf6b790..1b2396f 100644
+index cf6b790..55d461a 100644
 --- a/framework/rcontrol/rcontrolmodule.cpp
 +++ b/framework/rcontrol/rcontrolmodule.cpp
-@@ -19,6 +19,9 @@
+@@ -19,8 +19,15 @@
  
  #include "rcontrolmodule.h"
  
 +#include <cstdlib>
 +#include <string>
 +
++#include "global/settings.h"
++
  #include "mcp/mcpcontroller.h"
  
++#include "log.h"
++
  using namespace muse;
-@@ -47,6 +50,13 @@ void RControlContext::onInit(const IApplication::RunMode& mode)
+ using namespace muse::rcontrol;
+ 
+@@ -41,16 +48,58 @@ void RControlContext::registerExports()
+     m_mcpController = std::make_shared<mcp::McpController>(iocContext());
+ }
+ 
++// Harris Studio: Preferences > General > "AI assistants and scripts". Off by default.
++// The same key is used by mu::preferences::GeneralPreferencesModel.
++static const Settings::Key REMOTE_CONTROL_ENABLED("rcontrol", "rcontrol/remoteControlEnabled");
++
++void RControlContext::onPreInit(const IApplication::RunMode&)
++{
++    settings()->setDefaultValue(REMOTE_CONTROL_ENABLED, Val(false));
++}
++
+ void RControlContext::onInit(const IApplication::RunMode& mode)
+ {
+     if (mode != IApplication::RunMode::GuiApp) {
          return;
      }
  
-+    // Harris Studio: the remote-control (MCP) server is off by default so the app opens no
-+    // network port. Start it only when HARRIS_STUDIO_REMOTE_CONTROL=1 is set (developers/tests).
-+    const char* remoteControl = std::getenv("HARRIS_STUDIO_REMOTE_CONTROL");
-+    if (!remoteControl || std::string(remoteControl) != "1") {
+-    m_mcpController->init();
++    // Harris Studio: the remote-control (MCP) server only answers programs on this computer
++    // (http://127.0.0.1:2212/mcp) and is off by default, so the app opens no network port.
++    // HARRIS_STUDIO_REMOTE_CONTROL=1 forces it on and =0 forces it off (developers/tests);
++    // otherwise it follows the Preferences switch, which starts and stops it live.
++    const char* env = std::getenv("HARRIS_STUDIO_REMOTE_CONTROL");
++    if (env && std::string(env) == "1") {
++        setServerRunning(true);
++        return;
++    }
++    if (env && std::string(env) == "0") {
 +        return;
 +    }
 +
-     m_mcpController->init();
++    setServerRunning(settings()->value(REMOTE_CONTROL_ENABLED).toBool());
++    settings()->valueChanged(REMOTE_CONTROL_ENABLED).onReceive(this, [this](const Val& val) {
++        setServerRunning(val.toBool());
++    });
++}
++
++void RControlContext::setServerRunning(bool run)
++{
++    if (run == m_serverRunning) {
++        return;
++    }
++
++    if (run) {
++        m_mcpController->init();
++        LOGI() << "Remote control (MCP) server on: http://127.0.0.1:2212/mcp";
++    } else {
++        m_mcpController->deinit();
++        LOGI() << "Remote control (MCP) server off";
++    }
++    m_serverRunning = run;
  }
  
+ void RControlContext::onDeinit()
+ {
+     m_mcpController->deinit();
++    m_serverRunning = false;
+ }
+diff --git a/framework/rcontrol/rcontrolmodule.h b/framework/rcontrol/rcontrolmodule.h
+index 12b2774..7890b02 100644
+--- a/framework/rcontrol/rcontrolmodule.h
++++ b/framework/rcontrol/rcontrolmodule.h
+@@ -20,6 +20,7 @@
+ #pragma once
+ 
+ #include "modularity/imodulesetup.h"
++#include "async/asyncable.h"
+ #include <memory>
+ 
+ namespace muse::rcontrol::mcp {
+@@ -35,17 +36,21 @@ public:
+     modularity::IContextSetup* newContext(const muse::modularity::ContextPtr& ctx) const override;
+ };
+ 
+-class RControlContext : public modularity::IContextSetup
++class RControlContext : public modularity::IContextSetup, public async::Asyncable
+ {
+ public:
+     RControlContext(const muse::modularity::ContextPtr& ctx)
+         : modularity::IContextSetup(ctx) {}
+ 
+     void registerExports() override;
++    void onPreInit(const IApplication::RunMode& mode) override;
+     void onInit(const IApplication::RunMode& mode) override;
+     void onDeinit() override;
+ 
+ private:
++    void setServerRunning(bool run);
++
+     std::shared_ptr<mcp::McpController> m_mcpController;
++    bool m_serverRunning = false;
+ };
+ }
 diff --git a/framework/shortcuts_v2/qml/Muse/Shortcuts/shortcutsmodel.cpp b/framework/shortcuts_v2/qml/Muse/Shortcuts/shortcutsmodel.cpp
 index 9bde8aa..eb51466 100644
 --- a/framework/shortcuts_v2/qml/Muse/Shortcuts/shortcutsmodel.cpp

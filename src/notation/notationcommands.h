@@ -852,6 +852,90 @@ struct RequestNoteInputStateCommand {
     };
 };
 
+// Harris Studio: read-back commands for the remote control (MCP). They only read the score.
+struct ReadScoreSummaryCommand {
+    cprop_decl id = Command("command://notation/read-score-summary");
+    cprop_decl title = MnemonicString("action", "Read score summary");
+    cprop_decl description = TranslatableString("action",
+                                                "Read the open score's title, composer, parts and instruments, measure count, key and time signatures, tempo marks, file path and whether it has unsaved changes");
+    cprop_decl availabilities = muse::rcommand::Availability::API;
+    cprop_decl annotations = muse::rcommand::Annotation::ReadOnly | muse::rcommand::Annotation::Idempotent;
+
+    struct Output {
+        muse::ValMap score;
+    };
+
+    using O = ReadScoreSummaryCommand::Output;
+    cprop_decl output = std::tuple {
+        Field{ "score", &O::score, "Summary of the open score" },
+    };
+};
+
+struct ReadMeasuresCommand {
+    cprop_decl id = Command("command://notation/read-measures");
+    cprop_decl title = MnemonicString("action", "Read measures");
+    cprop_decl description = TranslatableString("action",
+                                                "Read the notes and rests of a range of measures, in order, per staff and voice. Measures are counted from 1 (a pickup measure is 1). Pages: when 'truncated' is true, call again with from = nextFrom");
+    cprop_decl availabilities = muse::rcommand::Availability::API;
+    cprop_decl annotations = muse::rcommand::Annotation::ReadOnly | muse::rcommand::Annotation::Idempotent;
+
+    int from = 1;
+    int to = 0;
+    int part = 0;
+    int staff = 0;
+    int voice = 0;
+    int max_events = 400;
+    std::string pitch = "both";
+    std::string format = "json";
+
+    cprop_decl input = std::tuple {
+        Field{ "from", &ReadMeasuresCommand::from, "First measure (1-based index, default 1)", Presence::Optional },
+        Field{ "to", &ReadMeasuresCommand::to, "Last measure (1-based index, default: the last measure)", Presence::Optional },
+        Field{ "part", &ReadMeasuresCommand::part, "Only this part (1-based, see read-score-summary; default all)", Presence::Optional },
+        Field{ "staff", &ReadMeasuresCommand::staff, "Only this staff of the whole score (1-based; default all)", Presence::Optional },
+        Field{ "voice", &ReadMeasuresCommand::voice, "Only this voice (1-4; default all)", Presence::Optional },
+        Field{ "max_events", &ReadMeasuresCommand::max_events, "Page size in events (default 400, at most 5000)", Presence::Optional },
+        Field{ "pitch", &ReadMeasuresCommand::pitch,
+               "concert, written, or both (default: concert pitch, plus written pitch on transposing staves)", Presence::Optional },
+        Field{ "format", &ReadMeasuresCommand::format, "json (default) or text (also adds a short text listing)", Presence::Optional },
+    };
+
+    struct Output {
+        muse::ValMap result;
+    };
+
+    using O = ReadMeasuresCommand::Output;
+    cprop_decl output = std::tuple {
+        Field{ "result", &O::result, "Measures with their events" },
+    };
+};
+
+struct ReadSelectionCommand {
+    cprop_decl id = Command("command://notation/read-selection");
+    cprop_decl title = MnemonicString("action", "Read selection");
+    cprop_decl description = TranslatableString("action",
+                                                "Read what is selected (same event format as read-measures), plus the note input cursor: measure, beat, staff, voice and current duration");
+    cprop_decl availabilities = muse::rcommand::Availability::API;
+    cprop_decl annotations = muse::rcommand::Annotation::ReadOnly | muse::rcommand::Annotation::Idempotent;
+
+    std::string pitch = "both";
+    int max_events = 400;
+
+    cprop_decl input = std::tuple {
+        Field{ "pitch", &ReadSelectionCommand::pitch, "concert, written, or both (default both)", Presence::Optional },
+        Field{ "max_events", &ReadSelectionCommand::max_events, "At most this many events (default 400)", Presence::Optional },
+    };
+
+    struct Output {
+        muse::ValMap selection;
+    };
+
+    using O = ReadSelectionCommand::Output;
+    cprop_decl output = std::tuple {
+        Field{ "selection", &O::selection, "Selection and note input state" },
+    };
+};
+
 // add note command
 struct AddNoteCommand {
     cprop_decl id = muse::rcommand::Command("command://notation/add-note");

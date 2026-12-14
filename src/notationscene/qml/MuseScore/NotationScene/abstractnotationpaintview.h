@@ -264,6 +264,7 @@ private:
     bool shortcutOverride(QKeyEvent* event);
     void keyPressEvent(QKeyEvent* event) override;
     void keyReleaseEvent(QKeyEvent* event) override;
+    void focusOutEvent(QFocusEvent* event) override;
     void dragEnterEvent(QDragEnterEvent* event) override;
     void dragLeaveEvent(QDragLeaveEvent* event) override;
     void dragMoveEvent(QDragMoveEvent* event) override;
@@ -321,6 +322,20 @@ private:
     bool m_readonly = false;
     bool m_publishMode = false;
     int m_lastAcceptedKey = -1;
+
+    // Finale-style scrub playback: hold Ctrl+Space (all staves) or
+    // Ctrl+Shift+Space (staff under the pointer) and point at or drag across the music.
+    bool canStartScrub() const;
+    bool isScrubKeyEvent(const QKeyEvent* event) const;
+    void startScrub();
+    void stopScrub();
+    void scrubAt(const QPointF& viewPos);
+
+    bool m_scrubActive = false;
+    bool m_scrubSwallowSpace = false; // Space still held after scrub: keep it from starting playback
+    bool m_scrubMouseDown = false;
+    int m_scrubLastTick = -1;
+    int m_scrubLastStaff = -2;
 
     QPointer<QDrag> m_outgoingDrag;
     bool m_isMainView = false;

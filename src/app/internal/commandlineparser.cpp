@@ -38,12 +38,35 @@
 using namespace muse;
 using namespace mu::app;
 
+// Harris Studio: Qt's own options (for example "-platform offscreen" for headless conversion) are read
+// by QGuiApplication itself. Leave them out here, so that "offscreen" is not taken as a score file.
+static bool isQtOptionWithValue(const QString& arg)
+{
+    static const QStringList QT_OPTIONS_WITH_VALUE = {
+        "platform", "platformpluginpath", "platformtheme", "plugin", "qwindowgeometry", "qwindowicon",
+        "qwindowtitle", "style", "stylesheet", "display", "session"
+    };
+    if (!arg.startsWith('-') || arg.contains('=')) {
+        return false;
+    }
+    const QString name = arg.startsWith("--") ? arg.mid(2) : arg.mid(1);
+    return QT_OPTIONS_WITH_VALUE.contains(name);
+}
+
 static QStringList prepareArguments(int argc, char** argv)
 {
     QStringList args;
 
     for (int i = 0; i < argc; ++i) {
         QString arg = QString::fromUtf8(argv[i]);
+
+        if (i > 0 && isQtOptionWithValue(arg)) {
+            ++i; // skip the value too
+            continue;
+        }
+        if (i > 0 && (arg == "-reverse" || arg == "--reverse")) {
+            continue;
+        }
 
 #ifndef NDEBUG
         if (arg.startsWith("-qmljsdebugger")) {

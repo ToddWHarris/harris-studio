@@ -44,6 +44,7 @@ HS_CHAPTERS = [  # file stem -> output name
     ('05-palette-keys', 'hs-palette-keys'), ('06-click-and-countoff', 'hs-click-and-countoff'),
     ('07-export-parts', 'hs-export-parts'), ('08-bookmarks', 'hs-bookmarks'), ('09-modern-look', 'hs-modern-look'),
     ('10-network-off', 'hs-network-off'), ('11-add-again', 'hs-add-again'), ('12-clone-lyrics', 'hs-clone-lyrics'), ('13-page-view-styles', 'hs-page-view-styles'), ('14-studio-view', 'hs-studio-view'), ('15-sounds', 'hs-sounds'),
+    ('16-plugins-command-line-remote-control', 'hs-plugins-command-line-remote-control'),
 ]
 SECTION_NAMES = {
     'about-the-handbook': 'About the handbook', 'introduction': 'Introduction', 'navigation': 'Navigation',

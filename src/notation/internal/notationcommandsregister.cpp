@@ -148,6 +148,9 @@ static const std::vector<CommandInfo> s_commandInfos = {
     makeCommandInfo<ToggleRestCommand>(),
 
     makeCommandInfo<RequestNoteInputStateCommand>(),
+    makeCommandInfo<ReadScoreSummaryCommand>(),
+    makeCommandInfo<ReadMeasuresCommand>(),
+    makeCommandInfo<ReadSelectionCommand>(),
 
     // note operation
     makeCommandInfo<AddNoteCommand>(),

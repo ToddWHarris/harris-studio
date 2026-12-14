@@ -22,6 +22,8 @@
 
 #include "abstractnotationpaintview.h"
 
+#include <algorithm>
+
 #include <QCursor>
 #include <QDrag>
 #include <QGuiApplication>
@@ -33,7 +35,15 @@
 
 #include "async/async.h"
 
+#include "engraving/dom/chord.h"
+#include "engraving/dom/measure.h"
 #include "engraving/dom/mscore.h"
+#include "engraving/dom/note.h"
+#include "engraving/dom/segment.h"
+#include "engraving/dom/staff.h"
+#include "engraving/dom/tempotimeline.h"
+#include "engraving/dom/tie.h"
+#include "engraving/dom/utils.h"
 #include "engraving/dom/score.h"
 #include "engraving/dom/shadownote.h"
 
@@ -42,6 +52,7 @@
 #include "notation/inotationautomation.h"
 #include "notation/inotationelements.h"
 #include "notation/inotationnoteinput.h"
+#include "notation/inotationplayback.h"
 #include "notation/inotationpainting.h" // IWYU pragma: keep
 #include "notation/inotationselection.h"
 #include "notation/inotationstyle.h"
@@ -1297,6 +1308,14 @@ void AbstractNotationPaintView::mousePressEvent(QMouseEvent* event)
     TRACEFUNC;
     forceFocusIn();
 
+    if (m_scrubActive) {
+        m_scrubMouseDown = true;
+        m_scrubLastTick = -1; // a click always replays the beat under the pointer
+        scrubAt(event->position());
+        event->accept();
+        return;
+    }
+
     if (isInited()) {
         m_inputController->mousePressEvent(fromQtMouseEvent(event));
     }
@@ -1305,6 +1324,14 @@ void AbstractNotationPaintView::mousePressEvent(QMouseEvent* event)
 void AbstractNotationPaintView::mouseMoveEvent(QMouseEvent* event)
 {
     TRACEFUNC;
+    if (m_scrubMouseDown) {
+        if (m_scrubActive) {
+            scrubAt(event->position());
+        }
+        event->accept();
+        return;
+    }
+
     if (isInited()) {
         m_inputController->mouseMoveEvent(fromQtMouseEvent(event));
     }
@@ -1315,6 +1342,11 @@ void AbstractNotationPaintView::mouseDoubleClickEvent(QMouseEvent* event)
     TRACEFUNC;
     forceFocusIn();
 
+    if (m_scrubActive || m_scrubMouseDown) {
+        event->accept();
+        return;
+    }
+
     if (isInited()) {
         m_inputController->mouseDoubleClickEvent(fromQtMouseEvent(event));
     }
@@ -1322,6 +1354,12 @@ void AbstractNotationPaintView::mouseDoubleClickEvent(QMouseEvent* event)
 
 void AbstractNotationPaintView::mouseReleaseEvent(QMouseEvent* event)
 {
+    if (m_scrubMouseDown) {
+        m_scrubMouseDown = false;
+        event->accept();
+        return;
+    }
+
     if (isInited()) {
         m_inputController->mouseReleaseEvent(fromQtMouseEvent(event));
     }
@@ -1329,6 +1367,11 @@ void AbstractNotationPaintView::mouseReleaseEvent(QMouseEvent* event)
 
 void AbstractNotationPaintView::hoverMoveEvent(QHoverEvent* event)
 {
+    if (m_scrubActive) {
+        scrubAt(event->position());
+        return;
+    }
+
     if (isInited()) {
         m_inputController->hoverMoveEvent(fromQtHoverEvent(event));
     }
@@ -1352,6 +1395,14 @@ bool AbstractNotationPaintView::shortcutOverride(QKeyEvent* event)
 
 void AbstractNotationPaintView::keyPressEvent(QKeyEvent* event)
 {
+    if (isScrubKeyEvent(event)) {
+        if (!event->isAutoRepeat() && !m_scrubActive && (event->modifiers() & Qt::ControlModifier)) {
+            startScrub();
+        }
+        event->accept();
+        return;
+    }
+
     if (isInited()) {
         KeyEvent keyEvent = fromQtKeyEvent(event);
         m_inputController->keyPressEvent(keyEvent);
@@ -1368,6 +1419,23 @@ void AbstractNotationPaintView::keyPressEvent(QKeyEvent* event)
 
 void AbstractNotationPaintView::keyReleaseEvent(QKeyEvent* event)
 {
+    if (!event->isAutoRepeat()) {
+        if (event->key() == Qt::Key_Space && (m_scrubActive || m_scrubSwallowSpace)) {
+            stopScrub();
+            m_scrubSwallowSpace = false;
+            event->accept();
+            return;
+        }
+        if (event->key() == Qt::Key_Control && m_scrubActive) {
+            stopScrub(); // Space may still be held: m_scrubSwallowSpace stays set
+            event->accept();
+            return;
+        }
+    } else if (event->key() == Qt::Key_Space && (m_scrubActive || m_scrubSwallowSpace)) {
+        event->accept();
+        return;
+    }
+
     if (isInited()) {
         KeyEvent keyEvent = fromQtKeyEvent(event);
         m_inputController->keyReleaseEvent(keyEvent);
@@ -1399,6 +1467,13 @@ bool AbstractNotationPaintView::event(QEvent* event)
         showContextMenu(m_inputController->selectionType(), pos);
         return true;
     } else if (eventType == QEvent::Type::ShortcutOverride) {
+        if (keyEvent && isScrubKeyEvent(keyEvent)) {
+            // Take Ctrl+Space away from the shortcut system (play / pause-and-select) while scrubbing
+            m_lastAcceptedKey = keyEvent->key();
+            keyEvent->accept();
+            return true;
+        }
+
         bool shouldOverrideShortcut = shortcutOverride(keyEvent);
 
         if (shouldOverrideShortcut) {
@@ -1712,16 +1787,28 @@ void AbstractNotationPaintView::onPlaybackCursorRectChanged()
 
 const Page* AbstractNotationPaintView::pageByPoint(const PointF& point) const
 {
+    INotationElementsPtr elements = notationElements();
+
+    // Harris Studio: some layouts replace every Page without sending notationChanged or a
+    // score change. Saving does this: the thumbnail is drawn by switching a continuous view
+    // to page view and back, which deletes the pages. So only trust the cached page while it
+    // is still one of the score's pages; a stale pointer here crashed Play right after Save.
     if (m_pageCache.page) {
-        const RectF r = m_pageCache.page->ldata()->bbox().translated(m_pageCache.page->pos());
-        if (r.contains(point)) {
-            return m_pageCache.page;
+        bool stillValid = false;
+        if (elements) {
+            const PageList& pages = elements->pages();
+            stillValid = std::find(pages.cbegin(), pages.cend(), m_pageCache.page) != pages.cend();
+        }
+        if (stillValid) {
+            const RectF r = m_pageCache.page->ldata()->bbox().translated(m_pageCache.page->pos());
+            if (r.contains(point)) {
+                return m_pageCache.page;
+            }
         }
     }
 
     m_pageCache.clear();
 
-    INotationElementsPtr elements = notationElements();
     m_pageCache.page = elements ? elements->pageByPoint(point) : nullptr;
 
     return m_pageCache.page;
@@ -1807,5 +1894,249 @@ void AbstractNotationPaintView::setPlaybackCursorItem(QQuickItem* cursor)
         connect(m_playbackCursorItem, &QObject::destroyed, this, [this]() {
             m_playbackCursorItem = nullptr;
         });
+    }
+}
+
+void AbstractNotationPaintView::focusOutEvent(QFocusEvent* event)
+{
+    stopScrub();
+    m_scrubSwallowSpace = false;
+    m_scrubMouseDown = false;
+    QQuickPaintedItem::focusOutEvent(event);
+}
+
+bool AbstractNotationPaintView::canStartScrub() const
+{
+    if (!isInited() || !m_notation) {
+        return false;
+    }
+
+    // Ctrl+Space keeps its usual job (pause and select) while the score is playing
+    if (playbackState() && playbackState()->isPlaying()) {
+        return false;
+    }
+
+    // Ctrl+Space types a hard space in lyrics and text
+    INotationInteractionPtr interaction = m_notation->interaction();
+    if (interaction && (interaction->isTextEditingStarted() || interaction->isEditingElement())) {
+        return false;
+    }
+
+    return true;
+}
+
+bool AbstractNotationPaintView::isScrubKeyEvent(const QKeyEvent* event) const
+{
+    if (!event || event->key() != Qt::Key_Space) {
+        return false;
+    }
+
+    if (m_scrubActive || m_scrubSwallowSpace) {
+        return true;
+    }
+
+    const Qt::KeyboardModifiers mods = event->modifiers() & ~Qt::KeypadModifier;
+    const bool ctrlSpace = mods == Qt::ControlModifier || mods == (Qt::ControlModifier | Qt::ShiftModifier);
+    return ctrlSpace && canStartScrub();
+}
+
+void AbstractNotationPaintView::startScrub()
+{
+    if (m_scrubActive) {
+        return;
+    }
+
+    m_scrubActive = true;
+    m_scrubSwallowSpace = true;
+    m_scrubLastTick = -1;
+    m_scrubLastStaff = -2;
+
+    setAcceptHoverEvents(true);
+    QQuickItem::setCursor(Qt::PointingHandCursor);
+
+    // Finale: holding Ctrl+Space plays the beat the pointer is resting on
+    const QPointF pos = mapFromGlobal(QCursor::pos());
+    if (contains(pos)) {
+        scrubAt(pos);
+    }
+}
+
+void AbstractNotationPaintView::stopScrub()
+{
+    if (!m_scrubActive) {
+        return;
+    }
+
+    // Cut off notes still ringing from the last scrub position: a flushing 1 ms trigger on each instrument
+    using namespace mu::engraving;
+    INotationElementsPtr elements = m_notation ? m_notation->elements() : nullptr;
+    Score* score = elements ? elements->msScore() : nullptr;
+    INotationPlaybackPtr playback = (m_notation && m_notation->masterNotation()) ? m_notation->masterNotation()->playback() : nullptr;
+    if (score && playback && m_scrubLastTick >= 0) {
+        std::vector<std::pair<InstrumentTrackId, std::vector<const EngravingItem*> > > stopGroups;
+        for (track_idx_t track = 0; track < score->ntracks(); ++track) {
+            const ChordRest* cr = score->findCR(Fraction::fromTicks(m_scrubLastTick), track);
+            if (!cr || !cr->isChord()) {
+                continue;
+            }
+            for (const Note* note : toChord(cr)->notes()) {
+                const InstrumentTrackId id = makeInstrumentTrackId(note);
+                if (!id.isValid()) {
+                    continue;
+                }
+                auto it = std::find_if(stopGroups.begin(), stopGroups.end(), [&id](const auto& g) { return g.first == id; });
+                if (it == stopGroups.end()) {
+                    stopGroups.push_back({ id, {} });
+                    it = stopGroups.end() - 1;
+                }
+                it->second.push_back(note);
+            }
+        }
+        for (const auto& g : stopGroups) {
+            playback->triggerEventsForItems(g.second, 1000, /*flushSound*/ true);
+        }
+    }
+
+    m_scrubActive = false;
+    m_scrubLastTick = -1;
+    m_scrubLastStaff = -2;
+
+    setAcceptHoverEvents(isNoteEnterMode());
+    QQuickItem::setCursor(QCursor());
+}
+
+void AbstractNotationPaintView::scrubAt(const QPointF& viewPos)
+{
+    using namespace mu::engraving;
+
+    if (!m_scrubActive || !m_notation) {
+        return;
+    }
+
+    INotationElementsPtr elements = m_notation->elements();
+    Score* score = elements ? elements->msScore() : nullptr;
+    if (!score) {
+        return;
+    }
+
+    const PointF logicalPos = toLogical(viewPos);
+    staff_idx_t staffIdx = muse::nidx;
+    Segment* hitSeg = nullptr;
+    Measure* measure = score->pos2measure(logicalPos, &staffIdx, nullptr, &hitSeg, nullptr);
+    if (!measure || staffIdx == muse::nidx || staffIdx >= score->nstaves()) {
+        return;
+    }
+
+    const bool singleStaff = QGuiApplication::queryKeyboardModifiers() & Qt::ShiftModifier;
+    const track_idx_t startTrack = singleStaff ? staffIdx * VOICES : 0;
+    const track_idx_t endTrack = singleStaff ? startTrack + VOICES : score->ntracks();
+
+    // Any horizontal position in the measure counts, not only the beat: pick the last chord/rest
+    // position that starts at or before the pointer (the first one if the pointer is before them all).
+    const double x = logicalPos.x();
+    const Segment* target = nullptr;
+    for (const Segment* s = measure->first(SegmentType::ChordRest); s; s = s->next(SegmentType::ChordRest)) {
+        if (!target || s->canvasPos().x() <= x) {
+            target = s;
+        } else {
+            break;
+        }
+    }
+    if (!target) {
+        return;
+    }
+
+    const Fraction tickFr = target->tick();
+    const int tick = tickFr.ticks();
+    const int staffKey = singleStaff ? static_cast<int>(staffIdx) : -1;
+    if (tick == m_scrubLastTick && staffKey == m_scrubLastStaff) {
+        return; // same position: ignore small pointer jitter
+    }
+
+    const int prevTick = m_scrubLastTick;
+    // A new start (first position, click, moving backward, or all-staves/single-staff switch) replays everything
+    // sounding here. Moving forward only plays what is newly struck, so held notes keep ringing undisturbed.
+    bool fresh = prevTick < 0 || tick < prevTick || staffKey != m_scrubLastStaff;
+    m_scrubLastTick = tick;
+    m_scrubLastStaff = staffKey;
+
+    INotationPlaybackPtr playback = m_notation->masterNotation() ? m_notation->masterNotation()->playback() : nullptr;
+    if (!playback) {
+        return;
+    }
+
+    // Written length from "from" to the end of the note's tie chain, in microseconds
+    const TempoTimeline& tempo = score->tempoTimeline(false);
+    auto lengthMicros = [&](const Note* note, int from) {
+        const Note* n = note;
+        Fraction end = n->chord()->endTick();
+        for (int guard = 0; n->tieFor() && n->tieFor()->endNote() && guard < 256; ++guard) {
+            n = n->tieFor()->endNote();
+            end = n->chord()->endTick();
+        }
+        const double secs = tempo.utick2utime(end.ticks()) - tempo.utick2utime(from);
+        return static_cast<muse::mpe::duration_t>(std::clamp(secs, 0.2, 12.0) * 1000000.0);
+    };
+
+    struct Group {
+        InstrumentTrackId id;
+        muse::mpe::duration_t duration = 0;
+        std::vector<const EngravingItem*> notes;
+    };
+    std::vector<Group> groups;
+    auto addNote = [&](const Note* note, int from) {
+        const InstrumentTrackId id = makeInstrumentTrackId(note);
+        if (!id.isValid()) {
+            return;
+        }
+        const muse::mpe::duration_t dur = lengthMicros(note, from) / 1000 * 1000;
+        auto it = std::find_if(groups.begin(), groups.end(), [&](const Group& g) { return g.id == id && g.duration == dur; });
+        if (it == groups.end()) {
+            groups.push_back({ id, dur, {} });
+            it = groups.end() - 1;
+        }
+        it->notes.push_back(note);
+    };
+
+    if (!fresh) {
+        // Segments struck in (prevTick, tick]; a very long jump is treated as a fresh start
+        int count = 0;
+        for (const Segment* s = target; s && s->tick().ticks() > prevTick; s = s->prev(SegmentType::ChordRest)) {
+            if (++count > 8) {
+                fresh = true;
+                groups.clear();
+                break;
+            }
+            for (track_idx_t track = startTrack; track < endTrack; ++track) {
+                const EngravingItem* e = s->element(track);
+                if (!e || !e->isChord()) {
+                    continue;
+                }
+                for (const Note* note : toChord(e)->notes()) {
+                    if (!note->tieBack()) {
+                        addNote(note, s->tick().ticks());
+                    }
+                }
+            }
+        }
+    }
+
+    if (fresh) {
+        // Everything sounding at this tick, including chords that began earlier and are held or tied over
+        for (track_idx_t track = startTrack; track < endTrack; ++track) {
+            const ChordRest* cr = score->findCR(tickFr, track);
+            if (!cr || !cr->isChord()) {
+                continue;
+            }
+            for (const Note* note : toChord(cr)->notes()) {
+                addNote(note, tick);
+            }
+        }
+    }
+
+    // The playback model takes one instrument and one length per call. Each instrument has its own output
+    // stream, so the calls sound together. Only a fresh start flushes what was ringing before.
+    for (const Group& g : groups) {
+        playback->triggerEventsForItems(g.notes, g.duration, /*flushSound*/ fresh);
     }
 }
